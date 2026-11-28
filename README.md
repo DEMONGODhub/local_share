@@ -1,14 +1,14 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.57.2**
+**Current version: v2.57.3**
 
 ### What's new
+- **v2.57.3** — fix: the upload progress box (file name, "x of y MB") was half hidden behind the side panel on wide screens; it now sits beside the panel, whether it is open or minimised.
 - **v2.57.2** — the 3-dot menu also has "Open in next workspace": it opens the folder or file in the workspace after the one you are in, even when that one is in use (it asks before replacing it). Tested in a browser (folder case).
 - **v2.57.1** — the 3-dot menu of folders and viewable files has "Open in new workspace": it moves to the next empty workspace and opens the folder (or the file, over its folder) there. If all workspaces are in use it says so. Tested in a browser.
 - **v2.57.0** — home-screen widgets (long-press the home screen → Widgets → LocalShare): *Share* (4x1: Start/Stop button, devices connected and live sending speed), *Send to TV* (3x1: tap, then scan the code on the TV), and a 1x1 ON/OFF *toggle*. Widgets redraw whenever sharing changes (every 4 s for the speed while the app is closed). Taps go through a small invisible screen so Android allows starting the sharing service from the home screen. English and Hindi texts. Android parts not compiled here.
 - **v2.56.2** — build fix: the http-to-https redirect called a TLS method that Android's SDK does not list ("no suitable method found for createSocket"); it is now looked up by name at run time, with the old behaviour as the fallback.
-- **v2.56.1** — build fix: a leftover call to the removed name service in the host-name setting ("Unresolved reference startName").
 <!-- version:end -->
 
 <p align="center">
