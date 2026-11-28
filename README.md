@@ -1,14 +1,14 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.57.4**
+**Current version: v2.58.0**
 
 ### What's new
+- **v2.58.0** — new Games hub (the 🕹️ button): Orb Arena card on top, category chips (Racing, Parkour, Shooting, Board & party, Arcade) and a card grid. Three new multiplayer games on the existing room relay, all offline on your Wi-Fi: **Turbo Race** (top-down circuit, 3 laps, steer/brake, positions and lap times), **Parkour Rush** (same course for everyone, double jump, spikes, checkpoints, first to the flag; practice before the race starts) and **Gun Arena** (top-down shooter, first to 10 kills; WASD + mouse, or two thumbs on a phone). New file `games.js`; `party.js` got categories and a small `ARC.reg` hook for adding games. Tested with two browsers in one room.
 - **v2.57.4** — new upload panel: one box for all uploads with an overall bar ("Uploading 2 of 5 · 80 MB of 400 MB · 12 MB/s"), a row for every file (Waiting, %, Done, or the error), a cancel button per file and for all, collapse, and failed files stay listed until dismissed. Files queued while another upload runs join the same panel. The list refreshes once the queue ends. Tested in a browser with three 60 MB files.
 - **v2.57.3** — fix: the upload progress box (file name, "x of y MB") was half hidden behind the side panel on wide screens; it now sits beside the panel, whether it is open or minimised.
 - **v2.57.2** — the 3-dot menu also has "Open in next workspace": it opens the folder or file in the workspace after the one you are in, even when that one is in use (it asks before replacing it). Tested in a browser (folder case).
 - **v2.57.1** — the 3-dot menu of folders and viewable files has "Open in new workspace": it moves to the next empty workspace and opens the folder (or the file, over its folder) there. If all workspaces are in use it says so. Tested in a browser.
-- **v2.57.0** — home-screen widgets (long-press the home screen → Widgets → LocalShare): *Share* (4x1: Start/Stop button, devices connected and live sending speed), *Send to TV* (3x1: tap, then scan the code on the TV), and a 1x1 ON/OFF *toggle*. Widgets redraw whenever sharing changes (every 4 s for the speed while the app is closed). Taps go through a small invisible screen so Android allows starting the sharing service from the home screen. English and Hindi texts. Android parts not compiled here.
 <!-- version:end -->
 
 <p align="center">
