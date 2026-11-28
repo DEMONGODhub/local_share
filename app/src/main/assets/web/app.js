@@ -683,21 +683,75 @@ function confirmDelete(e,p){
 $("#zipb").onclick=()=>{const a=document.createElement("a");a.href="/api/zip?path="+enc(cur);a.download=(cur.split("/").pop()||"files")+".zip";a.click()};
 $("#upb").onclick=()=>$("#pick").click();
 $("#pick").onchange=e=>{uploadFiles([...e.target.files]);e.target.value=""};
+/* One panel for all uploads: overall bar + a row per file (waiting, running, done, failed). Files go one after another. */
+const U={list:[],run:false,sp:0,lt:0,lb:0,dirs:new Set(),hide:0};
 function uploadFiles(fs){
   if(!INFO.canUpload||!cur)return toast(cur?"The host turned off uploads":"Open a folder first");
-  const dir=cur;let q=Promise.resolve();
-  fs.forEach(f=>{q=q.then(()=>uploadOne(f,dir))});
-  q.then(()=>{cache.delete(dir);if(cur===dir)go(dir)});
+  const dir=cur;clearTimeout(U.hide);
+  fs.forEach(f=>{
+    const row=document.createElement("div");row.className="upr";row.innerHTML='<div class="upn"><b></b><span>Waiting</span><button type="button" class="ib" aria-label="Cancel">✕</button></div><div class="bar"><i></i></div>';
+    row.querySelector("b").textContent=f.name;
+    const it={f,dir,row,st:row.querySelector("span"),bar:row.querySelector("i"),btn:row.querySelector("button"),state:"wait",loaded:0,x:null};
+    it.btn.onclick=()=>{if(it.state==="wait"||it.state==="run"){it.state="x";it.st.textContent="Cancelled";it.row.classList.add("bad");if(it.x)it.x.abort();upDraw()}else{it.row.remove();U.list=U.list.filter(z=>z!==it);upDraw()}};
+    U.list.push(it);upPanel().querySelector(".upl").appendChild(row);
+  });
+  upDraw();upRun();
 }
-function uploadOne(f,dir){
+function upPanel(){
+  let p=$("#ups .upp");if(p)return p;
+  p=document.createElement("div");p.className="upp";
+  p.innerHTML='<div class="uph"><div><b></b><span></span></div><button type="button" class="ib" id="upc" aria-label="Collapse">▾</button><button type="button" class="ib" id="upx" aria-label="Cancel all">✕</button></div><div class="bar"><i></i></div><div class="upl"></div>';
+  p.querySelector("#upc").onclick=()=>p.classList.toggle("min");
+  p.querySelector("#upx").onclick=()=>{
+    if(U.run&&!confirm("Cancel all uploads?"))return;
+    U.list.forEach(it=>{if(it.state==="wait"||it.state==="run"){it.state="x";if(it.x)it.x.abort()}});
+    if(!U.run)upClose();else upDraw();
+  };
+  $("#ups").appendChild(p);return p;
+}
+function upClose(){const p=$("#ups .upp");if(p)p.remove();U.list=[]}
+function upDraw(){
+  const p=$("#ups .upp");if(!p)return;
+  const n=U.list.length,ok=U.list.filter(i=>i.state==="ok").length,bad=U.list.filter(i=>i.state==="bad"||i.state==="x").length;
+  const tot=U.list.reduce((s,i)=>s+i.f.size,0),got=U.list.reduce((s,i)=>s+(i.state==="ok"?i.f.size:i.loaded),0);
+  const live=U.list.some(i=>i.state==="wait"||i.state==="run");
+  p.querySelector(".uph b").textContent=live?"Uploading "+Math.min(n,ok+bad+1)+" of "+n:(bad?ok+" uploaded, "+bad+" not":"Uploaded "+ok+(ok===1?" file":" files"));
+  p.querySelector(".uph span").textContent=live?fmt(got)+" of "+fmt(tot)+(U.sp>0?" · "+fmt(U.sp)+"/s":""):"";
+  p.querySelector(".bar i").style.width=(tot?got/tot*100:100)+"%";
+  p.classList.toggle("done",!live);
+}
+function upRun(){
+  if(U.run)return;U.run=true;U.sp=0;U.lt=Date.now();U.lb=0;
+  (async()=>{
+    let it;
+    while((it=U.list.find(i=>i.state==="wait")))await uploadOne(it);
+    U.run=false;
+    U.dirs.forEach(d=>{cache.delete(d);if(cur===d)go(d)});U.dirs.clear();
+    upDraw();
+    if(U.list.length&&U.list.every(i=>i.state==="ok"))U.hide=setTimeout(()=>{if(!U.run)upClose()},3000);
+  })();
+}
+function uploadOne(it){
   return new Promise(ok=>{
-    const row=document.createElement("div");row.className="up";row.innerHTML="<b></b><span></span><div class=\"bar\"><i></i></div>";
-    row.querySelector("b").textContent=f.name;const st=row.querySelector("span"),bar=row.querySelector("i");st.textContent="Starting…";$("#ups").appendChild(row);
-    const x=new XMLHttpRequest();x.open("POST","/api/upload?path="+enc(dir)+"&name="+enc(f.name));
-    x.upload.onprogress=e=>{if(e.lengthComputable){bar.style.width=(e.loaded/e.total*100)+"%";st.textContent=fmt(e.loaded)+" of "+fmt(e.total)}};
-    const end=(t,bad)=>{st.textContent=t;if(bad)st.style.color="var(--danger)";else bar.style.width="100%";setTimeout(()=>row.remove(),bad?5000:1800);ok()};
-    x.onload=()=>{if(x.status===200)end("Uploaded");else{let m="Upload failed";try{m=JSON.parse(x.responseText).error||m}catch(e){}end(m,true)}};
-    x.onerror=()=>end("Connection lost",true);x.send(f);
+    it.state="run";it.st.textContent="Starting…";upDraw();
+    const f=it.f,x=new XMLHttpRequest();it.x=x;x.open("POST","/api/upload?path="+enc(it.dir)+"&name="+enc(f.name));
+    x.upload.onprogress=e=>{
+      if(!e.lengthComputable)return;
+      it.loaded=e.loaded;it.bar.style.width=(e.loaded/e.total*100)+"%";it.st.textContent=Math.round(e.loaded/e.total*100)+"%";
+      const now=Date.now(),got=U.list.reduce((s,i)=>s+(i.state==="ok"?i.f.size:i.loaded),0);
+      if(now-U.lt>=1000){U.sp=Math.max(0,(got-U.lb)/((now-U.lt)/1000));U.lt=now;U.lb=got}
+      upDraw();
+    };
+    const end=(t,s)=>{
+      it.x=null;it.state=s;it.st.textContent=t;
+      if(s==="ok"){it.loaded=f.size;it.bar.style.width="100%";it.row.classList.add("ok");U.dirs.add(it.dir);it.btn.remove()}
+      else{it.row.classList.add("bad");it.btn.setAttribute("aria-label","Dismiss")}
+      upDraw();ok();
+    };
+    x.onload=()=>{if(x.status===200)end("Done","ok");else{let m="Upload failed";try{m=JSON.parse(x.responseText).error||m}catch(e){}end(m,"bad")}};
+    x.onerror=()=>end("Connection lost","bad");
+    x.onabort=()=>end("Cancelled","x");
+    x.send(f);
   });
 }
 let dragN=0;
