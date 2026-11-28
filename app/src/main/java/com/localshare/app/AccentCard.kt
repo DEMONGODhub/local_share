@@ -60,7 +60,12 @@ private val ICONS = listOf(
     "Blue" to Color(0xFF3B82F6), "Silver" to Color(0xFFC0C0C8), "Green" to Color(0xFF22C55E),
     "Cyan" to Color(0xFF22D3EE), "Mint" to Color(0xFF34D399), "Lime" to Color(0xFFA3E635),
     "Red" to Color(0xFFEF4444), "Orange" to Color(0xFFFB923C), "Pink" to Color(0xFFEC4899),
+    "Sky" to Color(0xFF7DD3FC), "LightGreen" to Color(0xFF86EFAC), "Indigo" to Color(0xFF6366F1),
+    "Teal" to Color(0xFF14B8A6), "Crimson" to Color(0xFFE11D48), "Violet" to Color(0xFF7C3AED),
 )
+
+/** Silver stays registered (so phones that already use it keep a launcher icon) but is no longer offered. */
+private val SHOWN = ICONS.filter { it.first != "Silver" }
 
 private fun alias(ctx: android.content.Context, n: String) = android.content.ComponentName(ctx, "com.localshare.app.Icon$n")
 
@@ -89,7 +94,7 @@ internal fun hexOf(c: Color) = "#%06X".format(c.toArgb() and 0xFFFFFF)
 private fun Hint(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 
 private fun dist(a: Color, b: Color) = (a.red - b.red).let { it * it } + (a.green - b.green).let { it * it } + (a.blue - b.blue).let { it * it }
-private fun nearestIcon(c: Color) = ICONS.minByOrNull { dist(it.second, c) }?.first ?: "Yellow"
+private fun nearestIcon(c: Color) = SHOWN.minByOrNull { dist(it.second, c) }?.first ?: "Yellow"
 
 /** The Appearance tab: one colour list. Tapping a colour sets the app colour and (unless switched off) the home-screen icon together. Colours can be added and removed. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
@@ -107,7 +112,7 @@ internal fun AppearanceCard() {
         if (follow) setPendingIcon(ctx, nearestIcon(c))
     }
     fun toast(t: String) = android.widget.Toast.makeText(ctx, t, android.widget.Toast.LENGTH_SHORT).show()
-    val palette = ICONS.filter { it.first !in hidden }
+    val palette = SHOWN.filter { it.first !in hidden }
     val count = palette.size + saved.size
 
     SectionCard {
