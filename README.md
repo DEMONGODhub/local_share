@@ -1,14 +1,14 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.58.2**
+**Current version: v2.58.3**
 
 ### What's new
+- **v2.58.3** — lighter on small phones. A phone with about 3 GB of RAM or less (or one Android calls low-RAM) now starts sharing in a low-memory profile: at most 48 server threads instead of 160, a 4 MB thumbnail cache instead of 12 MB and one photo decoded at a time instead of three. Bigger phones are unchanged. The status refresh also slows to every 30 s while the screen is off. The in-app browser was already released when closed, so nothing changed there. Server side tested on a PC (406 passed); Android parts not compiled here.
 - **v2.58.2** — six new colours with matching home-screen icons: light blue (Sky) and light green replace the grey Silver in the list, plus four deeper colours (Indigo, Teal, Crimson, Violet) that stay readable on the dark theme. Silver is no longer offered but its icon entry stays, so phones using it keep their launcher icon. Android parts not compiled here.
 - **v2.58.1** — Appearance: one "Colour" list instead of two. Tapping a colour changes the app colour and the home-screen icon together (a switch turns the icon part off). Your own colours use the closest of the 12 icon colours. Colours can be added with the + tile and removed with a long press, including the built-in ones; "Bring back removed colours" restores them, and at least one colour always stays. Android part not compiled here.
 - **v2.58.0** — new Games hub (the 🕹️ button): Orb Arena card on top, category chips (Racing, Parkour, Shooting, Board & party, Arcade) and a card grid. Three new multiplayer games on the existing room relay, all offline on your Wi-Fi: **Turbo Race** (top-down circuit, 3 laps, steer/brake, positions and lap times), **Parkour Rush** (same course for everyone, double jump, spikes, checkpoints, first to the flag; practice before the race starts) and **Gun Arena** (top-down shooter, first to 10 kills; WASD + mouse, or two thumbs on a phone). New file `games.js`; `party.js` got categories and a small `ARC.reg` hook for adding games. Tested with two browsers in one room.
 - **v2.57.4** — new upload panel: one box for all uploads with an overall bar ("Uploading 2 of 5 · 80 MB of 400 MB · 12 MB/s"), a row for every file (Waiting, %, Done, or the error), a cancel button per file and for all, collapse, and failed files stay listed until dismissed. Files queued while another upload runs join the same panel. The list refreshes once the queue ends. Tested in a browser with three 60 MB files.
-- **v2.57.3** — fix: the upload progress box (file name, "x of y MB") was half hidden behind the side panel on wide screens; it now sits beside the panel, whether it is open or minimised.
 <!-- version:end -->
 
 <p align="center">

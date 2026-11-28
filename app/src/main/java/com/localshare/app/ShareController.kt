@@ -111,7 +111,10 @@ object ShareController {
     private val ticker = object : Runnable {
         override fun run() {
             refresh()
-            if (server != null) main.postDelayed(this, if (visible) 2000L else if (Widgets.any(app)) 4000L else 15000L)
+            if (server != null) {
+                val on = (app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+                main.postDelayed(this, if (!on) 30000L else if (visible) 2000L else if (Widgets.any(app)) 4000L else 15000L)
+            }
         }
     }
 
@@ -427,6 +430,11 @@ object ShareController {
         cfg.devEdit = (app.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
         if (server != null) return null
         if (prefs.folders.isEmpty() && !prefs.gameOnly) return "Add a folder first, or turn on game-only mode"
+        cfg.lowRam = try {
+            val am = app.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
+            am.isLowRamDevice || mi.totalMem < 3500L * 1024 * 1024
+        } catch (_: Exception) { false }
         cfg.tls = null
         tlsFingerprint = ""
         if (prefs.https) {

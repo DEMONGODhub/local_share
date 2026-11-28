@@ -6,6 +6,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Live, thread-safe settings and block list. Changes apply immediately to the running server. */
 public final class ServerConfig {
+    /** Small phone (about 3 GB of RAM or less): fewer threads, a smaller thumbnail cache, one photo decoded at a time. */
+    public volatile boolean lowRam;
+
     /** Development builds: every signed-in device may edit text files (no per-device permission needed). */
     public volatile boolean devEdit;
 

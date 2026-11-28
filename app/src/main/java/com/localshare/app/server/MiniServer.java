@@ -128,8 +128,8 @@ public final class MiniServer {
     private final ConcurrentHashMap<String, Session> sessions = new ConcurrentHashMap<String, Session>();
     private final ConcurrentHashMap<String, long[]> fails = new ConcurrentHashMap<String, long[]>();
     private final java.util.concurrent.atomic.AtomicInteger streams = new java.util.concurrent.atomic.AtomicInteger();
-    private final ThumbCache thumbs = new ThumbCache(12L * 1024 * 1024);
-    private final Semaphore thumbSlots = new Semaphore(3); // decoding photos is memory-hungry on low-end phones
+    private volatile ThumbCache thumbs = new ThumbCache(12L * 1024 * 1024);
+    private volatile Semaphore thumbSlots = new Semaphore(3); // decoding photos is memory-hungry on low-end phones
     private final SecureRandom rnd = new SecureRandom();
     private final String hostToken = hex(16);
     private ServerSocket ss;
@@ -405,7 +405,11 @@ public final class MiniServer {
         s.bind(new InetSocketAddress(port));
         ss = s;
         this.port = s.getLocalPort();
-        pool = new ThreadPoolExecutor(4, 160, 30, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
+        if (cfg.lowRam) {
+            thumbs = new ThumbCache(4L * 1024 * 1024);
+            thumbSlots = new Semaphore(1);
+        }
+        pool = new ThreadPoolExecutor(4, cfg.lowRam ? 48 : 160, 30, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
         game = new GameHub(cfg, pool, true);
         party = new PartyHub(cfg, pool);
         running = true;
