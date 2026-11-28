@@ -73,6 +73,14 @@ class Prefs(ctx: Context) {
     var savedAccents: String
         get() = sp.getString("savedAccents", "") ?: ""
         set(v) = sp.edit().putString("savedAccents", v).apply()
+    /** Built-in colours the host removed (names, comma separated). */
+    var hiddenColors: String
+        get() = sp.getString("hiddenColors", "") ?: ""
+        set(v) = sp.edit().putString("hiddenColors", v).apply()
+    /** Picking a colour also changes the home-screen icon. */
+    var iconFollows: Boolean
+        get() = sp.getBoolean("iconFollows", true)
+        set(v) = sp.edit().putBoolean("iconFollows", v).apply()
     var savedIcons: String
         get() = sp.getString("savedIcons", "") ?: ""
         set(v) = sp.edit().putString("savedIcons", v).apply()

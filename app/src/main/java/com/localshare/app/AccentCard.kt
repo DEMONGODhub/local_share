@@ -55,12 +55,6 @@ import com.localshare.app.ui.LogoMark
 import com.localshare.app.ui.SectionCard
 import com.localshare.app.ui.onAccent
 
-private val PRESETS = listOf(
-    "Yellow" to 0xFFFFD60A, "White" to 0xFFFFFFFF, "Silver" to 0xFFC0C0C8,
-    "Purple" to 0xFFA855F7, "Blue" to 0xFF3B82F6, "Cyan" to 0xFF22D3EE,
-    "Green" to 0xFF22C55E, "Mint" to 0xFF34D399, "Lime" to 0xFFA3E635,
-).map { (n, v) -> n to Color(v) }
-
 private val ICONS = listOf(
     "Yellow" to Color(0xFFFFD60A), "White" to Color(0xFFFFFFFF), "Purple" to Color(0xFFA855F7),
     "Blue" to Color(0xFF3B82F6), "Silver" to Color(0xFFC0C0C8), "Green" to Color(0xFF22C55E),
@@ -72,9 +66,6 @@ private fun alias(ctx: android.content.Context, n: String) = android.content.Com
 
 private fun pendingIcon(ctx: android.content.Context): String = ctx.getSharedPreferences("icon", android.content.Context.MODE_PRIVATE).getString("pending", "") ?: ""
 private fun setPendingIcon(ctx: android.content.Context, v: String) = ctx.getSharedPreferences("icon", android.content.Context.MODE_PRIVATE).edit().putString("pending", v).apply()
-
-private fun iconNow(ctx: android.content.Context): String = pendingIcon(ctx).takeIf { p -> ICONS.any { it.first == p } } ?:
-    ICONS.firstOrNull { ctx.packageManager.getComponentEnabledSetting(alias(ctx, it.first)) == android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED }?.first ?: "Yellow"
 
 /** Applies an icon picked earlier once the app is in the background (like a store app's "change app icon"). */
 internal fun applyPendingIcon(ctx: android.content.Context) {
@@ -97,49 +88,67 @@ internal fun hexOf(c: Color) = "#%06X".format(c.toArgb() and 0xFFFFFF)
 @Composable
 private fun Hint(t: String) = Text(t, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
 
-/** The Appearance tab: pick the colour that replaces yellow (app, logo, guests' page, games) and the home-screen icon colour. */
+private fun dist(a: Color, b: Color) = (a.red - b.red).let { it * it } + (a.green - b.green).let { it * it } + (a.blue - b.blue).let { it * it }
+private fun nearestIcon(c: Color) = ICONS.minByOrNull { dist(it.second, c) }?.first ?: "Yellow"
+
+/** The Appearance tab: one colour list. Tapping a colour sets the app colour and (unless switched off) the home-screen icon together. Colours can be added and removed. */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 internal fun AppearanceCard() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val cur = Color(Accent.argb)
     var saved by remember { mutableStateOf(ShareController.savedColors(false)) }
-    var icon by remember { mutableStateOf(iconNow(ctx)) }
-    var adding by remember { mutableStateOf(0) } // 1 = new accent colour, 2 = new icon colour
+    var hidden by remember { mutableStateOf(ShareController.hiddenColors()) }
+    var follow by remember { mutableStateOf(ShareController.iconFollows()) }
+    var adding by remember { mutableStateOf(false) }
     fun parse(h: String) = Color(android.graphics.Color.parseColor(h))
+    fun pick(c: Color) {
+        ShareController.setAccent(c.toArgb())
+        if (follow) setPendingIcon(ctx, nearestIcon(c))
+    }
+    fun toast(t: String) = android.widget.Toast.makeText(ctx, t, android.widget.Toast.LENGTH_SHORT).show()
+    val palette = ICONS.filter { it.first !in hidden }
+    val count = palette.size + saved.size
 
     SectionCard {
-        Text("Accent colour", fontWeight = FontWeight.SemiBold)
-        Hint("Replaces yellow in the app, the logo, the guests' page and the games. Your files and the live stream keep their own colours.")
+        Text("Colour", fontWeight = FontWeight.SemiBold)
+        Hint("Tap a colour: the app, the logo, the guests' page, the games and the home-screen icon all change together. Your files and the live stream keep their own colours.")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            PRESETS.forEach { (name, c) -> Swatch(c, CircleShape, c.toArgb() == cur.toArgb(), name) { ShareController.setAccent(c.toArgb()) } }
+            palette.forEach { (name, c) ->
+                Swatch(c, RoundedCornerShape(14.dp), c.toArgb() == cur.toArgb(), "$name. Long press to remove", logo = true, onLong = {
+                    if (count <= 1) toast("Keep at least one colour") else { ShareController.hideColor(name); hidden = ShareController.hiddenColors() }
+                }) { pick(c) }
+            }
             saved.forEach { h ->
                 val c = parse(h)
-                Swatch(c, CircleShape, c.toArgb() == cur.toArgb(), "Saved colour $h. Long press to remove", onLong = { ShareController.forgetColor(false, h); saved = ShareController.savedColors(false) }) { ShareController.setAccent(c.toArgb()) }
+                Swatch(c, RoundedCornerShape(14.dp), c.toArgb() == cur.toArgb(), "Your colour $h. Long press to remove", logo = true, onLong = {
+                    if (count <= 1) toast("Keep at least one colour") else { ShareController.forgetColor(false, h); saved = ShareController.savedColors(false) }
+                }) { pick(c) }
             }
-            PlusTile(CircleShape, "Add a colour") { adding = 1 }
+            PlusTile(RoundedCornerShape(14.dp), "Add a colour") { adding = true }
         }
-        if (saved.isNotEmpty()) Hint("Long press a saved colour to remove it.")
-        Text("Reset to yellow", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { ShareController.setAccent(Accent.DEFAULT) }.heightIn(min = 40.dp).padding(top = 8.dp))
-    }
-    SectionCard {
-        Text("Home-screen icon", fontWeight = FontWeight.SemiBold)
-        Hint("Pick a colour and leave the app: your launcher icon itself changes (no extra shortcut). If it still shows the old one after a few seconds, long-press the old icon and remove it, then find LocalShare in your app drawer.")
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ICONS.forEach { (name, c) ->
-                Swatch(c, RoundedCornerShape(14.dp), name == icon, "$name icon", logo = true) { setPendingIcon(ctx, name); icon = name }
-            }
+        Hint("Long press any colour to remove it. Your own colours use the closest of the 12 icon colours for the home-screen icon.")
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            Text("Change the home-screen icon too", Modifier.weight(1f))
+            androidx.compose.material3.Switch(follow, { on ->
+                follow = on; ShareController.setIconFollows(on)
+                if (on) setPendingIcon(ctx, nearestIcon(cur))
+            })
+        }
+        if (follow) Hint("Leave the app and the launcher icon changes (no extra shortcut). If it still shows the old one after a few seconds, long-press the old icon and remove it, then find LocalShare in your app drawer.")
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Text("Reset to yellow", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { pick(Accent.DEFAULT.let { Color(it) }) }.heightIn(min = 40.dp).padding(top = 8.dp))
+            if (hidden.isNotEmpty()) Text("Bring back removed colours", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { ShareController.restoreColors(); hidden = emptySet() }.heightIn(min = 40.dp).padding(top = 8.dp))
         }
     }
-    if (adding != 0) ColorPickerDialog(
+    if (adding) ColorPickerDialog(
         initial = cur,
-        title = "New accent colour",
+        title = "New colour",
         confirm = "Save and use",
-        onDismiss = { adding = 0 },
+        onDismiss = { adding = false },
     ) { c ->
-        val hx = hexOf(c)
-        ShareController.saveColor(false, hx); saved = ShareController.savedColors(false); ShareController.setAccent(c.toArgb())
-        adding = 0
+        ShareController.saveColor(false, hexOf(c)); saved = ShareController.savedColors(false); pick(c)
+        adding = false
     }
 }
 

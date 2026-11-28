@@ -213,6 +213,12 @@ object ShareController {
         if (icons) prefs.savedIcons = l else prefs.savedAccents = l
     }
 
+    fun hiddenColors(): Set<String> = prefs.hiddenColors.split(",").filter { it.isNotEmpty() }.toSet()
+    fun hideColor(name: String) { prefs.hiddenColors = (hiddenColors() + name).joinToString(",") }
+    fun restoreColors() { prefs.hiddenColors = "" }
+    fun iconFollows(): Boolean = prefs.iconFollows
+    fun setIconFollows(on: Boolean) { prefs.iconFollows = on }
+
     fun forgetColor(icons: Boolean, hex: String) {
         val l = savedColors(icons).filter { !it.equals(hex, true) }.joinToString(",")
         if (icons) prefs.savedIcons = l else prefs.savedAccents = l
