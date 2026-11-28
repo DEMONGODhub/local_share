@@ -779,6 +779,18 @@ function openNew(h,e,C){
   if(e)open(e,C);
   return true;
 }
-window.WS={lock,open,openNew,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:"")})};
+/* "Open in next workspace": the workspace after this one, even if busy (asks first). Returns the number, or 0 if not possible. */
+function openNext(h,e,C){
+  if(locked||NS<2)return 0;
+  const i=(wsi+1)%NS,t=slots[i];
+  if(t){
+    if(!confirm("Replace what is open in workspace "+(i+1)+" ("+t.title+")?"))return -1;
+    if(!e){closeTab(t,1);if(slots[i])return -1}
+  }
+  homes[i]=h;switchTo(i);
+  if(e)open(e,C);
+  return i+1;
+}
+window.WS={lock,open,openNew,openNext,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:"")})};
 renderTabs();syncMini();
 })();

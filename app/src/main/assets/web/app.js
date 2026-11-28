@@ -571,6 +571,7 @@ function openMenu(e,p,btn){
     m.appendChild(item(P.dl,"Download",null,"",fileUrl(p,1),{download:e.n}));
   }
   if(window.WS&&(e.d||WSK.includes(e.k)))m.appendChild(item(P.open,"Open in new workspace",()=>{const par=e.d?p:p.split("/").slice(0,-1).join("/");if(!WS.openNew(hashOf(par),e.d?null:e,{cur:par,shown:entries,entries}))toast("All workspaces are in use")}));
+  if(window.WS&&(e.d||WSK.includes(e.k)))m.appendChild(item(P.open,"Open in next workspace",()=>{const par=e.d?p:p.split("/").slice(0,-1).join("/");if(!WS.openNext(hashOf(par),e.d?null:e,{cur:par,shown:entries,entries}))toast("Only one workspace is available")}));
   m.appendChild(item(P.link,"Copy link",()=>copy(location.origin+(e.d?"/"+hashOf(p):fileUrl(p)),"Link copied")));
   const inside=p.split("/").filter(Boolean).length>=2; // the shared folders themselves can only be changed in the app
   if(inside&&INFO.canRename)m.appendChild(item(P.edit,"Rename",()=>renameDialog(e,p)));
