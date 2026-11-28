@@ -770,6 +770,15 @@ addEventListener("keydown",ev=>{
 },true);
 D.addEventListener("pointerdown",ev=>{if(!setEl.classList.contains("hide")&&!ev.target.closest("#wset,#wcfg,#wsw"))setEl.classList.add("hide");if(!mpan.classList.contains("hide")&&!ev.target.closest("#mpan,#mp"))mpan.classList.add("hide")});
 function emit(){try{dispatchEvent(new Event("wschange"))}catch(e){}}
-window.WS={lock,open,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:"")})};
+/* "Open in new workspace": the next empty workspace, showing hash h (a folder), plus the file e when given. */
+function openNew(h,e,C){
+  if(locked)return false;
+  let i=-1;for(let k=1;k<NS;k++){const j=(wsi+k)%NS;if(!slots[j]){i=j;break}}
+  if(i<0)return false;
+  homes[i]=h;switchTo(i);
+  if(e)open(e,C);
+  return true;
+}
+window.WS={lock,open,openNew,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:"")})};
 renderTabs();syncMini();
 })();
