@@ -134,13 +134,13 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
     var sec by rememberSaveable { mutableStateOf(0) } // 0 all, 1 sharing, 2 folders, 3 access, 4 support, 5 chat
     LaunchedEffect(Unit) { if (sec == 2) sec = 1 } // section that moved in v2.28
     var showShare by remember { mutableStateOf(false) }
-    if (showShare) ShareSheet(st, start, stop, { sec = 0 }) { showShare = false }
     var seenChat by remember { mutableStateOf<ChatRow?>(null) }
     val lastChat = st.chat.lastOrNull()
     LaunchedEffect(sec, lastChat) { if (sec == 5) seenChat = lastChat }
     LaunchedEffect(sec) { ls.scrollToItem(0) }
     val copy: (String) -> Unit = { u: String -> clip.setText(AnnotatedString(u)); android.widget.Toast.makeText(ctx, "Link copied", android.widget.Toast.LENGTH_SHORT).show() }
     val stop: () -> Unit = { if (st.devices.isEmpty()) ShareService.stop(ctx) else confirmStop = true }
+    if (showShare) ShareSheet(st, { start() }, stop, { sec = 0 }) { showShare = false }
     Row(Modifier.fillMaxSize().statusBarsPadding()) {
         HomeRail(
             st, sec, lastChat != null && lastChat != seenChat && sec != 5, { sec = it },
