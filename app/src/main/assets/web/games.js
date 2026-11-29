@@ -240,7 +240,46 @@ function gun(){
   msg(f,d){if(d.k==="s"&&!isHost()){S=d.s;draw()}else if(d.k==="i"&&isHost())ins[f]={mx:+d.mx||0,my:+d.my||0,a:+d.a||0,f:d.f?1:0}}};
 }
 
+/* ---------- HexGL live ghost race (the bundled open-source game, in a room) ---------- */
+function hexgl(){
+ let f,pl,msg,startB,againB,board,ready={},fin={},go0=false,onm;
+ const post=m=>{try{f.contentWindow.postMessage(m,"*")}catch(e){}};
+ const ms=t=>{const m=Math.floor(t/60000),s=Math.floor(t/1000)%60,c=t%1000;return m+"'"+String(s).padStart(2,"0")+"''"+String(c).padStart(3,"0")};
+ const drawBoard=()=>{const rows=Object.entries(fin).sort((a,b)=>(a[1]<0)-(b[1]<0)||a[1]-b[1]);board.innerHTML=rows.map(([id,t],i)=>"<div>"+(i+1)+". "+esc(nameOf(id))+(id===A.me?" (you)":"")+" — "+(t<0?"crashed":ms(t))+"</div>").join("");board.classList.toggle("hide",!rows.length)};
+ const upd=()=>{const n=A.ps.length,r=A.ps.filter(p=>ready[p.id]).length;
+  startB.classList.toggle("hide",!isHost()||go0);startB.disabled=r<n;
+  startB.textContent=r<n?"Waiting for everyone to press START in the game ("+r+"/"+n+")":"Start the race for everyone";
+  msg.textContent=go0?"Race on! Other players show up as coloured ghost ships (you pass through each other).":(isHost()?"Pick your options and press START in the game. The host starts the race when everyone is ready.":"Press START in the game, then wait for the host to start the race.");
+  againB.classList.toggle("hide",!(isHost()&&go0&&Object.keys(fin).length>0))};
+ const begin=()=>{go0=true;fin={};drawBoard();post({mp:"go"});upd()};
+ const reload=()=>{go0=false;fin={};ready={};drawBoard();f.src="/play/hexgl/index.html?mp=1&r="+Date.now();upd()};
+ return{start(b){
+   msg=el("div","msg","");pl=el("div");startB=el("button","pri hide","");board=el("div","chat hide");againB=el("button","pri hide","Race again");
+   f=el("iframe");f.src="/play/hexgl/index.html?mp=1";f.allow="fullscreen";f.style.cssText="width:min(1100px,100%);height:calc(100vh - 260px);min-height:300px;border:0;border-radius:10px;background:#000";
+   f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};
+   startB.onclick=()=>{if(!isHost())return;bc({k:"go"});begin()};
+   againB.onclick=()=>{if(!isHost())return;bc({k:"again"});reload()};
+   onm=ev=>{if(!f||ev.source!==f.contentWindow)return;const d=ev.data;if(!d||!d.mp)return;
+    if(d.mp==="ready"){ready[A.me]=true;bc({k:"r"});upd()}
+    else if(d.mp==="pos")bc({k:"p",m:d.m,lap:d.lap});
+    else if(d.mp==="fin"){fin[A.me]=d.ms;bc({k:"f",ms:d.ms});drawBoard();upd()}};
+   addEventListener("message",onm);
+   b.append(msg,pl,startB,f,board,againB);upd()},
+  room(hc){pl.replaceWith(pl=players());for(const id in ready)if(seat(id)<0)delete ready[id];for(const id in fin)if(seat(id)<0)delete fin[id];
+   post({mp:"keep",ids:A.ps.map(p=>p.id)});if(isHost()&&A.ps.length)bc({k:"r?"});upd();drawBoard()},
+  msg(from,d){
+   if(d.k==="go")begin();
+   else if(d.k==="again")reload();
+   else if(d.k==="r"){ready[from]=true;upd()}
+   else if(d.k==="r?"){if(ready[A.me])bc({k:"r"})}
+   else if(d.k==="p"&&Array.isArray(d.m))post({mp:"p",id:from,m:d.m,lap:d.lap});
+   else if(d.k==="f"){fin[from]=+d.ms;drawBoard();upd()}},
+  key(e){},
+  stop(){removeEventListener("message",onm);f=null}};
+}
+
 A.reg({id:"race",n:"Turbo Race",d:"1–12 players · 3 laps · steer, brake, beat your friends",ic:"🏎️",c:"racing",p:"1–12"},race);
 A.reg({id:"parkour",n:"Parkour Rush",d:"1–12 players · run, double-jump, dodge spikes, reach the flag",ic:"🏃",c:"parkour",p:"1–12"},parkour);
+A.reg({id:"hexgl",n:"HexGL Race",d:"3D hover-racer · race friends live, ghost ships · MIT · BKcore",ic:"🚀",c:"racing",p:"1–12"},hexgl);
 A.reg({id:"gunarena",n:"Gun Arena",d:"1–12 players · top-down shooter · first to 10 kills",ic:"🔫",c:"shoot",p:"2–12"},gun);
 })();

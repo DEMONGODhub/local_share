@@ -1,14 +1,14 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.60.8**
+**Current version: v2.61.0**
 
 ### What's new
+- **v2.61.0** — **HexGL is now a live multiplayer race.** Pick *HexGL Race* in the Games hub (same room code = same race). Everyone presses START in the game, and the host starts the race for the whole room at once, with the game's own 3-2-1 countdown. Other players appear as coloured ghost ships on the track (you pass through each other), and a finish-time board shows who crossed the line first; the host can start "Race again". Each player's PC draws the game; the phone only relays positions about 10 times a second. Tested with two browsers: shared start, ghost ships visible, positions arriving. Retro Racer and Platformer 3D stay solo for now.
 - **v2.60.8** — HexGL now has all its quality levels: the high-resolution texture pack (+5 MB) is bundled, so **Very High** works again (v2.60.6 had forced the low-res textures for everyone). The game draws on the device that opens the page (your PC), not on the phone; the phone only sends the files once and the browser keeps them. Tested at Very High: no missing files.
 - **v2.60.7** — games: the bundled games now live under a new address (`/play/…` instead of `/g/…`) and are cached for 5 minutes instead of 24 hours, so browsers that kept the broken HexGL files from v2.60.5 drop them and load the fixed ones. Two stray copy files removed. Tested in the Games hub: HexGL goes START → racing, no missing files.
 - **v2.60.6** — fix: HexGL did not start. Its default quality (Very High) loaded textures from a folder that was not bundled, so every texture returned 404 and the game stayed blank. It now uses the bundled textures. Tested in a browser: HexGL goes from START to racing with no missing files.
 - **v2.60.5** — bundled games now fit the screen: the game frame fills the page (HexGL was squeezed into a narrow strip), Retro Racer is scaled up and its debug sliders are hidden, the dead "Back to website" link is gone from Platformer 3D, and the game window takes keyboard focus so keys work straight away. Game cards now say which keys to use. Side-panel "Files" row no longer says "Empty workspace". Tested in a browser.
-- **v2.60.4** — overlay fixes on the web page: the full-screen layers (Watch screen, file viewer, Orb Arena) now start to the right of the side panel instead of sliding under it, so their left-hand controls (time pill, progress bar, LIVE) are no longer cut off; the A / अ language button hides while a full-screen layer or workspace is open instead of sitting on top of its buttons (Chat, Full screen, ...); side-panel rows for Chat/Help no longer say "Empty workspace". Tested in a browser.
 <!-- version:end -->
 
 <p align="center">

@@ -30,6 +30,7 @@
         hexGL.init();
         $('step-3').style.display = 'none';
         $('step-4').style.display = 'block';
+        if (window.__mp) { window.__mpStart = function() { hexGL.start(); }; return window.__mp.ready(); }
         return hexGL.start();
       },
       onError: function(s) {
