@@ -62,7 +62,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
@@ -224,7 +223,7 @@ private fun App() {
     ) { pad ->
         Box(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.widthIn(max = if (wide) 840.dp else 4000.dp).fillMaxSize()) {
-            Crossfade(tab, animationSpec = tween(220), label = "tab") { t ->
+            tab.let { t -> // no cross-fade: it kept the old and the new screen alive together, which made tab switches stutter
                 when (t) {
                     0 -> HomeScreen(st, { browser = "" }, startCast) { l ->
                         val t = l.trim()
@@ -258,7 +257,7 @@ private fun App() {
 @Composable
 private fun NavIcon(selected: Boolean, content: @Composable () -> Unit) {
     val s by androidx.compose.animation.core.animateFloatAsState(
-        if (selected) 1.2f else 1f, androidx.compose.animation.core.spring(dampingRatio = 0.4f, stiffness = 500f), label = "nav",
+        if (selected) 1.2f else 1f, androidx.compose.animation.core.tween(120), label = "nav",
     )
     Box(Modifier.graphicsLayer { scaleX = s; scaleY = s }) { content() }
 }

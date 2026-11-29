@@ -106,17 +106,14 @@ private fun RailTile(
 
 /** The left rail: the logo (everything), the quick actions (start or stop, live screen, chat) and the sections. */
 @Composable
-internal fun HomeRail(st: UiState, sec: Int, chatDot: Boolean, onSec: (Int) -> Unit, onStartStop: () -> Unit, onBrowser: () -> Unit) {
+internal fun HomeRail(st: UiState, sec: Int, chatDot: Boolean, onSec: (Int) -> Unit, onShare: () -> Unit, onBrowser: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(
         Modifier.width(76.dp).fillMaxHeight().background(Color.Black).verticalScroll(rememberScrollState()).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        RailTile("All", sec == 0, { onSec(0) }, active = true) { fg -> LogoMark(28.dp, fg, st.running) }
+        RailTile("Share", sec == 0, onShare, active = st.running) { fg -> LogoMark(28.dp, fg, st.running) }
         HorizontalDivider(Modifier.width(36.dp), color = c.outlineVariant)
-        RailTile(if (st.running) "Stop" else "Start", false, onStartStop, active = st.running) { fg ->
-            Icon(if (st.running) Icons.Filled.Close else Icons.Filled.PlayArrow, null, tint = fg)
-        }
         RailTile("Shared", sec == 1, { onSec(1) }) { fg -> Icon(Icons.Filled.Share, null, tint = fg) }
         RailTile("Connect", sec == 3, { onSec(3) }) { fg -> Icon(Icons.Filled.Lock, null, tint = fg) }
         HorizontalDivider(Modifier.width(36.dp), color = c.outlineVariant)
@@ -160,29 +157,6 @@ internal fun HostAvatar(size: Dp, ver: Int) {
     val bmp = remember(ver) { ShareController.hostBitmap()?.asImageBitmap() }
     Box(Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh)) {
         if (bmp != null) Image(bmp, null, Modifier.fillMaxSize())
-    }
-}
-
-/** Bottom bar like Discord's profile bar: the host's picture and name, with a status line. Tap to edit. */
-@Composable
-internal fun ProfileBar(st: UiState, onClick: () -> Unit) {
-    val c = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(28.dp)
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp).clip(shape).background(c.surfaceContainer)
-            .border(1.dp, c.outlineVariant, shape).clickable(onClickLabel = "Edit your profile", onClick = onClick).padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box {
-            HostAvatar(44.dp, st.hostPicVer)
-            Box(Modifier.align(Alignment.BottomEnd).size(16.dp).clip(CircleShape).background(c.surfaceContainer).padding(3.dp).clip(CircleShape).background(if (st.running) c.primary else c.onSurfaceVariant))
-        }
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(st.hostName, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(if (st.running) "Sharing · ${st.devices.size} here" else "Not sharing", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-        }
-        Icon(Icons.Filled.Settings, null, tint = c.onSurfaceVariant, modifier = Modifier.padding(end = 8.dp))
     }
 }
 

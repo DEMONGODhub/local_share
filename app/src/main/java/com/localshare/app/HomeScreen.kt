@@ -133,8 +133,8 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
     val ls = rememberLazyListState()
     var sec by rememberSaveable { mutableStateOf(0) } // 0 all, 1 sharing, 2 folders, 3 access, 4 support, 5 chat
     LaunchedEffect(Unit) { if (sec == 2) sec = 1 } // section that moved in v2.28
-    var showProfile by remember { mutableStateOf(false) }
-    if (showProfile) ProfileDialog(st) { showProfile = false }
+    var showShare by remember { mutableStateOf(false) }
+    if (showShare) ShareSheet(st, start, stop, { sec = 0 }) { showShare = false }
     var seenChat by remember { mutableStateOf<ChatRow?>(null) }
     val lastChat = st.chat.lastOrNull()
     LaunchedEffect(sec, lastChat) { if (sec == 5) seenChat = lastChat }
@@ -144,7 +144,7 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
     Row(Modifier.fillMaxSize().statusBarsPadding()) {
         HomeRail(
             st, sec, lastChat != null && lastChat != seenChat && sec != 5, { sec = it },
-            { if (st.running) stop() else start() },
+            { showShare = true },
             { if (st.running) openBrowser() else android.widget.Toast.makeText(ctx, "Start sharing first", android.widget.Toast.LENGTH_SHORT).show() },
         )
         Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(topStart = 24.dp)).background(MaterialTheme.colorScheme.background)) {
@@ -198,9 +198,29 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
                     }
                 }
             }
-            ProfileBar(st) { showProfile = true }
         }
     }
+}
+
+/** The Share button's pop-up: start or stop, how much is shared, which folders, and who is connected. */
+@Composable
+private fun ShareSheet(st: UiState, onStart: () -> Unit, onStop: () -> Unit, onAll: () -> Unit, onClose: () -> Unit) {
+    val ctx = LocalContext.current
+    fun sz(b: Long) = android.text.format.Formatter.formatShortFileSize(ctx, b)
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(if (st.running) "Sharing is ON" else "Sharing is OFF") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("${sz(st.storage.sharedBytes)} shared \u00b7 ${st.storage.files} files in ${st.folders.size} folders", fontWeight = FontWeight.SemiBold)
+                if (st.running) Text("${st.devices.size} connected" + (if (st.speedLine.isNotEmpty()) " \u00b7 ${st.speedLine}" else ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                st.folders.take(6).forEach { Text("\u2022 ${it.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                if (st.folders.size > 6) Text("+ ${st.folders.size - 6} more", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = { Button({ if (st.running) onStop() else onStart(); onClose() }, Modifier.heightIn(min = 48.dp)) { Text(if (st.running) "Stop sharing" else "Start sharing") } },
+        dismissButton = { TextButton({ onAll(); onClose() }) { Text("Show everything") } },
+    )
 }
 
 @Composable

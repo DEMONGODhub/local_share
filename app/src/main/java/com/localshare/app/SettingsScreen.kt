@@ -6,6 +6,7 @@ import com.localshare.app.ui.TextButton
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -68,6 +69,8 @@ fun SettingsScreen(st: UiState) {
     var pw by remember(st.password) { mutableStateOf(st.password) }
     var show by remember { mutableStateOf(false) }
     var port by remember(st.port) { mutableStateOf(st.port.toString()) }
+    var showProfile by remember { mutableStateOf(false) }
+    if (showProfile) ProfileDialog(st) { showProfile = false }
 
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding().imePadding(),
@@ -75,6 +78,18 @@ fun SettingsScreen(st: UiState) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item { Text("Settings", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() }) }
+        item {
+            SectionCard {
+                Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Edit your profile") { showProfile = true }, verticalAlignment = Alignment.CenterVertically) {
+                    HostAvatar(48.dp, st.hostPicVer)
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(st.hostName, fontWeight = FontWeight.Bold)
+                        Text("Your profile \u00b7 tap to change name or picture", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
         item {
             SectionCard {
                 Row(verticalAlignment = Alignment.CenterVertically) {
