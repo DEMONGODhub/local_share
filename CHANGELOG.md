@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.60.5** — bundled games now fit the screen: the game frame fills the page (HexGL was squeezed into a narrow strip), Retro Racer is scaled up and its debug sliders are hidden, the dead "Back to website" link is gone from Platformer 3D, and the game window takes keyboard focus so keys work straight away. Game cards now say which keys to use. Side-panel "Files" row no longer says "Empty workspace". Tested in a browser.
 - **v2.60.4** — overlay fixes on the web page: the full-screen layers (Watch screen, file viewer, Orb Arena) now start to the right of the side panel instead of sliding under it, so their left-hand controls (time pill, progress bar, LIVE) are no longer cut off; the A / अ language button hides while a full-screen layer or workspace is open instead of sitting on top of its buttons (Chat, Full screen, ...); side-panel rows for Chat/Help no longer say "Empty workspace". Tested in a browser.
 - **v2.60.3** — fix: the games were there but unreachable. The Games hub button was hidden by an old style rule, and "Play games" (side panel and the round gamepad button) went straight into Orb Arena. Both now open the **Games hub**: Orb Arena on top, then HexGL, Retro Racer, Platformer 3D, Turbo Race, Parkour Rush, Gun Arena and the board and arcade games. Tested in a browser: hub opens and HexGL loads from it.
 - **v2.60.2** — fix for the v2.60.1 build error in `HomeScreen.kt` (the Share pop-up was wired in before `stop` existed). Android parts not compiled here.
