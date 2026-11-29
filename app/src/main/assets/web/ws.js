@@ -276,7 +276,7 @@ function openPanel(name){
   return true;
 }
 const PB={chb:"chat",snb:"send",help:"help",fab:"game"};
-document.addEventListener("click",e=>{if(bypass||locked)return;const b=e.target.closest&&e.target.closest("#chb,#snb,#help,#fab");if(!b||!PB[b.id])return;e.stopImmediatePropagation();e.preventDefault();openPanel(PB[b.id])},true);
+document.addEventListener("click",e=>{if(bypass||locked)return;const b=e.target.closest&&e.target.closest("#chb,#snb,#help,#fab");if(!b||!PB[b.id])return;e.stopImmediatePropagation();if(b.id==="fab"&&window.arcOpen){e.preventDefault();window.arcOpen();return}e.preventDefault();openPanel(PB[b.id])},true);
 
 /* ---------- music engine ---------- */
 const A=new Audio();A.preload="metadata";

@@ -53,6 +53,7 @@ function build(){
  addEventListener("keydown",e=>{if(!A.on)return;if(e.key==="Escape")close();if(A.g&&A.g.key)A.g.key(e)});
 }
 function open(){build();A.on=true;root.classList.remove("hide");menu()}
+window.arcOpen=open;
 function close(){leaveGame();A.on=false;if(root)root.classList.add("hide")}
 const CATS=[["all","All"],["racing","🏎️ Racing"],["parkour","🏃 Parkour"],["shoot","🔫 Shooting"],["board","🎲 Board & party"],["arcade","🕹️ Arcade"]];
 let cat="all";
