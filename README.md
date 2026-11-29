@@ -1,14 +1,14 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.58.6**
+**Current version: v2.58.7**
 
 ### What's new
+- **v2.58.7** — clean-up only: the code of the removed colour features (saved and hidden colours, the icon switch, the colour picker, long-press to remove) is deleted, along with the unused imports in `AccentCard.kt`. Nothing changes on screen. Android parts not compiled here.
 - **v2.58.6** — Appearance now offers exactly ten colours, each with its own home-screen icon and app colour: Yellow, White, Purple, Lime, Orange, Teal, Violet, Crimson, Sand (`#CFB994`) and Berry (`#AE267B`). Custom colour making (the + tile, the picker, saved colours, removing colours) and the separate icon switch are gone; tapping a colour always changes the app and the icon together. Older icon entries stay registered so a phone that used one keeps a launcher icon, and picking a colour switches every other icon off. New colours are added by hex code on request. Android parts not compiled here.
 - **v2.58.5** — fix: the app's web view (and browsers) kept showing OLD scripts and styles after an update, because they were cached for 24 hours under a version number nobody bumped. That is why the v2.58.4 layout fix (and some earlier page changes) looked like "no changes". The page now stamps every script and style with a fingerprint of its content, so any change is fetched fresh the first time. Tested on a PC (406 passed).
 - **v2.58.4** — fix for the page showing only a thin strip at the top (rest black, folder list cut off, login card stuck at the top) inside the app's own browser (Join as host). The page no longer depends on the browser passing down a 100% height: the main screen and the login screen are now pinned to the window edges. Reproduced the same symptom on a phone-size browser by switching the height off, and confirmed the fix; not yet confirmed on a real phone's web view.
 - **v2.58.3** — lighter on small phones. A phone with about 3 GB of RAM or less (or one Android calls low-RAM) now starts sharing in a low-memory profile: at most 48 server threads instead of 160, a 4 MB thumbnail cache instead of 12 MB and one photo decoded at a time instead of three. Bigger phones are unchanged. The status refresh also slows to every 30 s while the screen is off. The in-app browser was already released when closed, so nothing changed there. Server side tested on a PC (406 passed); Android parts not compiled here.
-- **v2.58.2** — six new colours with matching home-screen icons: light blue (Sky) and light green replace the grey Silver in the list, plus four deeper colours (Indigo, Teal, Crimson, Violet) that stay readable on the dark theme. Silver is no longer offered but its icon entry stays, so phones using it keep their launcher icon. Android parts not compiled here.
 <!-- version:end -->
 
 <p align="center">
