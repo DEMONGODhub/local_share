@@ -61,3 +61,23 @@ body.sbm #app{margin-left:68px}body.sbm #ws{left:68px}
 
 #lostbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99999;background:#2a1a14;color:#ffd8c8;border:1px solid #8a4a30;border-radius:999px;padding:10px 18px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 body.sbp #ups{left:292px;width:min(340px,calc(100% - 304px))}body.sbp.sbm #ups{left:80px;width:min(340px,calc(100% - 92px))}
+
+/* ===== v2.60: language button, workspace rows, Control Room, motion ===== */
+.lng{width:auto!important;min-width:44px;padding:0 10px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--text)}
+#lng{position:fixed;top:10px;right:12px;z-index:70;background:var(--surface2);border:1px solid var(--outline);border-radius:999px;height:40px}
+body:has(#ws:not(.hide)) #lng{right:64px;top:8px}
+.sbw{display:flex;flex-direction:column;min-width:0;line-height:1.25}.sbw b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbw small{font-size:12px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv{display:flex;gap:8px;align-items:center}.inv code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--outline);font-size:13px}
+.hint{display:block;color:var(--muted);margin:4px 0 8px}
+@keyframes lsPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes lsFade{from{opacity:0}to{opacity:1}}
+@keyframes lsSlide{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+#main .card:nth-child(-n+24),#main .tile:nth-child(-n+24){animation:lsPop .28s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*18ms)}
+#ws:not(.hide),#snd:not(.hide),#chat:not(.hide),#viewer:not(.hide),.panel{animation:lsPop .24s cubic-bezier(.2,.8,.2,1) both}
+#sb .sbi{transition:background .15s,transform .15s}#sb .sbi:hover{transform:translateX(3px)}
+.btn,.ib,.sbi,.card,.tile{transition:transform .12s ease,background-color .15s,box-shadow .15s}
+.btn:active,.ib:active,.sbi:active{transform:scale(.95)}
+@media(hover:hover){#main .card:hover,#main .tile:hover{transform:translateY(-2px)}}
+#toast:not(.hide){animation:lsPop .22s both}
+body.sbp #sb{animation:lsSlide .25s ease both}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

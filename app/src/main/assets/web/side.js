@@ -8,7 +8,7 @@ const I={files:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}return null};
 const on=id=>{const b=Q(id);return b&&!b.hidden&&!b.classList.contains("hide")?b:null};
 // items: [label, icon, target button selector]
-const NAV=[["Browse","Files",I.files,"#brand"],["People","Chat",I.chat,"#chb"],["People","Send",I.send,"#snb"],["Play & watch","Play games",I.game,"#fab"],["Play & watch","Watch screen",I.scr,"#watch"],["Play & watch","TV remote",I.tv,"#rmt"],["More","Help",I.help,"#help"]];
+const NAV=[["Browse","Files",I.files,"#brand"],["People","Chat",I.chat,"#chb"],["People","Control Room",I.send,"#snb"],["Play & watch","Play games",I.game,"#fab"],["Play & watch","Watch screen",I.scr,"#watch"],["Play & watch","TV remote",I.tv,"#rmt"],["More","Help",I.help,"#help"]];
 D.body.insertAdjacentHTML("beforeend",'<div id="sbk" class="hide"></div><aside id="sb" aria-label="Side panel"><div class="sbh"><span class="sbl"><i></i><b>LocalShare</b></span><button class="ib" id="sbx" aria-label="Close side panel">'+ic('<path d="M18 6 6 18M6 6l12 12"/>')+'</button></div><button class="btn pri sbu" id="sbu">'+ic(I.up)+'<span>Upload</span></button><nav id="sbn" aria-label="Sections"></nav><div class="sbt">Workspaces</div><div id="sbw"></div></aside>');
 const sb=Q("#sb"),bk=Q("#sbk");
 const logo=Q("#logo3");if(logo)sb.querySelector(".sbl i").innerHTML=logo.innerHTML;
@@ -42,7 +42,8 @@ function drawWs(){
   if(!S)return;
   for(let i=0;i<S.n;i++){
     const b=D.createElement("button");b.className="sbi"+(i===S.cur?" cur":"");
-    b.title=S.titles[i]||"Workspace "+(i+1);b.innerHTML='<span class="sbn">'+(i+1)+"</span><span>"+(S.titles[i]||(i===S.cur?"Files":"Empty"))+"</span>";
+    const p=S.paths?S.paths[i]:"",nm=S.titles[i]||p.split(" / ").pop()||(i===S.cur?"Files":"Empty");b.title=(S.titles[i]||"Workspace "+(i+1))+(p?"  ·  "+p:"");
+    b.innerHTML='<span class="sbn">'+(i+1)+'</span><span class="sbw"><b></b><small></small></span>';b.querySelector("b").textContent=nm;b.querySelector("small").textContent=p&&(S.titles[i]||p.includes(" / "))?p:(p?"":"Empty workspace");
     b.onclick=()=>{WS.go(i);if(!pinned)show(false)};w.appendChild(b);
   }
 }

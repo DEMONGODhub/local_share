@@ -36,9 +36,7 @@ const css=`
 .wtt{margin-left:6px}@media(max-width:520px){.wtt span{display:none}}
 #wst>button[hidden]{display:none}
 #wemp{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:var(--muted)}#wemp.hide{display:none}#wemp b{color:var(--text);font-size:20px}#wemp p{margin:0;max-width:340px}#wemp button,#wset .ca{height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--outline);background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
-#wset{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 54px);right:8px;z-index:62;max-height:calc(100dvh - 70px);overflow:auto;width:min(320px,calc(100vw - 16px));padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--outline);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}#wset.hide{display:none}#wset h3{margin:0;display:flex;align-items:center;justify-content:space-between;font-size:16px}#wset h3 .cx{border:0;background:none;color:var(--text);cursor:pointer}#wset p{margin:0;font-size:13px;color:var(--muted)}#wset .st{display:flex;align-items:center;justify-content:center;gap:16px}#wset .st b{min-width:130px;text-align:center}#wset .st button{width:40px;height:40px;border-radius:50%;border:1px solid var(--outline);background:var(--surface2);color:var(--text);font-size:20px;cursor:pointer}
 .wl{display:flex;flex-direction:column;gap:6px}.wr{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--outline);background:var(--surface2);color:var(--text);font:inherit;cursor:pointer;text-align:left}.wr i{flex:none;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--bg);font-style:normal;font-weight:700;font-size:13px}.wr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr.on{border-color:var(--primary)}.wr.on i{background:var(--primary);color:var(--onprimary)}
-#wsw{position:relative}#wsw .lbl{display:none;font-size:14px;font-weight:600;margin-left:6px}#wsw b{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--primary);color:var(--onprimary);font-size:11px;display:grid;place-items:center}@media(min-width:900px){#wsw{width:auto;padding:0 14px;border-radius:22px;display:inline-flex;align-items:center}#wsw .lbl{display:inline}#wsw b{position:static;margin-left:6px}}
 #mp{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 60px);right:10px;z-index:60;height:44px;width:min(250px,calc(100vw - 20px));display:flex;align-items:center;gap:4px;padding:0 4px 0 5px;border-radius:22px;background:var(--surface2);border:1px solid var(--outline);box-shadow:var(--shadow);overflow:hidden}#mp.hide{display:none}
 #mp .art{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#333);display:grid;place-items:center;color:var(--onprimary);overflow:hidden;cursor:pointer}#mp .art img{width:100%;height:100%;object-fit:cover}
 #mp .tx{flex:1;min-width:0;cursor:pointer;font-size:13px}#mp .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -137,7 +135,7 @@ const css=`
 @media print{body>*:not(#prt){display:none!important}#prt{display:block!important}}
 `;
 const st=D.createElement("style");st.textContent=css;D.head.appendChild(st);
-D.body.insertAdjacentHTML("beforeend",'<div id="ws" class="hide" role="dialog" aria-label="Open file"><div id="wst"><button id="wmin" aria-label="Back to files" title="Back to files (Esc)">'+ic(I.back)+'</button><div id="wtabs"></div><button id="wx" aria-label="Close this file" title="Close this file (Alt+W)" hidden>'+ic(I.x,20)+'</button><button id="wcfg" aria-label="Workspace settings" title="Workspace settings">'+ic(I.gear,20)+'</button></div><div id="wsb"></div></div><div id="wset" class="hide" role="dialog" aria-label="Workspaces"></div><div id="mp" class="hide" role="region" aria-label="Music player"></div><div id="mpan" class="hide" role="dialog" aria-label="Music tools"></div>');
+D.body.insertAdjacentHTML("beforeend",'<div id="ws" class="hide" role="dialog" aria-label="Open file"><div id="wst"><button id="wmin" aria-label="Back to files" title="Back to files (Esc)">'+ic(I.back)+'</button><div id="wtabs"></div><button id="wx" aria-label="Close this file" title="Close this file (Alt+W)" hidden>'+ic(I.x,20)+'</button></div><div id="wsb"></div></div><div id="mp" class="hide" role="region" aria-label="Music player"></div><div id="mpan" class="hide" role="dialog" aria-label="Music tools"></div>');
 const ws=Q("#ws"),tabsEl=Q("#wtabs"),body=Q("#wsb"),mp=Q("#mp");
 const kicon={files:I.folder,video:I.film,audio:I.music,text:I.code,docx:I.doc,pdf:I.doc,image:I.img};
 const fu=(p,dl)=>"/api/file?path="+encodeURIComponent(p)+(dl?"&dl=1":"");
@@ -151,25 +149,20 @@ function lazy(src,test){return new Promise((ok,no)=>{if(test()){ok();return}cons
 
 /* ---------- workspaces: each one is a full copy of the app (its own folder and its own open file) ---------- */
 let active=null,pushed=false,locked=true,wsi=0;
-const slots=[],homes=[];let NS=Math.min(6,Math.max(1,+getStore("ls_ns")||3));
+const slots=[],homes=[];const NS=3;
 const narrow=()=>innerWidth<760;
 const vis=(t,b)=>{t.pane.classList.toggle("on",b);t.fr.classList.toggle("on",b)};
 const isOpen=()=>!ws.classList.contains("hide");
 const slotOf=t=>slots.indexOf(t);
 const css1=h=>new Promise(ok=>{if(D.querySelector('link[href="'+h+'"]')){ok();return}const l=D.createElement("link");l.rel="stylesheet";l.href=h;l.onload=l.onerror=ok;D.head.appendChild(l)});
-const setEl=Q("#wset"),mpan=Q("#mpan");let wsw=null;
+const mpan=Q("#mpan");
+const pathOf=i=>{let h=(i===wsi?location.hash:homes[i])||"";try{h=decodeURIComponent(h.replace(/^#\/?/,""))}catch(e){h=""}if(/^ht=/.test(h))h="";return h.split("/").filter(Boolean).join(" / ")};
 const where=i=>{let h=(i===wsi?location.hash:homes[i])||"";try{h=decodeURIComponent(h.replace(/^#\/?/,""))}catch(e){h=""}if(/^ht=/.test(h))h="";return h.split("/").filter(Boolean).pop()||"Home"};
 function renderTabs(){
   const bar=tabsEl;bar.innerHTML="";
-  for(let i=0;i<NS;i++){
-    const b=mk("button","wn"+(i===wsi?" on":"")+(slots[i]?" has":""),String(i+1));
-    b.title="Workspace "+(i+1)+" (Alt+"+(i+1)+")";b.setAttribute("aria-label",b.title);b.onclick=()=>switchTo(i);bar.appendChild(b);
-  }
   const a=slots[wsi];
   if(a){const b=mk("div","wtt",ic(kicon[a.k]||I.doc,18)+"<span></span>"+(a.dirty?'<i title="Unsaved changes"></i>':""));b.querySelector("span").textContent=a.title;bar.appendChild(b)}
   Q("#wx").hidden=!a;
-  if(!wsw){const h=D.querySelector("header"),sn=h&&h.querySelector("#snb");if(sn){wsw=mk("button","ib");wsw.id="wsw";wsw.onclick=()=>{drawSet();setEl.classList.toggle("hide")};sn.parentNode.insertBefore(wsw,sn)}}
-  if(wsw){wsw.hidden=locked;wsw.title="Workspaces: you are in "+(wsi+1)+" of "+NS;wsw.setAttribute("aria-label",wsw.title);wsw.innerHTML=ic(I.list,22)+'<span class="lbl">Workspace</span><b>'+(wsi+1)+"</b>"}
 }
 function switchTo(i){
   if(locked||i<0||i>=NS)return;
@@ -181,7 +174,7 @@ function switchTo(i){
   wsi=i;active=slots[i]||null;
   const h=homes[i]||"#/";if(location.hash!==h){try{location.replace(h)}catch(e){location.hash=h}}
   if(active)showWs();else renderTabs();
-  setEl.classList.add("hide");syncMini();emit();
+  syncMini();emit();
 }
 function lock(b){
   if(b===locked)return;locked=b;
@@ -214,26 +207,6 @@ function hideWs(fromPop){
 addEventListener("popstate",()=>{if(pushed&&isOpen()){pushed=false;hideWs(true)}});
 Q("#wmin").onclick=()=>hideWs();
 Q("#wx").onclick=()=>{if(active)closeTab(active)};
-function setNS(n){
-  n=Math.min(6,Math.max(1,n));
-  for(let i=n;i<slots.length;i++){const t=slots[i];if(t&&t.dirty&&!confirm("Close "+t.title+" without saving your changes?"))return}
-  const was=wsi;
-  if(wsi>=n)switchTo(n-1);
-  NS=n;setStore("ls_ns",String(n));
-  for(let i=n;i<slots.length;i++)if(slots[i]){slots[i].dirty=false;closeTab(slots[i],1)}
-  slots.length=Math.min(slots.length,n);homes.length=Math.min(homes.length,n);
-  renderTabs();drawSet();emit();
-}
-function drawSet(){
-  setEl.innerHTML='<h3>Workspaces<button class="cx" aria-label="Close">'+ic(I.x,16)+'</button></h3><p>Every workspace is a full copy of the app. What you open stays in the workspace you opened it in.</p><div class="wl"></div><div class="st"><button class="m" aria-label="Fewer">−</button><b></b><button class="p" aria-label="More">+</button></div><p class="k">Jump with Alt+1 … Alt+'+NS+'. Alt+W closes the file in view.</p><button class="ca">Close all open files</button>';
-  const L=setEl.querySelector(".wl");
-  for(let i=0;i<NS;i++){const b=mk("button","wr"+(i===wsi?" on":""),"<i></i><span></span>");b.firstChild.textContent=i+1;b.lastChild.textContent=where(i)+(slots[i]?" · "+slots[i].title:"");b.onclick=()=>{setEl.classList.add("hide");if(i===wsi){if(slots[i]&&!isOpen())showWs()}else switchTo(i)};L.appendChild(b)}
-  setEl.querySelector("b").textContent=NS+(NS===1?" workspace":" workspaces");
-  setEl.querySelector(".m").onclick=()=>setNS(NS-1);setEl.querySelector(".p").onclick=()=>setNS(NS+1);
-  setEl.querySelector(".cx").onclick=()=>setEl.classList.add("hide");
-  setEl.querySelector(".ca").onclick=()=>{slots.forEach(t=>{if(t)closeTab(t,1)});slots.length=0;hideWs();setEl.classList.add("hide")};
-}
-Q("#wcfg").onclick=()=>{drawSet();setEl.classList.toggle("hide")};
 addEventListener("beforeunload",ev=>{if(slots.some(t=>t&&t.dirty)){ev.preventDefault();ev.returnValue=""}});
 function addTab(key,k,title,pane){
   const t={key,k,title,pane};pane.classList.add("wp");
@@ -265,7 +238,7 @@ function open(e,C,opts){
 let bypass=false;
 const PANELS={
   chat:{sel:"#chat",title:"Chat",btn:"#chb",close:"#chx"},
-  send:{sel:"#snd",title:"Send",btn:"#snb",close:"#sdx"},
+  send:{sel:"#snd",title:"Control Room",btn:"#snb",close:"#sdx"},
   game:{sel:"#game",title:"Orb Arena",open:()=>window.gameOpen&&window.gameOpen(),shut:()=>window.gameClose&&window.gameClose()},
   help:{title:"Help"}
 };
@@ -761,14 +734,14 @@ function imageTab(e,p,C){
 /* ---------- keys, then expose ---------- */
 addEventListener("keydown",ev=>{
   if(locked)return;
-  if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&/^[1-6]$/.test(ev.key)&&+ev.key<=NS){ev.preventDefault();switchTo(+ev.key-1);return}
+  if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&/^[1-3]$/.test(ev.key)&&+ev.key<=NS){ev.preventDefault();switchTo(+ev.key-1);return}
   if(!isOpen())return;
   if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&active&&(ev.key==="w"||ev.key==="W")){ev.preventDefault();closeTab(active);return}
-  if(ev.key==="Escape"&&!(ev.target.closest&&ev.target.closest(".CodeMirror-dialog"))&&!D.fullscreenElement){ev.preventDefault();ev.stopPropagation();if(!setEl.classList.contains("hide"))setEl.classList.add("hide");else hideWs();return}
+  if(ev.key==="Escape"&&!(ev.target.closest&&ev.target.closest(".CodeMirror-dialog"))&&!D.fullscreenElement){ev.preventDefault();ev.stopPropagation();hideWs();return}
   if(active&&active.key2)active.key2(ev);
   if((ev.ctrlKey||ev.metaKey)&&ev.key==="w"&&active){ev.preventDefault();closeTab(active)}
 },true);
-D.addEventListener("pointerdown",ev=>{if(!setEl.classList.contains("hide")&&!ev.target.closest("#wset,#wcfg,#wsw"))setEl.classList.add("hide");if(!mpan.classList.contains("hide")&&!ev.target.closest("#mpan,#mp"))mpan.classList.add("hide")});
+D.addEventListener("pointerdown",ev=>{if(!mpan.classList.contains("hide")&&!ev.target.closest("#mpan,#mp"))mpan.classList.add("hide")});
 function emit(){try{dispatchEvent(new Event("wschange"))}catch(e){}}
 /* "Open in new workspace": the next empty workspace, showing hash h (a folder), plus the file e when given. */
 function openNew(h,e,C){
@@ -791,6 +764,6 @@ function openNext(h,e,C){
   if(e)open(e,C);
   return i+1;
 }
-window.WS={lock,open,openNew,openNext,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:"")})};
+window.WS={lock,open,openNew,openNext,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:""),paths:Array.from({length:NS},(_,i)=>pathOf(i))})};
 renderTabs();syncMini();
 })();

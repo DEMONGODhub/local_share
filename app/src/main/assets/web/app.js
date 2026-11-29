@@ -34,7 +34,7 @@ const P={
 const svg=(p,s=24)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>`;
 const COL={pdf:"#E5584A",zip:"#E8A93B",rar:"#E8A93B","7z":"#E8A93B",apk:"#3DBB8F",doc:"#4C82E8",docx:"#4C82E8",xls:"#3FA56F",xlsx:"#3FA56F",ppt:"#F07F3C",pptx:"#F07F3C"};
 const set=(s,p,z)=>{$(s).innerHTML=svg(p,z)};
-const logoA=z=>'<svg class="lga" width="'+z+'" height="'+z+'" viewBox="20 12 80 96" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><rect x="39" y="22" width="42" height="76" rx="10"/><path class="w" d="M92 47a18 18 0 0 1 0 26"/><path class="w w2" d="M28 47a18 18 0 0 0 0 26"/></svg>';
+const logoA=z=>'<svg class="lga" width="'+z+'" height="'+z+'" viewBox="20 12 80 96" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><rect x="39" y="22" width="42" height="76" rx="10"/><path d="M52 86h16"/></svg>';
 for(const [s,z] of [["#logo1",40],["#logo3",24],["#logo5",40]])$(s).innerHTML=logoA(z);
 set("#logo4",P.pad,32);set("#remx",P.x,20);set("#logo2",P.x,32);set("#sico",P.search,20);set("#help",P.help);set("#lo",P.out);set("#chb",P.chat);set("#chx",P.x,20);set("#fab",P.pad,30);set("#vx",P.x);set("#vdl",P.dl);set("#gx",P.x);set("#gfs",P.full);set("#eye",P.eye);
 $("#zipb").innerHTML=svg(P.zip,20)+"<span>ZIP</span>";$("#upb").innerHTML=svg(P.up,20)+"<span>Upload</span>";
@@ -143,7 +143,7 @@ addEventListener("resize",chDock);
 (()=>{
 const H={"Content-Type":"application/x-www-form-urlencoded"},sl=ms=>new Promise(r=>setTimeout(r,ms));let tm=0;
 async function clipLoad(){try{const r=await fetch("/api/clip");if(!r.ok)return;const l=$("#sdl");l.textContent="";(await r.json()).forEach(c=>{const d=document.createElement("div");d.className="sdi";const t=document.createElement("span");t.textContent=c.name+": "+c.text;const k=document.createElement("button");k.className="ib";k.textContent="Copy";k.onclick=async()=>{try{await navigator.clipboard.writeText(c.text)}catch(e){const a=document.createElement("textarea");a.value=c.text;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}toast("Copied")};d.append(t,k);l.append(d)})}catch(e){}}
-function show(on){$("#snd").classList.toggle("hide",!on);clearInterval(tm);if(on){clipLoad();tm=setInterval(clipLoad,4000)}}
+function show(on){$("#snd").classList.toggle("hide",!on);if(on){$("#invu").textContent=location.origin;$("#invc").onclick=()=>{try{navigator.clipboard.writeText(location.origin).then(()=>toast("Link copied"),()=>toast(location.origin))}catch(e){toast(location.origin)}}}clearInterval(tm);if(on){clipLoad();tm=setInterval(clipLoad,4000)}}
 $("#snb").onclick=()=>{if(INFO.gameOnly){toast("Sending is off in game-only mode");return}show($("#snd").classList.contains("hide"))};$("#sdx").onclick=()=>show(false);
 $("#sdsh").onclick=async()=>{const t=$("#sdt").value.trim();if(!t)return;const r=await fetch("/api/clip",{method:"POST",headers:H,body:"text="+encodeURIComponent(t)});if(r.ok){$("#sdt").value="";clipLoad()}else toast("Could not share")};
 $("#sdgo").onclick=async()=>{const fs=[...$("#sdf").files],st=$("#sds");if(!fs.length){st.textContent="Pick files first";return}
@@ -831,29 +831,11 @@ let sx=0;$("#vb").addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{pa
 $("#vb").addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>70&&vlist[vi]&&vlist[vi].k==="image")step(d>0?-1:1)},{passive:true});
 
 /* ---------- help for this device ---------- */
-function device(){
-  const u=navigator.userAgent,pl=navigator.platform||"";let os="device";
-  if(/Android/.test(u))os="Android";else if(/iPhone|iPod/.test(u))os="iPhone";else if(/iPad/.test(u)||(pl==="MacIntel"&&navigator.maxTouchPoints>1))os="iPad";
-  else if(/Windows/.test(u))os="Windows";else if(/CrOS/.test(u))os="Chromebook";else if(/Mac/.test(u))os="Mac";else if(/Linux/.test(u))os="Linux";
-  let br="browser";
-  if(/Edg\//.test(u))br="Edge";else if(/OPR\//.test(u))br="Opera";else if(/SamsungBrowser/.test(u))br="Samsung Internet";else if(/Firefox|FxiOS/.test(u))br="Firefox";else if(/CriOS|Chrome/.test(u))br="Chrome";else if(/Safari/.test(u))br="Safari";
-  return{os,br,pc:["Windows","Mac","Linux","Chromebook"].includes(os)};
-}
-const TIPS={
- Android:["Tap a photo or PDF to open it right here. Tap the ⋮ on any item to download or delete it.","Downloads are saved in your Downloads folder. Open them from the notification or the Files app.","To keep this page one tap away, open the browser menu and choose “Add to Home screen”."],
- iPhone:["Tap a photo or PDF to open it right here. Tap the ⋮ on any item to download it.","After downloading, tap the arrow in Safari's address bar to find the file, or open the Files app.","To keep this page handy, tap Share, then “Add to Home Screen”."],
- iPad:["Tap a photo or PDF to open it right here. Tap the ⋮ on any item to download it.","Downloads appear in the Files app, in the Downloads folder.","To keep this page handy, tap Share, then “Add to Home Screen”."],
- Windows:["Click a photo or PDF to open it right here. Click the ⋮ on a card for more.","Downloads go to your Downloads folder, or wherever your browser is set to save.","Tip: press Ctrl+D to bookmark this page."],
- Mac:["Click a photo or PDF to open it right here. Click the ⋮ on a card for more.","Downloads go to your Downloads folder.","Tip: press ⌘D to bookmark this page."],
- Linux:["Click a photo or PDF to open it right here. Click the ⋮ on a card for more.","Downloads go to your Downloads folder.","Tip: press Ctrl+D to bookmark this page."],
- Chromebook:["Click a photo or PDF to open it right here. Click the ⋮ on a card for more.","Downloads are saved in the Files app, in Downloads.","Tip: press Ctrl+D to bookmark this page."],
- device:["Tap or click a photo or PDF to open it right here. Use the ⋮ on any item to download it.","Use the ZIP button to download a whole folder at once."]};
-const KEYS=[["/","Search"],["←  →  ↑  ↓","Move between items"],["Enter","Open the selected item"],["M","Open its ⋮ menu"],["Delete","Delete the selected file (if allowed)"],["Backspace","Go up one folder"],["G","Switch grid / list"],["U","Upload files"],["Z","Download this folder as ZIP"],["P","Play Orb Arena"],["?","Show this help"],["Esc","Close whatever is open"]];
+const CAN=["Browse the shared folders and open photos, videos, music, PDFs, Word files and code right in the page.","Search, sort, and switch between grid and list.","Use 3 workspaces from the side panel, like browser tabs. Each one remembers its own folder and open file.","Download a file or a whole folder as a ZIP, and upload files when the host allows it.","Chat with everyone, and send files or a note to the host from the Control Room.","Play games with people on the same Wi-Fi.","Watch the host's screen or use the TV remote when the host turns them on.","Everything stays on your Wi-Fi. No internet, no cloud."];
+const KEYS=[["/","Search"],["←  →  ↑  ↓","Move between items"],["Enter","Open the selected item"],["M","Open its ⋮ menu"],["Alt  1","Jump to workspace 1 (use 2 or 3 for the others)"],["Alt  W","Close the open file"],["Delete","Delete the selected file (if allowed)"],["Backspace","Go up one folder"],["G","Switch grid / list"],["U","Upload files"],["Z","Download this folder as ZIP"],["P","Play Orb Arena"],["?","Show this help"],["Esc","Close whatever is open"]];
 function buildHelp(inWs){
-  const d=device();
-  let h='<h3>Help for your '+(d.os==="device"?"device":d.os)+'</h3><p>You are using '+d.br+(d.os==="device"?"":" on "+d.os)+".</p><ul class=\"tips\">"+(TIPS[d.os]||TIPS.device).map(t=>"<li>"+t+"</li>").join("")+"</ul>";
-  if(d.pc){h+='<h3>Keyboard shortcuts</h3><table class="keys">'+KEYS.map(k=>"<tr><td><kbd>"+k[0].split("  ").join("</kbd> <kbd>")+"</kbd></td><td>"+k[1]+"</td></tr>").join("")+"</table>"}
-  else h+="<p>Using a computer? Press <kbd>?</kbd> there to see keyboard shortcuts.</p>";
+  let h='<h3>Help</h3><p>Welcome! Here is what this page can do.</p><ul class="tips">'+CAN.map(t=>"<li>"+t+"</li>").join("")+'</ul><h3>Quick tips</h3><ul class="tips"><li>Tap or click the ⋮ on any file or folder for more actions.</li><li>Open the side panel (☰) to switch workspaces, chat, or reach the Control Room.</li><li>Use the A / अ button at the top right to change the language.</li></ul>';
+  h+='<h3>Keyboard shortcuts</h3><p>If you have a keyboard connected:</p><table class="keys">'+KEYS.map(k=>"<tr><td><kbd>"+k[0].split("  ").join("</kbd> <kbd>")+"</kbd></td><td>"+k[1]+"</td></tr>").join("")+"</table>";
   if(!inWs)h+='<div class="acts"><button class="btn pri" id="hc" autofocus>Got it</button></div>';
   return h;
 }
