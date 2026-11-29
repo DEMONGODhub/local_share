@@ -43,7 +43,7 @@ function drawWs(){
   for(let i=0;i<S.n;i++){
     const b=D.createElement("button");b.className="sbi"+(i===S.cur?" cur":"");
     const p=S.paths?S.paths[i]:"",nm=S.titles[i]||p.split(" / ").pop()||(i===S.cur?"Files":"Empty");b.title=(S.titles[i]||"Workspace "+(i+1))+(p?"  ·  "+p:"");
-    b.innerHTML='<span class="sbn">'+(i+1)+'</span><span class="sbw"><b></b><small></small></span>';b.querySelector("b").textContent=nm;b.querySelector("small").textContent=p&&(S.titles[i]||p.includes(" / "))?p:(p?"":"Empty workspace");
+    b.innerHTML='<span class="sbn">'+(i+1)+'</span><span class="sbw"><b></b><small></small></span>';b.querySelector("b").textContent=nm;b.querySelector("small").textContent=p&&(S.titles[i]||p.includes(" / "))?p:((p||S.titles[i])?"":"Empty workspace");
     b.onclick=()=>{WS.go(i);if(!pinned)show(false)};w.appendChild(b);
   }
 }

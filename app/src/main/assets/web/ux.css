@@ -65,7 +65,7 @@ body.sbp #ups{left:292px;width:min(340px,calc(100% - 304px))}body.sbp.sbm #ups{l
 /* ===== v2.60: language button, workspace rows, Control Room, motion ===== */
 .lng{width:auto!important;min-width:44px;padding:0 10px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--text)}
 #lng{position:fixed;top:10px;right:12px;z-index:70;background:var(--surface2);border:1px solid var(--outline);border-radius:999px;height:40px}
-body:has(#ws:not(.hide)) #lng{right:64px;top:8px}
+body:has(#ws:not(.hide)) #lng,body:has(#scr:not(.hide)) #lng,body:has(#viewer:not(.hide)) #lng,body:has(#game:not(.hide)) #lng,body:has(#rem:not(.hide)) #lng,body:has(#arc:not(.hide)) #lng{display:none}
 .sbw{display:flex;flex-direction:column;min-width:0;line-height:1.25}.sbw b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbw small{font-size:12px;font-weight:400;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inv{display:flex;gap:8px;align-items:center}.inv code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:10px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--outline);font-size:13px}
 .hint{display:block;color:var(--muted);margin:4px 0 8px}
@@ -81,3 +81,5 @@ body:has(#ws:not(.hide)) #lng{right:64px;top:8px}
 #toast:not(.hide){animation:lsPop .22s both}
 body.sbp #sb{animation:lsSlide .25s ease both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* full-screen layers start after the pinned side panel instead of sliding under it */
+body.sbp #scr,body.sbp #viewer,body.sbp #game{left:280px}body.sbp.sbm #scr,body.sbp.sbm #viewer,body.sbp.sbm #game{left:68px}
