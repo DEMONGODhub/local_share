@@ -13,6 +13,9 @@ function send(s){if(A.ws&&A.ws.readyState===1)A.ws.send(s)}
 const bc=o=>send("B|"+JSON.stringify(o));
 const to=(id,o)=>send("T|"+id+"|"+JSON.stringify(o));
 const GAMES=[
+ {id:"hexgl",n:"HexGL",d:"3D hover-racer · solo on your device · MIT · BKcore",ic:"🚀",c:"racing",u:"/g/hexgl/index.html"},
+ {id:"racer",n:"Retro Racer",d:"Pseudo-3D car racing · solo · MIT · Jake Gordon",ic:"🏎️",c:"racing",u:"/g/racer/index.html"},
+ {id:"plat",n:"Platformer 3D",d:"3D parkour jumping · solo · MIT · M. Schütz",ic:"🧗",c:"parkour",u:"/g/platformer/index.html"},
  {id:"ttt",n:"Tic-Tac-Toe",d:"2 players · first to three in a row",ic:"❌⭕",c:"board",p:"2"},
  {id:"c4",n:"Connect 4",d:"2 players · drop discs, line up four",ic:"🔴🟡",c:"board",p:"2"},
  {id:"pong",n:"Pong",d:"2 players · drag your paddle · first to 7",ic:"🏓",c:"arcade",p:"2"},
@@ -63,7 +66,7 @@ function menu(){
  const draw=()=>{chips.innerHTML="";CATS.forEach(([id,n])=>{const b=el("button",cat===id?"on":"",n);b.onclick=()=>{cat=id;draw()};chips.append(b)});
   grid.innerHTML="";GAMES.filter(g=>cat==="all"||g.c===cat).forEach(g=>{
    const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.d)}</small></div>`);
-   b.onclick=()=>{const c=code.value.replace(/[^A-Za-z0-9]/g,"").slice(0,8);try{localStorage.setItem("ls_room",c)}catch(e){}play(g.id,c)};grid.append(b)})};
+   b.onclick=()=>{if(g.u){title.textContent=g.n;body.innerHTML="";const f=el("iframe");f.src=g.u;f.allow="fullscreen";f.style.cssText="width:100%;flex:1;min-height:70vh;border:0;border-radius:10px;background:#000";const bk=el("button","btn","← Games");bk.onclick=menu;body.append(bk,f);return}const c=code.value.replace(/[^A-Za-z0-9]/g,"").slice(0,8);try{localStorage.setItem("ls_room",c)}catch(e){}play(g.id,c)};grid.append(b)})};
  draw();body.append(chips,code,el("div","msg","Pick a game. Everyone who picks the same game and room code plays together."),grid);
 }
 function play(id,code){

@@ -965,6 +965,10 @@ public final class MiniServer {
             String n = path.substring(8);
             return asset(out, isHead, n, staticType(n), n.endsWith(".html") ? "no-cache" : "public, max-age=86400", String.valueOf(r.h.get("accept-encoding")).contains("gzip"));
         }
+        if (get && path.startsWith("/g/")) { // bundled open-source games: /g/<game>/<file...>
+            String n = "games/" + path.substring(3);
+            return asset(out, isHead, n, staticType(n), "public, max-age=86400", false);
+        }
         if (get && path.equals("/api/info")) {
             Session s = sessionOf(r);
             if (s != null && s.pending) s.lastSeen = System.currentTimeMillis();
@@ -1453,6 +1457,12 @@ public final class MiniServer {
         if (n.endsWith(".css")) return "text/css; charset=utf-8";
         if (n.endsWith(".svg")) return "image/svg+xml";
         if (n.endsWith(".png")) return "image/png";
+        if (n.endsWith(".jpg") || n.endsWith(".jpeg")) return "image/jpeg";
+        if (n.endsWith(".json")) return "application/json";
+        if (n.endsWith(".mp3")) return "audio/mpeg";
+        if (n.endsWith(".ogg")) return "audio/ogg";
+        if (n.endsWith(".wav")) return "audio/wav";
+        if (n.endsWith(".woff2")) return "font/woff2";
         return "application/octet-stream";
     }
 
@@ -1497,7 +1507,7 @@ public final class MiniServer {
     }
 
     private boolean asset(OutputStream out, boolean isHead, String name, String ctype, String cache, boolean canGz) throws IOException {
-        byte[] d = name.matches("[A-Za-z0-9._-]+") ? assets.get(name) : null;
+        byte[] d = name.matches("[A-Za-z0-9._-]+") || name.matches("games(/[A-Za-z0-9_-][A-Za-z0-9._-]*)+") ? assets.get(name) : null;
         if (d == null) {
             json(out, isHead, 404, err("not found"));
             return true;
