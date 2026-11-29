@@ -13,7 +13,7 @@ svg{display:block;flex:none}
 .btn.dng{background:var(--danger);color:#fff;border-color:transparent}
 .btn:disabled{opacity:.55}
 #boot{position:fixed;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--muted)}
-.center{min-height:100%;display:grid;place-items:center;padding:20px}
+.center{position:fixed;top:0;right:0;bottom:0;left:0;overflow:auto;z-index:5;display:grid;place-items:center;padding:20px;box-sizing:border-box}
 .panel{width:min(400px,100%);background:var(--surface);border:1px solid var(--outline);border-radius:28px;padding:28px 24px;display:grid;gap:14px;text-align:center}
 .lga .w{animation:lgw 2.4s ease-in-out infinite}.lga .w2{animation-delay:.25s}@keyframes lgw{0%,100%{opacity:.25;transform:scale(.9)}40%{opacity:1;transform:scale(1)}}.lga .w{transform-box:fill-box;transform-origin:center}
 .logo{width:64px;height:64px;border-radius:20px;background:var(--primary);color:var(--onprimary);display:grid;place-items:center;margin:0 auto}
@@ -22,7 +22,7 @@ svg{display:block;flex:none}
 .field:focus-within{border-color:var(--primary)}
 .field input{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;outline:none;padding:12px 0}
 .err{color:var(--danger);min-height:20px;font-size:14px}
-#app{display:flex;flex-direction:column;height:100%}
+#app{display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;left:0}
 header{display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:var(--surface);border-bottom:1px solid var(--outline)}
 #brand{display:flex;align-items:center;gap:8px;background:none;border:0;font-weight:800;font-size:17px;padding:0 8px 0 4px;min-height:44px;border-radius:22px}
 #brand{min-width:0;flex:0 1 auto}#brand span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}header>*{flex-shrink:0}header>#brand{flex-shrink:1}#hostchip{flex-shrink:1}#hostchip b:empty{display:none}@media(max-width:520px){#brand span,#hostchip{display:none!important}#count{display:none}#bar select{max-width:112px}#zipb{font-size:0;padding:0 12px}#zipb svg{width:22px;height:22px}#upb{margin-left:auto}}
