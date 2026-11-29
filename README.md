@@ -1,14 +1,14 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.60.5**
+**Current version: v2.60.6**
 
 ### What's new
+- **v2.60.6** — fix: HexGL did not start. Its default quality (Very High) loaded textures from a folder that was not bundled, so every texture returned 404 and the game stayed blank. It now uses the bundled textures. Tested in a browser: HexGL goes from START to racing with no missing files.
 - **v2.60.5** — bundled games now fit the screen: the game frame fills the page (HexGL was squeezed into a narrow strip), Retro Racer is scaled up and its debug sliders are hidden, the dead "Back to website" link is gone from Platformer 3D, and the game window takes keyboard focus so keys work straight away. Game cards now say which keys to use. Side-panel "Files" row no longer says "Empty workspace". Tested in a browser.
 - **v2.60.4** — overlay fixes on the web page: the full-screen layers (Watch screen, file viewer, Orb Arena) now start to the right of the side panel instead of sliding under it, so their left-hand controls (time pill, progress bar, LIVE) are no longer cut off; the A / अ language button hides while a full-screen layer or workspace is open instead of sitting on top of its buttons (Chat, Full screen, ...); side-panel rows for Chat/Help no longer say "Empty workspace". Tested in a browser.
 - **v2.60.3** — fix: the games were there but unreachable. The Games hub button was hidden by an old style rule, and "Play games" (side panel and the round gamepad button) went straight into Orb Arena. Both now open the **Games hub**: Orb Arena on top, then HexGL, Retro Racer, Platformer 3D, Turbo Race, Parkour Rush, Gun Arena and the board and arcade games. Tested in a browser: hub opens and HexGL loads from it.
 - **v2.60.2** — fix for the v2.60.1 build error in `HomeScreen.kt` (the Share pop-up was wired in before `stop` existed). Android parts not compiled here.
-- **v2.60.1** — Android app (the part v2.60.0 did not touch, which is why the phone looked unchanged): the bottom "Host · Sharing · 0 here" bar is gone and **your profile now lives at the top of Settings**. In the left rail, **All** and **Start/Stop** are replaced by one **Share** button that opens a pop-up with Start/Stop sharing, how much is shared (size, files, folders), who is connected, the speed and the folder names, plus "Show everything". **Tab switching is faster**: the old screen no longer stays alive while the new one fades in, and the icon bounce is shorter. Android parts not compiled here. Still to do: Claude-style animations in the app, the Start-sharing home-screen widget tweaks, and the TV app.
 <!-- version:end -->
 
 <p align="center">
