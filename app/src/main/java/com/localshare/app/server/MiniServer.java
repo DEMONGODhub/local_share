@@ -1472,6 +1472,30 @@ public final class MiniServer {
         return z;
     }
 
+    private volatile byte[] indexVer;
+
+    /** Puts a fingerprint of each file into its ?v= in the page, so an updated app is never shown with old cached scripts or styles. */
+    private byte[] versioned(byte[] d) throws IOException {
+        byte[] c = indexVer;
+        if (c != null) return c;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(/static/([A-Za-z0-9._-]+))\\?v=\\d+").matcher(new String(d, java.nio.charset.Charset.forName("UTF-8")));
+        StringBuffer sb = new StringBuffer();
+        while (m.find()) {
+            byte[] f = assets.get(m.group(2));
+            String v = "0";
+            if (f != null) {
+                java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+                crc.update(f);
+                v = Long.toHexString(crc.getValue());
+            }
+            m.appendReplacement(sb, java.util.regex.Matcher.quoteReplacement(m.group(1) + "?v=" + v));
+        }
+        m.appendTail(sb);
+        c = sb.toString().getBytes(java.nio.charset.Charset.forName("UTF-8"));
+        indexVer = c;
+        return c;
+    }
+
     private boolean asset(OutputStream out, boolean isHead, String name, String ctype, String cache, boolean canGz) throws IOException {
         byte[] d = name.matches("[A-Za-z0-9._-]+") ? assets.get(name) : null;
         if (d == null) {
@@ -1479,6 +1503,7 @@ public final class MiniServer {
             return true;
         }
         if (name.equals("index.html")) {
+            d = versioned(d);
             // the page may only talk to this phone: nothing is loaded from, or sent to, any other site, and it cannot be framed or given a base tag
             send(out, isHead, 200, ctype, d, "Cache-Control: " + cache,
                 "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'" + altSrc() + "; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'self'",
