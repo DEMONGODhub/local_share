@@ -965,9 +965,9 @@ public final class MiniServer {
             String n = path.substring(8);
             return asset(out, isHead, n, staticType(n), n.endsWith(".html") ? "no-cache" : "public, max-age=86400", String.valueOf(r.h.get("accept-encoding")).contains("gzip"));
         }
-        if (get && path.startsWith("/g/")) { // bundled open-source games: /g/<game>/<file...>
-            String n = "games/" + path.substring(3);
-            return asset(out, isHead, n, staticType(n), "public, max-age=86400", false);
+        if (get && path.startsWith("/play/")) { // bundled open-source games: /play/<game>/<file...> (new path in v2.60.7 so browsers drop copies cached from /g/)
+            String n = "games/" + path.substring(6);
+            return asset(out, isHead, n, staticType(n), "public, max-age=300", false);
         }
         if (get && path.equals("/api/info")) {
             Session s = sessionOf(r);

@@ -13,9 +13,9 @@ function send(s){if(A.ws&&A.ws.readyState===1)A.ws.send(s)}
 const bc=o=>send("B|"+JSON.stringify(o));
 const to=(id,o)=>send("T|"+id+"|"+JSON.stringify(o));
 const GAMES=[
- {id:"hexgl",n:"HexGL",d:"3D hover-racer · solo on your device · MIT · BKcore",ic:"🚀",c:"racing",u:"/g/hexgl/index.html"},
- {id:"racer",n:"Retro Racer",d:"Arrow keys or WASD · solo · MIT · Jake Gordon",ic:"🏎️",c:"racing",u:"/g/racer/index.html"},
- {id:"plat",n:"Platformer 3D",d:"WASD + Space · solo · MIT · M. Schütz",ic:"🧗",c:"parkour",u:"/g/platformer/index.html"},
+ {id:"hexgl",n:"HexGL",d:"3D hover-racer · solo on your device · MIT · BKcore",ic:"🚀",c:"racing",u:"/play/hexgl/index.html"},
+ {id:"racer",n:"Retro Racer",d:"Arrow keys or WASD · solo · MIT · Jake Gordon",ic:"🏎️",c:"racing",u:"/play/racer/index.html"},
+ {id:"plat",n:"Platformer 3D",d:"WASD + Space · solo · MIT · M. Schütz",ic:"🧗",c:"parkour",u:"/play/platformer/index.html"},
  {id:"ttt",n:"Tic-Tac-Toe",d:"2 players · first to three in a row",ic:"❌⭕",c:"board",p:"2"},
  {id:"c4",n:"Connect 4",d:"2 players · drop discs, line up four",ic:"🔴🟡",c:"board",p:"2"},
  {id:"pong",n:"Pong",d:"2 players · drag your paddle · first to 7",ic:"🏓",c:"arcade",p:"2"},
