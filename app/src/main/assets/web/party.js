@@ -13,13 +13,9 @@ function send(s){if(A.ws&&A.ws.readyState===1)A.ws.send(s)}
 const bc=o=>send("B|"+JSON.stringify(o));
 const to=(id,o)=>send("T|"+id+"|"+JSON.stringify(o));
 const GAMES=[
- {id:"racer",n:"Retro Racer",d:"Arrow keys or WASD · solo · MIT · Jake Gordon",ic:"🏎️",c:"racing",u:"/play/racer/index.html"},
- {id:"plat",n:"Platformer 3D",d:"WASD + Space · solo · MIT · M. Schütz",ic:"🧗",c:"parkour",u:"/play/platformer/index.html"},
- {id:"ttt",n:"Tic-Tac-Toe",d:"2 players · first to three in a row",ic:"❌⭕",c:"board",p:"2"},
- {id:"c4",n:"Connect 4",d:"2 players · drop discs, line up four",ic:"🔴🟡",c:"board",p:"2"},
- {id:"pong",n:"Pong",d:"2 players · drag your paddle · first to 7",ic:"🏓",c:"arcade",p:"2"},
- {id:"snake",n:"Snake Battle",d:"2–12 players · eat, grow, don't crash",ic:"🐍",c:"arcade",p:"2–12"},
- {id:"draw",n:"Draw & Guess",d:"2–12 players · draw the word, others guess",ic:"🎨",c:"board",p:"2–12"}];
+ {id:"ttt",n:"Tic-Tac-Toe",d:"2 players · first to three in a row",ic:"❌⭕",c:"more",p:"2"},
+ {id:"snake",n:"Snake Battle",d:"2–12 players · eat, grow, don't crash",ic:"🐍",c:"more",p:"2–12"},
+ {id:"draw",n:"Draw & Guess",d:"2–12 players · draw the word, others guess",ic:"🎨",c:"more",p:"2–12"}];
 let root,body,title,who;
 function build(){
  if(root)return;
@@ -54,20 +50,17 @@ function build(){
 function open(){build();A.on=true;root.classList.remove("hide");menu()}
 window.arcOpen=open;
 function close(){leaveGame();A.on=false;if(root)root.classList.add("hide")}
-const CATS=[["all","All"],["racing","🏎️ Racing"],["parkour","🏃 Parkour"],["shoot","🔫 Shooting"],["board","🎲 Board & party"],["arcade","🕹️ Arcade"]];
-let cat="all";
 function menu(){
  title.textContent="Games";who.textContent="";body.innerHTML="";
  const code=el("input");code.placeholder="Room code (optional, same code = same room)";code.maxLength=8;code.setAttribute("aria-label","Room code");code.value=localStorage.getItem("ls_room")||"";
  if(typeof window.gameOpen==="function"&&INFO&&INFO.gameEnabled){
   const h=el("button","hero",'<span>🔮</span><div><b>Orb Arena</b><small>The main game · everyone on this Wi-Fi in one big arena</small></div>');
   h.onclick=()=>{close();window.gameOpen()};body.append(h)}
- const chips=el("div","chips");const grid=el("div","gg");
- const draw=()=>{chips.innerHTML="";CATS.forEach(([id,n])=>{const b=el("button",cat===id?"on":"",n);b.onclick=()=>{cat=id;draw()};chips.append(b)});
-  grid.innerHTML="";GAMES.filter(g=>cat==="all"||g.c===cat).forEach(g=>{
-   const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.d)}</small></div>`);
-   b.onclick=()=>{if(g.u){title.textContent=g.n;body.innerHTML="";const f=el("iframe");f.src=g.u;f.allow="fullscreen";f.style.cssText="width:min(1100px,100%);height:calc(100vh - 150px);min-height:340px;border:0;border-radius:10px;background:#000";f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};const bk=el("button","btn","← Games");bk.onclick=menu;body.append(bk,f);return}const c=code.value.replace(/[^A-Za-z0-9]/g,"").slice(0,8);try{localStorage.setItem("ls_room",c)}catch(e){}play(g.id,c)};grid.append(b)})};
- draw();body.append(chips,code,el("div","msg","Pick a game. Everyone who picks the same game and room code plays together."),grid);
+ body.append(code,el("div","msg","Pick a game. Everyone who picks the same game and room code plays together."));
+ const sect=(t,c)=>{const l=GAMES.filter(g=>g.c===c);if(!l.length)return;body.append(el("h4","sec",t));const grid=el("div","gg");body.append(grid);
+  l.forEach(g=>{const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.d)}</small></div>`);
+   b.onclick=()=>{const c=code.value.trim().replace(/[^A-Za-z0-9]/g,"").slice(0,8);try{localStorage.setItem("ls_room",c)}catch(e){}play(g.id,c)};grid.append(b)})};
+ sect("🏁 Room games — play together online","room");sect("More games","more");
 }
 function play(id,code){
  leaveGame();A.key=id+"#"+code;A.host="";A.ps=[];
@@ -92,7 +85,7 @@ function leaveGame(){
 const players=()=>el("div","pl",A.ps.map(p=>`<i class="${p.id===A.me?"me":""}">${esc(p.n)}${p.id===A.host?" ★":""}</i>`).join(""));
 function waitBox(need){const b=el("div","msg",`Waiting for ${need} to join… share this page's address and pick the same game${A.key.endsWith("#")?"":" and room code"}.`);return b}
 
-/* ---------- Tic-Tac-Toe and Connect 4 ---------- */
+/* ---------- Tic-Tac-Toe ---------- */
 function board(cfg){
  let S,grid,msg,pl,rows=cfg.rows,cols=cfg.cols;
  const fresh=()=>({b:Array(rows*cols).fill(0),t:0,w:-1,ids:[]});
@@ -132,46 +125,6 @@ function board(cfg){
   msg(f,d){if(d.k==="s"&&!isHost()){S=d.s;draw()}else if(d.k==="i"&&isHost())apply(f,d.c);else if(d.k==="r"&&isHost()&&S&&S.w>=0&&S.ids.includes(f))reset()}};
  function reset(){const ids=S.ids.slice().reverse();S=fresh();S.ids=ids;bc({k:"s",s:S});draw()}
 }
-/* ---------- Pong ---------- */
-function pong(){
- const W=480,H=300,PH=60,WINP=7;let S=null,cv,ctx,msg,pl,py=H/2,sent=0,keys={};
- let serve0=Math.random()<.5?1:-1;
- const fresh=()=>({ids:[],y:[H/2,H/2],s:[0,0],b:{x:W/2,y:H/2,vx:0,vy:0},w:-1,hold:30});
- const serve=d=>{S.b={x:W/2,y:H/2,vx:(d||1)*5,vy:(Math.random()*4-2)}};
- function step(){ // host, 30 times a second
-  if(S.ids.length<2){S.b={x:W/2,y:H/2,vx:0,vy:0};bc({k:"s",s:S});draw();return}
-  if(S.w>=0){bc({k:"s",s:S});return}
-  if(S.hold>0){S.hold--;if(S.hold===0&&!S.b.vx)serve(serve0)}else{
-   const b=S.b;b.x+=b.vx;b.y+=b.vy;
-   if(b.y<6){b.y=6;b.vy=Math.abs(b.vy)}if(b.y>H-6){b.y=H-6;b.vy=-Math.abs(b.vy)}
-   for(let i=0;i<2;i++){const px=i?W-20:20;if(Math.abs(b.x-px)<10&&Math.abs(b.y-S.y[i])<PH/2+6&&(i?b.vx>0:b.vx<0)){b.vx=-b.vx*1.06;b.vy+=(b.y-S.y[i])/PH*5;b.vx=Math.max(-12,Math.min(12,b.vx))}}
-   if(b.x<0||b.x>W){const sc=b.x<0?1:0;S.s[sc]++;if(S.s[sc]>=WINP)S.w=sc;else{S.b={x:W/2,y:H/2,vx:0,vy:0};S.hold=40;serve0=sc?-1:1}}}
-  bc({k:"s",s:S});draw();
- }
- function draw(){
-  if(!S||!ctx)return;ctx.fillStyle="#101012";ctx.fillRect(0,0,W,H);ctx.strokeStyle="#34343A";ctx.setLineDash([6,8]);ctx.beginPath();ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.stroke();ctx.setLineDash([]);
-  const col=getComputedStyle(document.documentElement).getPropertyValue("--primary")||"#FFD60A";
-  ctx.fillStyle=col;for(let i=0;i<2;i++)ctx.fillRect(i?W-20:12,S.y[i]-PH/2,8,PH);
-  ctx.beginPath();ctx.arc(S.b.x,S.b.y,7,0,7);ctx.fill();
-  ctx.fillStyle="#F2F2F0";ctx.font="bold 34px system-ui";ctx.textAlign="center";ctx.fillText(S.s[0],W/2-50,44);ctx.fillText(S.s[1],W/2+50,44);
-  const my=S.ids.indexOf(A.me);
-  msg.textContent=S.ids.length<2?"Waiting for a friend to join…":S.w>=0?(S.ids[S.w]===A.me?"You win! 🎉":nameOf(S.ids[S.w])+" wins"):my<0?"Watching "+nameOf(S.ids[0])+" vs "+nameOf(S.ids[1]):"You are the "+(my?"right":"left")+" paddle · drag or use ↑ ↓";
- }
- function setY(v){const my=S?S.ids.indexOf(A.me):-1;py=Math.max(PH/2,Math.min(H-PH/2,v));if(my<0)return;if(isHost())S.y[my]=py;else{const t=Date.now();if(t-sent>33){sent=t;to(A.host,{k:"i",y:Math.round(py)})}}}
- return{st(){return S},word(){return typeof word==="string"?word:""},start(b){msg=el("div","big","");cv=el("canvas");cv.width=W;cv.height=H;cv.style.width="min(520px,100%)";ctx=cv.getContext("2d");pl=el("div");
-   const rb=el("button","pri","New game");rb.onclick=()=>{if(isHost())reset();else to(A.host,{k:"r"})};
-   b.append(msg,cv,rb,pl);
-   const pt=e=>{const r=cv.getBoundingClientRect();setY((e.clientY-r.top)/r.height*H)};
-   cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt(e)};cv.onpointermove=e=>{if(e.buttons||e.pointerType==="touch")pt(e)};
-   A.tick=setInterval(()=>{if(keys.u)setY(py-9);if(keys.d)setY(py+9);if(isHost())step()},33)},
-  key(e){const v=e.type==="keydown";if(e.key==="ArrowUp"||e.key==="w")keys.u=v;if(e.key==="ArrowDown"||e.key==="s")keys.d=v},
-  room(hc){pl.replaceWith(pl=players());
-   if(isHost()){if(!S||hc)S=fresh();S.ids=S.ids.filter(id=>seat(id)>=0);for(const p of A.ps)if(S.ids.length<2&&!S.ids.includes(p.id))S.ids.push(p.id);bc({k:"s",s:S})}
-   else if(hc){S=null}},
-  msg(f,d){if(d.k==="s"&&!isHost()){S=d.s;draw()}else if(isHost()&&S){if(d.k==="i"){const s=S.ids.indexOf(f);if(s>=0)S.y[s]=Math.max(PH/2,Math.min(H-PH/2,+d.y||0))}else if(d.k==="r")reset()}}};
- function reset(){const ids=S.ids.slice().reverse();S=fresh();S.ids=ids}
-}
-addEventListener("keyup",e=>{if(A.on&&A.g&&A.g.key)A.g.key(e)});
 /* ---------- Snake Battle ---------- */
 function snake(){
  const C=32,R=20,CELL=18;let S=null,cv,ctx,msg,pl,want=null;
@@ -276,8 +229,7 @@ function draw_(){
 }
 const MAKERS={
  ttt:()=>board({rows:3,cols:3,win:3,gravity:false,marks:["✕","◯"]}),
- c4:()=>board({rows:6,cols:7,win:4,gravity:true,marks:["🔴","🟡"]}),
- pong,snake,draw:draw_};
+ snake,draw:draw_};
 A.h={el,esc,isHost,seat,nameOf,bc,to,players};A.reg=(g,m)=>{GAMES.push(g);MAKERS[g.id]=m};
 window.arcadeOpen=open;window.arcadeClose=close;
 if(document.readyState!=="loading")build();else addEventListener("DOMContentLoaded",build);

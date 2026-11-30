@@ -15,7 +15,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Rooms for the Arcade games (Tic-Tac-Toe, Connect 4, Pong, Snake Battle, Draw &amp; Guess).
+ * Rooms for the Arcade games (Tic-Tac-Toe, Snake Battle, Chess, HexGL, Draw &amp; Guess).
  * The server only keeps who is in which room and passes messages along; the first person in a room (the host
  * of the room) runs the game in their browser. Client to server text frames: "J|game|code", "B|payload"
  * (to everyone else) and "T|id|payload" (to one person). Server to client: room lists and relayed messages.

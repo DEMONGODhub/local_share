@@ -83,3 +83,4 @@ body.sbp #sb{animation:lsSlide .25s ease both}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* full-screen layers start after the pinned side panel instead of sliding under it */
 body.sbp #scr,body.sbp #viewer,body.sbp #game{left:280px}body.sbp.sbm #scr,body.sbp.sbm #viewer,body.sbp.sbm #game{left:68px}
+#arc .sec{width:min(720px,100%);margin:14px 0 0;font-size:15px;color:var(--muted)}

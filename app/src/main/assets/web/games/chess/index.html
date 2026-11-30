@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chess</title>
+<link rel="stylesheet" href="chessboard-1.0.0.min.css">
+<style>
+html,body{margin:0;background:#0d0d0f;color:#eee;font:15px system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px;box-sizing:border-box;min-height:100vh}
+#st{font-size:18px;font-weight:700;text-align:center;min-height:26px}#pl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;font-size:14px}
+#pl i{font-style:normal;padding:4px 10px;border-radius:14px;background:#26262b}#pl i.me{outline:1px solid #f5c400}
+#bd{width:min(560px,94vw,calc(100vh - 150px))}
+button{min-height:42px;padding:0 18px;border-radius:21px;border:0;background:#f5c400;color:#111;font-weight:800;cursor:pointer}button.s{background:#26262b;color:#eee}button[disabled]{opacity:.4}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}small{color:#9a9aa3;text-align:center;max-width:520px}
+.sq-highlight{box-shadow:inset 0 0 0 3px rgba(245,196,0,.8)}
+</style></head><body>
+<div id="st">Connecting…</div><div id="pl"></div><div id="bd"></div>
+<div class="row"><button id="rs" class="s">Resign</button><button id="ng" class="s" hidden>New game (swap colours)</button></div>
+<small>Chess rules by chess.js (BSD) and board by chessboard.js (MIT), both from GitHub. Pieces: Colin M.L. Burnett, CC BY-SA 3.0. The first two players in the room play, everyone else watches.</small>
+<script src="jquery.min.js"></script><script src="chess.js"></script><script src="chessboard-1.0.0.min.js"></script>
+<script>
+"use strict";
+/* Room glue only: the host holds the game, checks every move with chess.js and tells everyone the new position. */
+var me="",host="",ps=[],G=new Chess(),S={fen:G.fen(),w:"",b:"",res:"",last:null},board;
+var $st=$("#st"),isHost=function(){return me&&me===host};
+var send=function(d,toHost){parent.postMessage({mp:"send",toHost:!!toHost,d:d},"*")};
+var nm=function(id){var p=ps.filter(function(p){return p.id===id})[0];return p?p.n:"?"};
+function publish(){S.fen=G.fen();send({t:"s",S:S});draw()}
+function result(){
+  if(G.in_checkmate())return (G.turn()==="w"?"Black":"White")+" wins by checkmate";
+  if(G.in_stalemate())return "Draw by stalemate";if(G.insufficient_material())return "Draw: not enough pieces";
+  if(G.in_threefold_repetition())return "Draw by repetition";if(G.in_draw())return "Draw";return "";
+}
+function assign(){ // host: first two players are white and black
+  var ids=ps.map(function(p){return p.id});
+  if(ids.indexOf(S.w)<0)S.w="";if(ids.indexOf(S.b)<0)S.b="";
+  ids.forEach(function(id){if(id!==S.w&&id!==S.b){if(!S.w)S.w=id;else if(!S.b)S.b=id}});
+}
+function myColor(){return me===S.w?"w":me===S.b?"b":""}
+function draw(){
+  G.load(S.fen);var c=myColor();
+  if(board){board.position(S.fen,false);board.orientation(c==="b"?"black":"white")}
+  $("#pl").html("<i class='"+(S.w===me?"me":"")+"'>♔ "+(S.w?esc(nm(S.w)):"waiting…")+"</i><i class='"+(S.b===me?"me":"")+"'>♚ "+(S.b?esc(nm(S.b)):"waiting…")+"</i>");
+  var t="";
+  if(S.res)t=S.res;else if(!S.w||!S.b)t="Waiting for a second player to join this room…";
+  else{var turn=G.turn();t=(c?(turn===c?"Your move":"Waiting for "+nm(turn==="w"?S.w:S.b)):nm(turn==="w"?S.w:S.b)+" to move")+(G.in_check()?" — check!":"")}
+  $st.text(t);
+  $("#rs").prop("disabled",!c||!!S.res||!S.w||!S.b);$("#ng").prop("hidden",!isHost()||!S.res);
+  $(".sq-highlight").removeClass("sq-highlight");
+  if(S.last){$(".square-"+S.last[0]+",.square-"+S.last[1]).addClass("sq-highlight")}
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function applyMove(from,to,by){ // host only
+  if(S.res||!S.w||!S.b)return;
+  var col=G.turn(),who=col==="w"?S.w:S.b;if(by!==who)return;
+  var mv=G.move({from:from,to:to,promotion:"q"});if(!mv)return;
+  S.last=[from,to];var r=result();if(r)S.res=r;publish();
+}
+board=Chessboard("bd",{
+  draggable:true,position:"start",pieceTheme:"img/chesspieces/wikipedia/{piece}.png",
+  onDragStart:function(src,piece){
+    var c=myColor();if(!c||S.res||!S.w||!S.b)return false;
+    if(G.turn()!==c||piece.charAt(0)!==c)return false;
+  },
+  onDrop:function(src,dst){
+    if(src===dst)return;var t=new Chess(S.fen),mv=t.move({from:src,to:dst,promotion:"q"});if(!mv)return "snapback";
+    if(isHost())applyMove(src,dst,me);else send({t:"mv",from:src,to:dst},true);
+    board.position(t.fen(),false); // optimistic; the host's answer replaces it
+  }
+});
+addEventListener("resize",function(){board.resize()});
+$("#rs").on("click",function(){if(!confirm("Resign this game?"))return;if(isHost())resign(me);else send({t:"rs"},true)});
+$("#ng").on("click",function(){if(!isHost())return;var w=S.w;S.w=S.b;S.b=w;S.res="";S.last=null;G=new Chess();publish()});
+function resign(by){if(S.res||!S.w||!S.b)return;if(by!==S.w&&by!==S.b)return;S.res=nm(by)+" resigned — "+(by===S.w?"Black":"White")+" wins";publish()}
+addEventListener("message",function(ev){
+  var m=ev.data;if(!m||!m.mp)return;
+  if(m.mp==="room"){var was=host;me=m.me;host=m.host;ps=m.ps;
+    if(isHost()){assign();publish()}else{draw();if(was!==host)send({t:"hi"},true)}}
+  else if(m.mp==="msg"){var d=m.d||{};
+    if(isHost()){if(d.t==="mv")applyMove(d.from,d.to,m.from);else if(d.t==="rs")resign(m.from);else if(d.t==="hi")publish()}
+    else if(d.t==="s"&&m.from===host){S=d.S;draw()}}
+});
+parent.postMessage({mp:"ready"},"*");
+</script></body></html>
