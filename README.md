@@ -1,14 +1,14 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.62.0**
+**Current version: v2.63.0**
 
 ### What's new
+- **v2.63.0** — **Retro Racer and Platformer 3D are now online room games** (same ghost-race idea as HexGL). Retro Racer: 3 laps on the same track with the same traffic for everyone; other players are ghost cars you drive through; finish times are ranked. Platformer 3D: everyone climbs the same level, others appear as translucent ghosts, you are out when you fall, highest height wins. The host starts both races for the whole room at once; keys are locked until then. Tested with two browsers each: ghosts visible, start synced, results board filled. Android/Kotlin untouched (still uncompiled by me).
 - **v2.62.0** — Games hub: **removed** Connect 4, Pong, Turbo Race, Parkour Rush and Gun Arena. **Added Chess**, online in rooms: built from the standard open-source GitHub libraries (chess.js for the rules, chessboard.js for the board), only a thin room layer is ours. The first two players in a room play white and black, others watch; the host checks every move, illegal moves are refused, with resign and new game (swaps colours). The hub now has a **Room games** section (Chess, HexGL; Retro Racer and Platformer 3D follow in the next release) above **More games** (Tic-Tac-Toe, Snake Battle, Draw & Guess). Tested with two browsers: moves sync, wrong moves rejected.
 - **v2.61.0** — **HexGL is now a live multiplayer race.** Pick *HexGL Race* in the Games hub (same room code = same race). Everyone presses START in the game, and the host starts the race for the whole room at once, with the game's own 3-2-1 countdown. Other players appear as coloured ghost ships on the track (you pass through each other), and a finish-time board shows who crossed the line first; the host can start "Race again". Each player's PC draws the game; the phone only relays positions about 10 times a second. Tested with two browsers: shared start, ghost ships visible, positions arriving. Retro Racer and Platformer 3D stay solo for now.
 - **v2.60.8** — HexGL now has all its quality levels: the high-resolution texture pack (+5 MB) is bundled, so **Very High** works again (v2.60.6 had forced the low-res textures for everyone). The game draws on the device that opens the page (your PC), not on the phone; the phone only sends the files once and the browser keeps them. Tested at Very High: no missing files.
 - **v2.60.7** — games: the bundled games now live under a new address (`/play/…` instead of `/g/…`) and are cached for 5 minutes instead of 24 hours, so browsers that kept the broken HexGL files from v2.60.5 drop them and load the fixed ones. Two stray copy files removed. Tested in the Games hub: HexGL goes START → racing, no missing files.
-- **v2.60.6** — fix: HexGL did not start. Its default quality (Very High) loaded textures from a folder that was not bundled, so every texture returned 404 and the game stayed blank. It now uses the bundled textures. Tested in a browser: HexGL goes from START to racing with no missing files.
 <!-- version:end -->
 
 <p align="center">

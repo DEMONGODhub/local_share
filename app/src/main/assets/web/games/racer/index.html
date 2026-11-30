@@ -143,7 +143,7 @@
     //=========================================================================
 
     function update(dt) {
-
+      if (MP) { mpTick(dt); if (!mpGo) return; }
       var n, car, carW, sprite, spriteW;
       var playerSegment = findSegment(position+playerZ);
       var playerW       = SPRITES.PLAYER_STRAIGHT.w * SPRITES.SCALE;
@@ -188,6 +188,7 @@
 
       for(n = 0 ; n < playerSegment.cars.length ; n++) {
         car  = playerSegment.cars[n];
+        if (car.g) continue;
         carW = car.sprite.w * SPRITES.SCALE;
         if (speed > car.speed) {
           if (Util.overlap(playerX, playerW, car.offset, carW, 0.8)) {
@@ -208,6 +209,7 @@
       if (position > playerZ) {
         if (currentLapTime && (startPosition < playerZ)) {
           lastLapTime    = currentLapTime;
+          if (MP) mpLap();
           currentLapTime = 0;
           if (lastLapTime <= Util.toFloat(Dom.storage.fast_lap_time)) {
             Dom.storage.fast_lap_time = lastLapTime;
@@ -597,6 +599,59 @@
     // THE GAME LOOP
     //=========================================================================
 
+    // ---- LocalShare room race: ?mp=1 (ghost cars, same seeded traffic, 3 laps) ----
+    var MP = /[?&]mp=1/.test(location.search), mpGo = false, laps = 0, raceT = 0, mpAcc = 0, LAPS = 3, gh = {}, mpBox;
+    function mpSay(t) { if (mpBox) { mpBox.textContent = t; mpBox.style.display = t ? 'block' : 'none'; } }
+    function mpPost(o) { try { parent.postMessage(o, '*'); } catch (e) {} }
+    if (MP) {
+      var seed = 20241;
+      Math.random = function() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      mpBox = document.createElement('div');
+      mpBox.style.cssText = 'position:absolute;left:0;right:0;top:40%;text-align:center;color:#fff;font:bold 26px sans-serif;text-shadow:0 2px 6px #000;z-index:9;pointer-events:none';
+      Dom.get('racer').appendChild(mpBox);
+      mpSay('Loading…');
+      window.addEventListener('message', function(ev) {
+        var d = ev.data; if (!d || !d.mp) return;
+        if (d.mp === 'go') { position = 0; speed = 0; playerX = 0; laps = 0; raceT = 0; mpAcc = 0; currentLapTime = 0; mpGo = true; mpSay('GO!'); setTimeout(function() { if (mpGo) mpSay(''); }, 900); }
+        else if (d.mp === 'p' && Array.isArray(d.m) && d.id) {
+          var g = gh[d.id];
+          if (!g) {
+            var i = 0; for (var k = 0; k < d.id.length; k++) i += d.id.charCodeAt(k);
+            g = gh[d.id] = { offset: 0, z: 0, tz: 0, sp: 0, speed: 0, g: 1, percent: 0, sprite: SPRITES.CARS[i % 4] };
+            if (segments.length) { g.z = g.tz = Util.increase(+d.m[0] + playerZ, 0, trackLength); findSegment(g.z).cars.push(g); }
+          }
+          g.tz = Util.increase((+d.m[0] || 0) + playerZ, 0, trackLength); g.tx = +d.m[1] || 0; g.sp = +d.m[2] || 0;
+        }
+        else if (d.mp === 'keep' && Array.isArray(d.ids)) {
+          for (var id in gh) if (d.ids.indexOf(id) < 0) { var s0 = findSegment(gh[id].z).cars, x = s0.indexOf(gh[id]); if (x >= 0) s0.splice(x, 1); delete gh[id]; }
+        }
+      });
+    }
+    function mpReady() { mpSay('Ready — waiting for the host to start'); mpPost({ mp: 'ready' }); }
+    function mpLap() {
+      laps++;
+      if (laps >= LAPS) { mpGo = false; speed = 0; mpSay('Finished! ' + raceT.toFixed(1) + ' s'); mpPost({ mp: 'fin', ms: Math.round(raceT * 1000) }); }
+    }
+    function mpTick(dt) {
+      var id, g, o, n, dz;
+      for (id in gh) {
+        g = gh[id]; if (!segments.length) continue;
+        o = findSegment(g.z);
+        g.tz = Util.increase(g.tz, g.sp * dt, trackLength);
+        dz = ((g.tz - g.z + trackLength / 2) % trackLength + trackLength) % trackLength - trackLength / 2;
+        g.z = Util.increase(g.z, dz * 0.3, trackLength);
+        g.offset += ((g.tx || 0) - g.offset) * 0.3;
+        g.percent = Util.percentRemaining(g.z, segmentLength);
+        n = findSegment(g.z);
+        if (n !== o) { var x = o.cars.indexOf(g); if (x >= 0) o.cars.splice(x, 1); n.cars.push(g); }
+      }
+      if (!mpGo) return;
+      raceT += dt; mpAcc += dt;
+      if (mpAcc >= 0.1) { mpAcc = 0; mpPost({ mp: 'pos', m: [Math.round(position), +playerX.toFixed(3), Math.round(speed)], lap: laps }); }
+      mpSay(raceT < 1 ? 'GO!' : 'Lap ' + Math.min(laps + 1, LAPS) + '/' + LAPS);
+      if (raceT > 1.5 && mpBox) mpBox.style.top = '2%', mpBox.style.fontSize = '18px';
+    }
+
     Game.run({
       canvas: canvas, render: render, update: update, stats: stats, step: step,
       images: ["background", "sprites"],
@@ -616,6 +671,7 @@
         reset();
         Dom.storage.fast_lap_time = Dom.storage.fast_lap_time || 180;
         updateHud('fast_lap_time', formatTime(Util.toFloat(Dom.storage.fast_lap_time)));
+        if (MP) mpReady();
       }
     });
 

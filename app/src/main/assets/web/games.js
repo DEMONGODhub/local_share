@@ -29,10 +29,10 @@ function raceRoom(cfg){
  const drawBoard=()=>{const rows=Object.entries(fin).sort((a,b)=>(a[1]<0)-(b[1]<0)||(cfg.high?b[1]-a[1]:a[1]-b[1]));board.innerHTML=rows.map(([id,t],i)=>"<div>"+(i+1)+". "+esc(nameOf(id))+(id===A.me?" (you)":"")+" — "+(t<0?"out":ms(t))+"</div>").join("");board.classList.toggle("hide",!rows.length)};
  const upd=()=>{const n=A.ps.length,r=A.ps.filter(p=>ready[p.id]).length;
   startB.classList.toggle("hide",!isHost()||go0);startB.disabled=r<n;
-  startB.textContent=r<n?"Waiting for everyone to press START in the game ("+r+"/"+n+")":"Start the race for everyone";
-  msg.textContent=go0?"Race on! Other players show up as coloured ghost ships (you pass through each other).":(isHost()?"Pick your options and press START in the game. The host starts the race when everyone is ready.":"Press START in the game, then wait for the host to start the race.");
+  startB.textContent=r<n?(cfg.auto?"Waiting for everyone to load (":"Waiting for everyone to press START in the game (")+r+"/"+n+")":"Start the race for everyone";
+  msg.textContent=go0?"Race on! Other players show up as ghosts (you pass through each other).":cfg.auto?(isHost()?"The host starts the race once everyone has loaded.":"Waiting for the host to start the race."):(isHost()?"Pick your options and press START in the game. The host starts the race when everyone is ready.":"Press START in the game, then wait for the host to start the race.");
   againB.classList.toggle("hide",!(isHost()&&go0&&Object.keys(fin).length>0))};
- const begin=()=>{go0=true;fin={};drawBoard();post({mp:"go"});upd()};
+ const begin=()=>{go0=true;fin={};drawBoard();post({mp:"go"});try{f.contentWindow.focus()}catch(e){}upd()};
  const reload=()=>{go0=false;fin={};ready={};drawBoard();f.src=cfg.url+"?mp=1&r="+Date.now();upd()};
  return{start(b){
    msg=el("div","msg","");pl=el("div");startB=el("button","pri hide","");board=el("div","chat hide");againB=el("button","pri hide","Race again");
@@ -61,4 +61,6 @@ function raceRoom(cfg){
 
 A.reg({id:"chess",n:"Chess",d:"2 play, others watch · chess.js + chessboard.js",ic:"♟️",c:"room",p:"2+"},chess);
 A.reg({id:"hexgl",n:"HexGL Race",d:"3D hover-racer · live race, ghost ships · MIT · BKcore",ic:"🚀",c:"room",p:"1–12"},()=>raceRoom({url:"/play/hexgl/index.html"}));
+A.reg({id:"racer",n:"Retro Racer",d:"Pseudo-3D arcade · 3 laps, ghost cars · MIT · Jake Gordon",ic:"🏎️",c:"room",p:"1–12"},()=>raceRoom({url:"/play/racer/index.html",auto:1}));
+A.reg({id:"plat3d",n:"Platformer 3D",d:"Climb the same level · highest height wins · MIT · M. Schütz",ic:"🧗",c:"room",p:"1–12"},()=>raceRoom({url:"/play/platformer/index.html",auto:1,high:1,fmt:t=>t+" m"}));
 })();
