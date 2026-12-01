@@ -67,7 +67,7 @@ function play(id,code){
  leaveGame();A.key=id+"#"+code;A.host="";A.ps=[];
  const g=GAMES.find(x=>x.id===id);title.textContent=g.n;body.innerHTML="";
  if(lst("gamesOff").includes(id)){toast("The host turned this game off");return menu()}
- if(g.u&&lst("gamesSolo").includes(id)){const f=el("iframe");f.src=g.u;f.allow="fullscreen";f.style.cssText="width:min(1100px,100%);height:calc(100vh - 160px);min-height:300px;border:0;border-radius:10px;background:#000";f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};body.append(el("div","msg","Single-player: the host turned multiplayer off for this game."),f);return}
+ if(g.u&&lst("gamesSolo").includes(id)){const fr=A.frame(g);body.append(el("div","msg","Single-player: the host turned multiplayer off for this game."),fr.box);return}
  const info=el("div","msg","Connecting…");body.append(info);
  const ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/wsp");A.ws=ws;
  ws.onopen=()=>send("J|"+id+"|"+code);

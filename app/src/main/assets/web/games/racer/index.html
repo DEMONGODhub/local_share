@@ -6,7 +6,13 @@
   <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
   <link href="common.css" rel="stylesheet" type="text/css" />
 <style>html,body{margin:0;background:#000}#controls,#instructions{display:none}#racer{width:min(100vw,calc((100vh - 8px)*4/3))!important;height:auto!important;aspect-ratio:4/3;margin:0 auto!important;border:0}#canvas,#hud{width:100%!important;height:100%!important}#hud{height:auto!important}#mute{margin-left:0!important;bottom:4px;left:4px}</style>
-</head> 
+<style>
+/* LocalShare: cleaner HUD */
+#hud{background:linear-gradient(#000a,#0000)!important;border:0!important;padding:6px 10px!important;display:flex;justify-content:space-between;gap:8px}
+#hud .hud{background:none!important;border:0!important;color:#fff!important;font:700 15px system-ui,sans-serif!important;text-shadow:0 1px 3px #000;padding:0!important;margin:0!important;float:none!important;position:static!important;width:auto!important}
+#hud .value{color:#ffd23f!important;font-weight:800!important}
+html,body{overscroll-behavior:none;touch-action:none}
+</style></head> 
 
 <body> 
 
@@ -620,7 +626,7 @@
             g = gh[d.id] = { offset: 0, z: 0, tz: 0, sp: 0, speed: 0, g: 1, percent: 0, sprite: SPRITES.CARS[i % 4] };
             if (segments.length) { g.z = g.tz = Util.increase(+d.m[0] + playerZ, 0, trackLength); findSegment(g.z).cars.push(g); }
           }
-          g.tz = Util.increase((+d.m[0] || 0) + playerZ, 0, trackLength); g.tx = +d.m[1] || 0; g.sp = +d.m[2] || 0;
+          g.lap = +d.lap || 0; g.tz = Util.increase((+d.m[0] || 0) + playerZ, 0, trackLength); g.tx = +d.m[1] || 0; g.sp = +d.m[2] || 0;
         }
         else if (d.mp === 'keep' && Array.isArray(d.ids)) {
           for (var id in gh) if (d.ids.indexOf(id) < 0) { var s0 = findSegment(gh[id].z).cars, x = s0.indexOf(gh[id]); if (x >= 0) s0.splice(x, 1); delete gh[id]; }
@@ -648,7 +654,9 @@
       if (!mpGo) return;
       raceT += dt; mpAcc += dt;
       if (mpAcc >= 0.1) { mpAcc = 0; mpPost({ mp: 'pos', m: [Math.round(position), +playerX.toFixed(3), Math.round(speed)], lap: laps }); }
-      mpSay(raceT < 1 ? 'GO!' : 'Lap ' + Math.min(laps + 1, LAPS) + '/' + LAPS);
+      var mine = laps * trackLength + position, rank = 1, tot = 1;
+      for (id in gh) { tot++; if (gh[id].lap * trackLength + gh[id].tz - playerZ > mine) rank++; }
+      mpSay(raceT < 1 ? 'GO!' : 'Lap ' + Math.min(laps + 1, LAPS) + '/' + LAPS + (tot > 1 ? '  ·  ' + rank + (rank == 1 ? 'st' : rank == 2 ? 'nd' : rank == 3 ? 'rd' : 'th') + ' of ' + tot : ''));
       if (raceT > 1.5 && mpBox) mpBox.style.top = '2%', mpBox.style.fontSize = '18px';
     }
 

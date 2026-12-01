@@ -18,7 +18,37 @@
 		<script src="js/game/game.helpers.js"></script>
 		<script src="js/game/game.ui.js"></script>
 		<script src="js/game/game.core.js"></script>
-	</head>
+	<style>
+/* LocalShare: phones and short windows - compact score bar, no keyboard help, centred dialogs */
+html,body{overscroll-behavior:none}
+@media (pointer:coarse),(max-height:560px){
+ #game-ui-infobox-keyboard,#game-ui-infobox-help,#game-ui-btn-show-help{display:none!important}
+ #game-ui{height:56px}
+ #game-ui .box-left{display:none}
+ #game-ui .box-right{float:none;margin:0 auto;height:56px;width:max-content;max-width:100%;padding:0 10px;display:flex;align-items:center;gap:14px;border:0}
+ #game-ui .box-right h1{font-size:12px;margin:0;line-height:1}
+ #game-ui .box-right h2{font-size:22px;margin:0;line-height:1}
+ #game-ui .box-right .separator,#game-ui-airboosts-progress{display:none}
+ #game-ui-airboosts-container{height:auto;width:auto;float:none;position:static}
+ .infobox-gameover{width:min(92vw,340px);height:auto;margin:0;transform:translate(-50%,-50%)}
+}
+</style>
+<style>
+/* LocalShare: phones and short windows - compact score bar, no keyboard help, centred dialogs */
+html,body{overscroll-behavior:none}
+@media (pointer:coarse),(max-height:560px){
+ #game-ui-infobox-keyboard,#game-ui-infobox-help,#game-ui-btn-show-help{display:none!important}
+ #game-ui{height:56px}
+ #game-ui .box-left{display:none}
+ #game-ui .box-right{float:none;margin:0 auto;height:56px;width:max-content;max-width:100%;padding:0 10px;display:flex;align-items:center;gap:14px;border:0}
+ #game-ui .box-right h1{font-size:12px;margin:0;line-height:1}
+ #game-ui .box-right h2{font-size:22px;margin:0;line-height:1}
+ #game-ui .box-right .separator,#game-ui-airboosts-progress{display:none}
+ #game-ui-airboosts-container{height:auto;width:auto;float:none;position:static}
+ .infobox-gameover{width:min(92vw,340px);height:auto;margin:0;transform:translate(-50%,-50%)}
+}
+</style>
+</head>
 
 	<body>
 		<div id="game"></div>

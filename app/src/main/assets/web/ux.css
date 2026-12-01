@@ -84,3 +84,25 @@ body.sbp #sb{animation:lsSlide .25s ease both}
 /* full-screen layers start after the pinned side panel instead of sliding under it */
 body.sbp #scr,body.sbp #viewer,body.sbp #game{left:280px}body.sbp.sbm #scr,body.sbp.sbm #viewer,body.sbp.sbm #game{left:68px}
 #arc .sec{width:min(720px,100%);margin:14px 0 0;font-size:15px;color:var(--muted)}
+
+/* game frame (games.js): fits the visible screen, fullscreen button, touch pad, rotate hint */
+#arc .gf{position:relative;width:min(1100px,100%);height:calc(100dvh - 190px);min-height:240px;background:#000;border-radius:10px;overflow:hidden;margin:0 auto}
+#arc .gf.tall{width:min(980px,100%);height:calc(100dvh - 110px);background:#0d0d0f}
+#arc .gf iframe{width:100%;height:100%;border:0;display:block}
+#arc .gf:fullscreen,#arc .gf.max{width:100vw;height:100dvh;border-radius:0;margin:0}
+#arc .gf.max{position:fixed;inset:0;z-index:99999}
+#arc .gf .fs{position:absolute;top:8px;right:8px;z-index:4;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#0009;color:#fff;border:1px solid #fff5;font-size:20px}
+#arc .gf .rot{display:none;position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font:600 14px system-ui;text-shadow:0 1px 4px #000;pointer-events:none;z-index:3}
+#arc .gf .pad{display:none;position:absolute;left:0;right:0;bottom:10px;justify-content:space-between;padding:0 14px;pointer-events:none;z-index:3}
+#arc .gf .pad div{display:flex;gap:10px;pointer-events:auto}
+#arc .gf .pad button{min-width:62px;height:62px;min-height:0;padding:0 8px;border-radius:50%;background:#ffffff2e;border:2px solid #ffffff59;color:#fff;font:800 16px system-ui;touch-action:none;user-select:none;-webkit-user-select:none}
+#arc .gf .pad button.dn{background:#f5c400cc;color:#111}
+@media (pointer:coarse){#arc .gf .pad{display:flex}}
+@media (pointer:coarse) and (orientation:portrait){#arc .gf:not(.tall) .rot{display:block}#arc .gf:not(.tall) .pad{bottom:34px}}
+#arc .gf .bk{display:none;position:absolute;top:8px;left:8px;z-index:4;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#0009;color:#fff;border:1px solid #fff5;font-size:20px}
+#arc .gf.max .bk{display:block}
+/* short landscape screens (phones): the game takes the whole screen, with a back button */
+@media (orientation:landscape) and (max-height:520px){#arc .gf,#arc .gf.tall{position:fixed;inset:0;width:100vw;height:100dvh;border-radius:0;margin:0;z-index:99998}#arc .gf .bk{display:block}}
+#arc .gf .ov{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 10px;max-height:70%;overflow:auto;pointer-events:none;background:linear-gradient(#0000,#000b);color:#fff}
+#arc .gf .ov>*{pointer-events:auto}#arc .gf .ov:empty,#arc .gf .ov:not(:has(*:not([hidden]):not(.hide))){display:none}
+@media (pointer:coarse){#arc .gf .ov{padding-bottom:84px}}

@@ -239,7 +239,7 @@ window.game.core = function () {
 					if (!_game.player.hasPlatformCollision) {
 						_game.audio.platform.pause();
 						_game.audio.platform.currentTime = 0;
-						_game.audio.platform.play();
+						(function(a){var p=a.play();if(p&&p.catch)p.catch(function(){})})(_game.audio.platform);
 					}
 
 					_game.player.hasPlatformCollision = true;
@@ -267,7 +267,7 @@ window.game.core = function () {
 
 						_game.audio.slowmotion.pause();
 						_game.audio.slowmotion.currentTime = 0;
-						_game.audio.slowmotion.play();
+						(function(a){var p=a.play();if(p&&p.catch)p.catch(function(){})})(_game.audio.slowmotion);
 					}
 
 					if ((event.contact.bi.gameFlags.bounce && event.contact.bi.gameFlags.booster) || event.contact.bi.gameFlags.collectible) {
@@ -985,10 +985,10 @@ window.game.core = function () {
 			init: function () {
 				_game.audio.music = document.querySelector("#game-audio-music");
 
-				_game.audio.music.play();
+				(function(a){var p=a.play();if(p&&p.catch)p.catch(function(){})})(_game.audio.music);
 
 				_game.audio.music.addEventListener("ended", function () {
-					_game.audio.music.play();
+					(function(a){var p=a.play();if(p&&p.catch)p.catch(function(){})})(_game.audio.music);
 				});
 
 				_game.audio.platform = document.querySelector("#game-audio-platform");
