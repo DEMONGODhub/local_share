@@ -8,10 +8,16 @@
   var rgb = function (id) { var h = hue(id) / 360, f = function (n) { var k = (n + h * 12) % 12; return 0.55 - 0.45 * Math.max(-1, Math.min(k - 3, Math.min(9 - k, 1))); }; return (Math.round(f(0) * 255) << 16) | (Math.round(f(8) * 255) << 8) | Math.round(f(4) * 255); };
   window.__mp = {
     ghosts: ghosts,
-    ready: function () { post({ mp: "ready" }); if (goWaiting) go(); }
+    ready: function () {
+      var w = document.createElement("div"); w.id = "mpwait";
+      w.style.cssText = "position:fixed;inset:0;z-index:99999;background:#000 url(css/bg.jpg) center/cover;color:#fff;display:flex;align-items:center;justify-content:center;font:bold 28px sans-serif;text-align:center";
+      w.textContent = "Ready — waiting for the host to start the race"; document.body.appendChild(w);
+      post({ mp: "ready" }); if (goWaiting) go();
+    }
   };
   function go() {
     if (!window.__mpStart) { goWaiting = true; return; }
+    var w = document.getElementById("mpwait"); if (w) w.remove();
     goWaiting = false; started = true; sentFin = false; window.__mpStart(); window.__mpStart = null;
   }
   function ghost(id) {

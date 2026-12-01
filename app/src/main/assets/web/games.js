@@ -60,7 +60,7 @@ function raceRoom(cfg){
 }
 
 A.reg({id:"chess",n:"Chess",d:"2 play, others watch · chess.js + chessboard.js",ic:"♟️",c:"room",p:"2+"},chess);
-A.reg({id:"hexgl",n:"HexGL Race",d:"3D hover-racer · live race, ghost ships · MIT · BKcore",ic:"🚀",c:"room",p:"1–12"},()=>raceRoom({url:"/play/hexgl/index.html"}));
-A.reg({id:"racer",n:"Retro Racer",d:"Pseudo-3D arcade · 3 laps, ghost cars · MIT · Jake Gordon",ic:"🏎️",c:"room",p:"1–12"},()=>raceRoom({url:"/play/racer/index.html",auto:1}));
-A.reg({id:"plat3d",n:"Platformer 3D",d:"Climb the same level · highest height wins · MIT · M. Schütz",ic:"🧗",c:"room",p:"1–12"},()=>raceRoom({url:"/play/platformer/index.html",auto:1,high:1,fmt:t=>t+" m"}));
+A.reg({id:"hexgl",u:"/play/hexgl/index.html",n:"HexGL Race",d:"3D hover-racer · live race, ghost ships · MIT · BKcore",ic:"🚀",c:"room",p:"1–12"},()=>raceRoom({url:"/play/hexgl/index.html"}));
+A.reg({id:"racer",u:"/play/racer/index.html",n:"Retro Racer",d:"Pseudo-3D arcade · 3 laps, ghost cars · MIT · Jake Gordon",ic:"🏎️",c:"room",p:"1–12"},()=>raceRoom({url:"/play/racer/index.html",auto:1}));
+A.reg({id:"plat3d",u:"/play/platformer/index.html",n:"Platformer 3D",d:"Climb the same level · highest height wins · MIT · M. Schütz",ic:"🧗",c:"room",p:"1–12"},()=>raceRoom({url:"/play/platformer/index.html",auto:1,high:1,fmt:t=>t+" m"}));
 })();

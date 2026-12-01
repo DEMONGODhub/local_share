@@ -129,6 +129,14 @@ class Prefs(ctx: Context) {
         get() = sp.getString("hall", "") ?: ""
         set(v) = sp.edit().putString("hall", v).apply()
 
+    var gamesOff: String
+        get() = sp.getString("games_off", "") ?: ""
+        set(v) = sp.edit().putString("games_off", v).apply()
+
+    var gamesSolo: String
+        get() = sp.getString("games_solo", "") ?: ""
+        set(v) = sp.edit().putString("games_solo", v).apply()
+
     var gameEnabled: Boolean
         get() = sp.getBoolean("game", true)
         set(v) = sp.edit().putBoolean("game", v).apply()

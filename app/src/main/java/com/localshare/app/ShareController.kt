@@ -81,6 +81,8 @@ data class UiState(
     val password: String = "",
     val maxClients: Int = 5,
     val gameEnabled: Boolean = true,
+    val gamesOff: String = "",
+    val gamesSolo: String = "",
     val allowUploads: Boolean = false,
     val remoteOn: Boolean = false,
     val allowDelete: Boolean = false,
@@ -135,6 +137,8 @@ object ShareController {
         cfg.password = prefs.password
         cfg.maxClients = prefs.maxClients
         cfg.gameEnabled = prefs.gameEnabled
+        cfg.gamesOff = prefs.gamesOff
+        cfg.gamesSolo = prefs.gamesSolo
         cfg.allowUploads = prefs.allowUploads
         cfg.remote = prefs.remoteOn
         try { com.localshare.app.ui.Accent.argb = android.graphics.Color.parseColor(prefs.accent) } catch (e: Exception) { }
@@ -160,6 +164,13 @@ object ShareController {
     fun setGame(v: Boolean) { prefs.gameEnabled = v; cfg.gameEnabled = v || prefs.gameOnly; refresh() }
     /** Game-only hosting needs no folders: guests only ever see the game. */
     fun setGameOnly(v: Boolean) { prefs.gameOnly = v; cfg.gameOnly = v; cfg.gameEnabled = prefs.gameEnabled || v; refresh() }
+    /** Games hub: [on] shows the game to guests, [multi] lets them play it together in rooms (otherwise single-player). */
+    fun setHubGame(id: String, on: Boolean, multi: Boolean) {
+        fun upd(s: String, add: Boolean) = (s.split(',').filter { it.isNotEmpty() && it != id } + if (add) listOf(id) else emptyList()).joinToString(",")
+        prefs.gamesOff = upd(prefs.gamesOff, !on); cfg.gamesOff = prefs.gamesOff
+        prefs.gamesSolo = upd(prefs.gamesSolo, !multi); cfg.gamesSolo = prefs.gamesSolo
+        refresh()
+    }
     fun setGameMode(m: Int) { cfg.setGameMode(m) }
     fun setRule(k: String, v: Int) { cfg.setRule(k, v) }
     fun clearHall() { cfg.clearRecords() }
@@ -503,6 +514,8 @@ object ShareController {
             password = cfg.password,
             maxClients = cfg.maxClients,
             gameEnabled = cfg.gameEnabled,
+            gamesOff = cfg.gamesOff,
+            gamesSolo = cfg.gamesSolo,
             allowUploads = cfg.allowUploads,
             remoteOn = cfg.remote,
             allowDelete = cfg.allowDelete,

@@ -96,6 +96,10 @@ final class PartyHub {
         if (m.startsWith("J|")) {
             String[] p = m.split("\\|", -1);
             if (p.length < 3 || !p[1].matches("[a-z0-9]{1,12}") || !p[2].matches("[A-Za-z0-9]{0,8}")) return;
+            if (cfg.gameOff(p[1]) || cfg.gameSolo(p[1])) {
+                send(me, "{\"t\":\"off\"}");
+                return;
+            }
             join(me, p[1] + "#" + p[2]);
         } else if (m.startsWith("B|")) {
             relay(me, null, m.substring(2));

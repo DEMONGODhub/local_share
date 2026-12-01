@@ -40,6 +40,13 @@ public final class ServerConfig {
     public volatile String password = "";
     public volatile int maxClients = 5;
     public volatile boolean gameEnabled = true;
+    /** Games-hub control: comma lists of game ids the host turned off, and ones kept single-player (no rooms). */
+    public volatile String gamesOff = "", gamesSolo = "";
+    private static boolean in(String list, String id) {
+        return ("," + list + ",").contains("," + id + ",");
+    }
+    public boolean gameOff(String id) { return in(gamesOff, id); }
+    public boolean gameSolo(String id) { return in(gamesSolo, id); }
     public volatile boolean allowUploads = false;
     public volatile boolean allowDelete = false;
     /** How the host shows up to guests: a name and a small PNG picture (null = none). Only people who joined can fetch it. */

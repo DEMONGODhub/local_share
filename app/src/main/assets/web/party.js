@@ -50,6 +50,7 @@ function build(){
 function open(){build();A.on=true;root.classList.remove("hide");menu()}
 window.arcOpen=open;
 function close(){leaveGame();A.on=false;if(root)root.classList.add("hide")}
+const lst=k=>((INFO&&INFO[k])||"").split(",");
 function menu(){
  title.textContent="Games";who.textContent="";body.innerHTML="";
  const code=el("input");code.placeholder="Room code (optional, same code = same room)";code.maxLength=8;code.setAttribute("aria-label","Room code");code.value=localStorage.getItem("ls_room")||"";
@@ -57,20 +58,23 @@ function menu(){
   const h=el("button","hero",'<span>🔮</span><div><b>Orb Arena</b><small>The main game · everyone on this Wi-Fi in one big arena</small></div>');
   h.onclick=()=>{close();window.gameOpen()};body.append(h)}
  body.append(code,el("div","msg","Pick a game. Everyone who picks the same game and room code plays together."));
- const sect=(t,c)=>{const l=GAMES.filter(g=>g.c===c);if(!l.length)return;body.append(el("h4","sec",t));const grid=el("div","gg");body.append(grid);
-  l.forEach(g=>{const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.d)}</small></div>`);
+ const sect=(t,c)=>{const l=GAMES.filter(g=>g.c===c&&!lst("gamesOff").includes(g.id));if(!l.length)return;body.append(el("h4","sec",t));const grid=el("div","gg");body.append(grid);
+  l.forEach(g=>{const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.u&&lst("gamesSolo").includes(g.id)?"Single-player (host turned multiplayer off)":g.d)}</small></div>`);
    b.onclick=()=>{const c=code.value.trim().replace(/[^A-Za-z0-9]/g,"").slice(0,8);try{localStorage.setItem("ls_room",c)}catch(e){}play(g.id,c)};grid.append(b)})};
  sect("🏁 Room games — play together online","room");sect("More games","more");
 }
 function play(id,code){
  leaveGame();A.key=id+"#"+code;A.host="";A.ps=[];
  const g=GAMES.find(x=>x.id===id);title.textContent=g.n;body.innerHTML="";
+ if(lst("gamesOff").includes(id)){toast("The host turned this game off");return menu()}
+ if(g.u&&lst("gamesSolo").includes(id)){const f=el("iframe");f.src=g.u;f.allow="fullscreen";f.style.cssText="width:min(1100px,100%);height:calc(100vh - 160px);min-height:300px;border:0;border-radius:10px;background:#000";f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};body.append(el("div","msg","Single-player: the host turned multiplayer off for this game."),f);return}
  const info=el("div","msg","Connecting…");body.append(info);
  const ws=new WebSocket((location.protocol==="https:"?"wss://":"ws://")+location.host+"/wsp");A.ws=ws;
  ws.onopen=()=>send("J|"+id+"|"+code);
  ws.onclose=()=>{if(A.ws===ws&&A.g){A.ws=null;toast("Disconnected from the game");leaveGame()}};
  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
   if(m.t==="full"){toast("That room is full");leaveGame();return}
+  if(m.t==="off"){toast("The host turned this game off or made it single-player");leaveGame();return}
   if(m.t==="room"){const oldHost=A.host;A.me=m.you;A.host=m.host;A.ps=m.p;
    if(!A.g){A.g=MAKERS[id]();A.g.id=id;body.innerHTML="";A.g.start(body)}
    who.textContent=(code?"Room "+code+" · ":"")+A.ps.length+" here";

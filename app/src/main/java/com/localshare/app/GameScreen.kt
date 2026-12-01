@@ -33,6 +33,12 @@ private val POWERS = listOf(
     "invincible" to "Invincible (8 s)",
 )
 
+/** Games-hub entries: id, name, and whether a single-player version exists (false = needs two or more players). */
+private val HUB_GAMES = listOf(
+    Triple("hexgl", "HexGL Race", true), Triple("racer", "Retro Racer", true), Triple("plat3d", "Platformer 3D", true),
+    Triple("chess", "Chess", false), Triple("ttt", "Tic-Tac-Toe", false), Triple("snake", "Snake Battle", false), Triple("draw", "Draw & Guess", false),
+)
+
 private fun parse(json: String): List<Gamer> = try {
     val a = JSONArray(json)
     (0 until a.length()).map {
@@ -74,6 +80,18 @@ fun GameScreen(st: UiState, onOpen: (String) -> Unit) {
                     if (st.gameMode == 1) "Rounds with a shrinking safe zone. The last player standing wins." else "Endless fights. You respawn after you are out.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                 )
+            }
+        }
+        item {
+            SectionCard {
+                Text("Games library", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("Choose which games guests can open, and whether they play together online or only alone.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                HUB_GAMES.forEach { (id, name, canSolo) ->
+                    val on = !(",${st.gamesOff},").contains(",$id,")
+                    val multi = !(",${st.gamesSolo},").contains(",$id,")
+                    Toggle(name, if (on) "Visible to guests" else "Hidden from guests", on) { ShareController.setHubGame(id, it, multi) }
+                    if (on && canSolo) Toggle("   $name: online multiplayer", if (multi) "Guests play together in a room" else "Single-player only", multi) { ShareController.setHubGame(id, on, it) }
+                }
             }
         }
         item {

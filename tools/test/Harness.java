@@ -165,6 +165,8 @@ public class Harness {
         File[] fx = fixtures();
         if (a[0].equals("serve")) {
             ServerConfig cfg = new ServerConfig(); cfg.devEdit = true;
+            if (System.getProperty("gamesoff") != null) cfg.gamesOff = System.getProperty("gamesoff");
+            if (System.getProperty("gamessolo") != null) cfg.gamesSolo = System.getProperty("gamessolo");
             if (System.getProperty("alts") != null) cfg.alts = System.getProperty("alts").split(","); // try address hopping in a browser
             if (System.getProperty("tls") != null) cfg.tls = SelfSigned.load(Files.createTempDirectory("lstls").toFile()).context; // try HTTPS in a browser
             cfg.allowUploads = true;
@@ -711,6 +713,7 @@ public class Harness {
         System.out.println("== game-only hosting mode");
         c.gameOnly = true;
         check("everyone is game-only: list -> 403", req("GET", "/api/list?path=", other, null).code == 403);
+        check("info lists host game switches", req("GET", "/api/info", other, null).text().contains("\"gamesOff\":\"\",\"gamesSolo\":\"\""));
         check("info reports game enabled + gameOnly", req("GET", "/api/info", other, null).text().contains("\"gameEnabled\":true") && req("GET", "/api/info", other, null).text().contains("\"gameOnly\":true"));
         check("host still sees the files", req("GET", "/api/list?path=", host, null).code == 200 && req("GET", "/api/info", host, null).text().contains("\"gameOnly\":false"));
         String late = login("p3", "", "Rhea");
