@@ -12,11 +12,11 @@ function set(){
  const k=kind();d.dataset.ori=innerWidth>innerHeight?"land":"port";
  if(d.dataset.dev===k)return;d.dataset.dev=k;
  if(!link){link=document.createElement("link");link.rel="stylesheet";document.head.appendChild(link)}
- link.href="/static/dev-"+k+".css?v=1"}
+ link.href="/static/dev-"+k+".css?v=2"}
 set();addEventListener("resize",set);
 /* TV remote: arrow keys jump to the nearest button in that direction */
 addEventListener("keydown",e=>{
- if(d.dataset.dev!=="tv"||!/^Arrow/.test(e.key)||/INPUT|TEXTAREA|SELECT|IFRAME/.test((document.activeElement||{}).tagName||""))return;
+ if(d.dataset.dev!=="tv"||!/^Arrow/.test(e.key)||/TEXTAREA|SELECT|IFRAME/.test((document.activeElement||{}).tagName||"")||(document.activeElement.tagName==="INPUT"&&/Left|Right/.test(e.key)))return;
  const dx=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0,dy=e.key==="ArrowDown"?1:e.key==="ArrowUp"?-1:0;
  const all=[...document.querySelectorAll("button,a[href],[tabindex]:not([tabindex='-1']),input")].filter(n=>n.offsetParent&&!n.disabled);
  const cur=document.activeElement&&all.includes(document.activeElement)?document.activeElement:null;

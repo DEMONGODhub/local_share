@@ -11,7 +11,15 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -32,8 +40,12 @@ fun Modifier.pressFeel(haptic: Boolean = false): Modifier = composed {
     val scale = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val h = LocalHapticFeedback.current
+    var focused by remember { mutableStateOf(false) } // TV remote / keyboard: grow and outline the focused item
+    val grow = androidx.compose.animation.core.animateFloatAsState(if (focused) 1.06f else 1f, label = "focus").value
     this
-        .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+        .onFocusChanged { focused = it.hasFocus }
+        .border(if (focused) 3.dp else 0.dp, Color(0xFFF5C400), RoundedCornerShape(18.dp))
+        .graphicsLayer { scaleX = scale.value * grow; scaleY = scale.value * grow }
         .pointerInput(Unit) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
