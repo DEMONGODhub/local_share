@@ -44,7 +44,7 @@ fun Modifier.pressFeel(haptic: Boolean = false): Modifier = composed {
     val grow = androidx.compose.animation.core.animateFloatAsState(if (focused) 1.06f else 1f, label = "focus").value
     this
         .onFocusChanged { focused = it.hasFocus }
-        .border(if (focused) 3.dp else 0.dp, Color(0xFFF5C400), RoundedCornerShape(18.dp))
+        .then(if (focused) Modifier.border(3.dp, Color(0xFFF5C400), RoundedCornerShape(18.dp)) else Modifier) // 0.dp would draw a hairline on every item
         .graphicsLayer { scaleX = scale.value * grow; scaleY = scale.value * grow }
         .pointerInput(Unit) {
             awaitEachGesture {
