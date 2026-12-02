@@ -11,12 +11,14 @@ ap.add_argument("--pings", type=int, default=200); ap.add_argument("--out", defa
 ap.add_argument("--clients", default="1,2,4,8"); ap.add_argument("--file", default="", help="path of a big file on the phone, default: largest in the root folder")
 a = ap.parse_args(); base = a.base.rstrip("/")
 
+_op = []
 def session(n):
+    if _op: return _op[0]  # one login only: the server rate-limits logins (HTTP 429)
     cj = http.cookiejar.CookieJar()
     op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
     body = urllib.parse.urlencode({"device": "bench%d" % n, "name": "Bench%d" % n, "password": a.pin}).encode()
     op.open(base + "/api/login", body, timeout=15).read()
-    return op
+    _op.append(op); return op
 
 def pct(v, p): v = sorted(v); return v[min(len(v) - 1, int(len(v) * p / 100))]
 rows = []; main = session(0)
