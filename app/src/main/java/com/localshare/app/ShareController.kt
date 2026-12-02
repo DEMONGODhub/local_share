@@ -528,9 +528,14 @@ object ShareController {
         )
     }
 
-    /** Private-network IPv4 addresses (Wi-Fi, hotspot, ethernet) — never mobile-data addresses. */
+    private val MOBILE = listOf("rmnet", "ccmni", "pdp")
+    private val LAN = listOf("wlan", "swlan", "ap", "eth")
+
+    /** Private IPv4 addresses, LAN interfaces first; mobile-data interfaces are skipped (their 10.x addresses are unreachable from the Wi-Fi). */
     private fun localIps(): List<String> = try {
-        Collections.list(NetworkInterface.getNetworkInterfaces()).filter { it.isUp && !it.isLoopback }
+        Collections.list(NetworkInterface.getNetworkInterfaces())
+            .filter { n -> n.isUp && !n.isLoopback && MOBILE.none { n.name.startsWith(it) } }
+            .sortedBy { n -> if (LAN.any { n.name.startsWith(it) }) 0 else 1 } // Wi-Fi/hotspot/ethernet first
             .flatMap { Collections.list(it.inetAddresses) }
             .filter { it is Inet4Address && it.isSiteLocalAddress }
             .map { it.hostAddress ?: "" }.filter { it.isNotEmpty() }
