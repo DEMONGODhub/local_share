@@ -136,7 +136,7 @@ internal fun HomeRail(st: UiState, sec: Int, chatDot: Boolean, onSec: (Int) -> U
 @Composable
 internal fun SectionHeader(sec: Int, st: UiState) {
     val (title, sub) = when (sec) {
-        1 -> "Shared" to (if (st.running) "On · ${st.devices.size} connected · ${st.folders.size} folders" else "Off · ${st.folders.size} folders")
+        1 -> "Shared" to (if (st.running) "On · ${st.devices.size} connected · ${st.folders.size} folders" + (if (st.wifiBand.isNotEmpty()) " · Wi-Fi ${st.wifiBand}" else "") else "Off · ${st.folders.size} folders")
         3 -> "Connect" to "Invite links and Wi-Fi sharing"
         7 -> "Join" to "Open another phone's share, or find one nearby"
         8 -> "TV" to "Show this share on LocalShare TV"

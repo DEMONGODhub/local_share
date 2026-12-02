@@ -253,6 +253,7 @@ private fun StatusCard(
             if (st.running) {
                 if (st.urls.isEmpty()) Text("No network found. Connect to Wi-Fi or turn on your hotspot.", color = fg)
                 if (st.speedLine.isNotEmpty()) Text(st.speedLine, color = c.primary, fontWeight = FontWeight.SemiBold)
+                if (st.wifiBand.isNotEmpty()) Text("Wi-Fi: " + st.wifiBand, color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (st.wifiNote.isNotEmpty()) Text(st.wifiNote, color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 st.urls.forEach { u ->
                     Surface(color = c.surfaceContainerHighest, shape = MaterialTheme.shapes.medium) {

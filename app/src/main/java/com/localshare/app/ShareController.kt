@@ -70,6 +70,7 @@ data class UiState(
     val speedLine: String = "",
     /** Advice shown when the phone is on slow 2.4 GHz Wi-Fi, else empty. */
     val wifiNote: String = "",
+    val wifiBand: String = "",
     val storage: StorageInfo = StorageInfo(),
     val invites: List<InviteInfo> = emptyList(),
     val chat: List<ChatRow> = emptyList(),
@@ -279,6 +280,15 @@ object ShareController {
         val pub = if (Build.VERSION.SDK_INT >= 31 && wm.connectionInfo?.currentSecurityType == android.net.wifi.WifiInfo.SECURITY_TYPE_OPEN)
             "This Wi-Fi network is open, with no Wi-Fi password. Anyone nearby can join it and reach your shared folders. Use this phone's own hotspot instead." else ""
         listOf(pub, slow, open).filter { it.isNotEmpty() }.joinToString("\n")
+    } catch (e: Exception) { "" }
+
+    /** "5 GHz · 433 Mbps link" for the Wi-Fi this phone is joined to; empty when not on Wi-Fi (hotspot-only reports no band here). */
+    @Suppress("DEPRECATION")
+    private fun wifiBand(): String = try {
+        val wi = (app.applicationContext.getSystemService(Context.WIFI_SERVICE) as android.net.wifi.WifiManager).connectionInfo
+        val f = wi?.frequency ?: 0
+        val band = when { f <= 0 -> ""; f in 2400..2500 -> "2.4 GHz"; f in 4900..5900 -> "5 GHz"; f >= 5925 -> "6 GHz"; else -> "$f MHz" }
+        if (band.isEmpty()) "" else band + (if (wi.linkSpeed > 0) " · ${wi.linkSpeed} Mbps link" else "")
     } catch (e: Exception) { "" }
 
     private fun meter(ctx: Context, s: com.localshare.app.server.StreamHub?): String {
@@ -501,6 +511,7 @@ object ShareController {
             castMeter = meter(app, s?.stream()),
             speedLine = speed(s),
             wifiNote = wifiNote(),
+            wifiBand = wifiBand(),
             castNote = if (CastService.active) s?.stream()?.note() ?: "" else "",
             castSince = if (CastService.active) s?.stream()?.startedAt() ?: 0L else 0L,
             storage = storage,

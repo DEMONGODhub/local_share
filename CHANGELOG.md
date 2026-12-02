@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.66.3** — **Wi-Fi band shown.** The Shared screen header and the Sharing card now show the band and link speed of the Wi-Fi the phone is on (for example "Wi-Fi 5 GHz · 433 Mbps link"). Not shown when only the phone's own hotspot is on (Android gives no band there). Kotlin change, not compiled by me.
 - **v2.66.2** — **App UI fix.** v2.66.0's TV focus outline drew a 1-pixel yellow border (a 0 dp border is a hairline in Compose) around every button and card, even unfocused ones, which made the whole app look broken. The outline is now added only while an item is focused. Kotlin change, not compiled by me.
 - **v2.66.1** — **Address list fix.** The app listed every private address on the phone, so a mobile-data or VPN address (e.g. 10.147.x.x) could appear first and not work from other devices. Mobile-data interfaces are now skipped and Wi-Fi / hotspot / ethernet addresses are listed first. Kotlin change, not compiled by me.
 - **v2.66.0** — **TV and device polish.** App: any button or card the TV remote / keyboard focuses now grows and gets a yellow outline; the app is listed on Android TV launchers (leanback launcher category, touchscreen not required). Web: the phone, tablet, desktop and TV stylesheets now also restyle the Files grid and tiles (phone 2 columns, TV big cards and 56 px controls), and on TV the arrow keys also leave text fields. Android changes are uncompiled by me. Not done: PC screen-share/remote-control helper and local-AI sharing (needs a PC helper app), Rust performance work.
