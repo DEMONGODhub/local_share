@@ -728,7 +728,7 @@ function imageTab(e,p,C){
   const dl=mk("a","imd",ic(I.dl,20));dl.title="Download";dl.setAttribute("aria-label","Download");dl.href=fu(p,1);dl.setAttribute("download",e.n);
   pane.append(ul,dl);let vw=null;
   Promise.all([css1("/static/viewer.min.css"),lazy("/static/viewer.min.js",()=>window.Viewer)]).then(()=>{
-    vw=new Viewer(ul,{inline:true,container:pane,url:"data-original",navbar:false,title:[1,(im)=>im.alt],initialViewIndex:i0,zoomRatio:.25,maxZoomRatio:8,transition:false,keyboard:true,
+    vw=new Viewer(ul,{inline:true,container:pane,url:"data-original",navbar:false,title:[1,(im)=>im.alt],initialViewIndex:i0,zoomRatio:.25,maxZoomRatio:8,transition:false,keyboard:false,
       viewed(ev){const it=list[ev.detail.index];if(it){t.title=it.n;dl.href=fu(it.p,1);dl.setAttribute("download",it.n);renderTabs()}}});
   }).catch(()=>{pane.textContent="The picture viewer could not load."});
   let sl=0; // slideshow timer
@@ -741,6 +741,7 @@ function imageTab(e,p,C){
       else if(k==="r")vw.rotate(90);else if(k==="R")vw.rotate(-90);
       else if(k==="h"||k==="H")vw.scaleX(-(vw.imageData.scaleX||1));else if(k==="v"||k==="V")vw.scaleY(-(vw.imageData.scaleY||1));
       else if(k==="f"||k==="F"){if(D.fullscreenElement)D.exitFullscreen();else if(pane.requestFullscreen)pane.requestFullscreen().catch(()=>{})}
+      else if(k==="ArrowLeft")vw.prev(true);else if(k==="ArrowRight")vw.next(true);else if(k==="ArrowUp")vw.zoom(.1,true);else if(k==="ArrowDown")vw.zoom(-.1,true);
       else if(k==="Home")vw.view(0);else if(k==="End")vw.view(list.length-1);
       else if(k==="s"||k==="S"){if(sl){clearInterval(sl);sl=0}else sl=setInterval(()=>vw.next(true),3000)}
       else used=false;
@@ -758,7 +759,7 @@ addEventListener("keydown",ev=>{
   if(!isOpen())return;
   if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&active&&(ev.key==="w"||ev.key==="W")){ev.preventDefault();closeTab(active);return}
   if(ev.key==="Escape"&&!(ev.target.closest&&ev.target.closest(".CodeMirror-dialog"))&&!D.fullscreenElement){ev.preventDefault();ev.stopPropagation();hideWs();return}
-  if(active&&active.key2)active.key2(ev);
+  if(active&&active.key2&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey)active.key2(ev); // browser shortcuts (Ctrl+R, Ctrl+0, Ctrl++ ...) must reach the browser
   if((ev.ctrlKey||ev.metaKey)&&ev.key==="w"&&active){ev.preventDefault();closeTab(active)}
 },true);
 D.addEventListener("pointerdown",ev=>{if(!mpan.classList.contains("hide")&&!ev.target.closest("#mpan,#mp"))mpan.classList.add("hide")});
