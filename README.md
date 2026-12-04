@@ -1,7 +1,7 @@
 # LocalShare
 
 <!-- version:start -->
-**Current version: v2.66.3**
+**Current version: v2.67.0**
 
 ### What's new
 - **v2.66.0** — **TV and device polish.** App: any button or card the TV remote / keyboard focuses now grows and gets a yellow outline; the app is listed on Android TV launchers (leanback launcher category, touchscreen not required). Web: the phone, tablet, desktop and TV stylesheets now also restyle the Files grid and tiles (phone 2 columns, TV big cards and 56 px controls), and on TV the arrow keys also leave text fields. Android changes are uncompiled by me. Not done: PC screen-share/remote-control helper and local-AI sharing (needs a PC helper app), Rust performance work.
