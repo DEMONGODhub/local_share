@@ -162,6 +162,7 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
                 if (sec == 0 && st.running) anim("invite") { InviteCard(st) }
                 if (sec == 0 && st.running) anim("connected") { ConnectedCard(st) }
                 // what you share comes before how much space is left
+                if (sec == 1) anim("quick") { QuickShareCard(st, ::start, stop, copy) }
                 if (sec == 0 || sec == 1) anim("folders") { FoldersCard(st, { picker.launch(null) }) }
                 if (sec == 0 || sec == 1) anim("screen") { ScreenCard(st, onCast) }
                 if (sec == 0 || sec == 1) anim("storage") { StorageCard(st) }
@@ -228,8 +229,7 @@ private fun StatusCard(
     st: UiState,
     onStart: () -> Unit, onStop: () -> Unit, onCopy: (String) -> Unit,
 ) {
-    val ctx = LocalContext.current
-    val c = MaterialTheme.colorScheme
+        val c = MaterialTheme.colorScheme
     var qrFor by remember { mutableStateOf<String?>(null) }
     val brush = Brush.verticalGradient(listOf(c.surfaceContainerHigh, c.surfaceContainer))
     val fg = c.onSurface
@@ -255,23 +255,7 @@ private fun StatusCard(
                 if (st.speedLine.isNotEmpty()) Text(st.speedLine, color = c.primary, fontWeight = FontWeight.SemiBold)
                 if (st.wifiBand.isNotEmpty()) Text("Wi-Fi: " + st.wifiBand, color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (st.wifiNote.isNotEmpty()) Text(st.wifiNote, color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                st.urls.forEach { u ->
-                    Surface(color = c.surfaceContainerHighest, shape = MaterialTheme.shapes.medium) {
-                        Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 2.dp)) {
-                            Text(u, color = c.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
-                                TextButton({ qrFor = if (qrFor == u) null else u }, colors = ButtonDefaults.textButtonColors(contentColor = c.primary)) {
-                                    Text(if (qrFor == u) "Hide QR" else "QR code")
-                                }
-                                TextButton({ onCopy(u) }, colors = ButtonDefaults.textButtonColors(contentColor = c.primary)) { Text("Copy") }
-                                TextButton(
-                                    { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), "Share link")) },
-                                    colors = ButtonDefaults.textButtonColors(contentColor = c.primary),
-                                ) { Text("Share") }
-                            }
-                        }
-                    }
-                }
+                st.urls.forEach { u -> UrlRow(u, qrFor == u, { qrFor = if (qrFor == u) null else u }, onCopy) }
                 qrFor?.let { u ->
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         QrCode(u, 200.dp, "QR code for $u")
@@ -293,6 +277,54 @@ private fun StatusCard(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
             ) { Text(if (st.running) "Stop sharing" else "Start sharing", fontWeight = FontWeight.Bold) }
         }
+    }
+}
+
+/** One address with QR code / Copy / Share. Used by the big Sharing card and the compact one. */
+@Composable
+private fun UrlRow(u: String, qrOpen: Boolean, onQr: () -> Unit, onCopy: (String) -> Unit) {
+    val ctx = LocalContext.current
+    val c = MaterialTheme.colorScheme
+    Surface(color = c.surfaceContainerHighest, shape = MaterialTheme.shapes.medium) {
+        Column(Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 2.dp)) {
+            Text(u, color = c.onSurface, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(horizontalArrangement = Arrangement.spacedBy(0.dp), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onQr, colors = ButtonDefaults.textButtonColors(contentColor = c.primary)) { Text(if (qrOpen) "Hide QR" else "QR code") }
+                TextButton({ onCopy(u) }, colors = ButtonDefaults.textButtonColors(contentColor = c.primary)) { Text("Copy") }
+                TextButton(
+                    { ctx.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, u), "Share link")) },
+                    colors = ButtonDefaults.textButtonColors(contentColor = c.primary),
+                ) { Text("Share") }
+            }
+        }
+    }
+}
+
+/** Compact version of the Sharing card for the Shared section, so the address, QR code and Start / Stop are never a tab away. The QR opens inline, never as a pop-up. */
+@Composable
+private fun QuickShareCard(st: UiState, onStart: () -> Unit, onStop: () -> Unit, onCopy: (String) -> Unit) {
+    val c = MaterialTheme.colorScheme
+    var qrFor by remember { mutableStateOf<String?>(null) }
+    SectionCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(if (st.running) "Sharing is ON" else "Sharing is OFF", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Button(
+                onClick = { if (st.running) onStop() else onStart() },
+                enabled = st.running || st.folders.isNotEmpty() || st.gameOnly,
+                colors = if (st.running) ButtonDefaults.buttonColors(containerColor = c.surfaceContainerHighest, contentColor = c.primary) else ButtonDefaults.buttonColors(),
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text(if (st.running) "Stop" else "Start", fontWeight = FontWeight.Bold) }
+        }
+        if (st.running) {
+            if (st.urls.isEmpty()) Text("No network found. Connect to Wi-Fi or turn on your hotspot.", color = c.onSurfaceVariant)
+            st.urls.forEach { u -> UrlRow(u, qrFor == u, { qrFor = if (qrFor == u) null else u }, onCopy) }
+            qrFor?.let { u ->
+                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QrCode(u, 200.dp, "QR code for $u")
+                    Text("Scan with the camera to open $u", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        } else Text(if (st.folders.isEmpty()) "Add a folder below to get started." else "Ready to share ${st.folders.size} ${if (st.folders.size == 1) "folder" else "folders"}.", color = c.onSurfaceVariant)
     }
 }
 
