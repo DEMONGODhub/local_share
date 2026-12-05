@@ -133,18 +133,16 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
     val ls = rememberLazyListState()
     var sec by rememberSaveable { mutableStateOf(0) } // 0 all, 1 sharing, 2 folders, 3 access, 4 support, 5 chat
     LaunchedEffect(Unit) { if (sec == 2) sec = 1 } // section that moved in v2.28
-    var showShare by remember { mutableStateOf(false) }
     var seenChat by remember { mutableStateOf<ChatRow?>(null) }
     val lastChat = st.chat.lastOrNull()
     LaunchedEffect(sec, lastChat) { if (sec == 5) seenChat = lastChat }
     LaunchedEffect(sec) { ls.scrollToItem(0) }
     val copy: (String) -> Unit = { u: String -> clip.setText(AnnotatedString(u)); android.widget.Toast.makeText(ctx, "Link copied", android.widget.Toast.LENGTH_SHORT).show() }
     val stop: () -> Unit = { if (st.devices.isEmpty()) ShareService.stop(ctx) else confirmStop = true }
-    if (showShare) ShareSheet(st, { start() }, stop, { sec = 0 }) { showShare = false }
     Row(Modifier.fillMaxSize().statusBarsPadding()) {
         HomeRail(
             st, sec, lastChat != null && lastChat != seenChat && sec != 5, { sec = it },
-            { showShare = true },
+            { sec = 0 }, // the Share tile goes back to the full Share view; the status, QR and Start / Stop live in cards there and in Shared, never in a pop-up
             { if (st.running) openBrowser() else android.widget.Toast.makeText(ctx, "Start sharing first", android.widget.Toast.LENGTH_SHORT).show() },
         )
         Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(topStart = 24.dp)).background(MaterialTheme.colorScheme.background)) {
@@ -201,27 +199,6 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
             }
         }
     }
-}
-
-/** The Share button's pop-up: start or stop, how much is shared, which folders, and who is connected. */
-@Composable
-private fun ShareSheet(st: UiState, onStart: () -> Unit, onStop: () -> Unit, onAll: () -> Unit, onClose: () -> Unit) {
-    val ctx = LocalContext.current
-    fun sz(b: Long) = android.text.format.Formatter.formatShortFileSize(ctx, b)
-    AlertDialog(
-        onDismissRequest = onClose,
-        title = { Text(if (st.running) "Sharing is ON" else "Sharing is OFF") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${sz(st.storage.sharedBytes)} shared \u00b7 ${st.storage.files} files in ${st.folders.size} folders", fontWeight = FontWeight.SemiBold)
-                if (st.running) Text("${st.devices.size} connected" + (if (st.speedLine.isNotEmpty()) " \u00b7 ${st.speedLine}" else ""), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                st.folders.take(6).forEach { Text("\u2022 ${it.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                if (st.folders.size > 6) Text("+ ${st.folders.size - 6} more", color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        },
-        confirmButton = { Button({ if (st.running) onStop() else onStart(); onClose() }, Modifier.heightIn(min = 48.dp)) { Text(if (st.running) "Stop sharing" else "Start sharing") } },
-        dismissButton = { TextButton({ onAll(); onClose() }) { Text("Show everything") } },
-    )
 }
 
 @Composable
