@@ -79,6 +79,11 @@ class Prefs(ctx: Context) {
         get() = sp.getString("theme", "") ?: ""
         set(v) = sp.edit().putString("theme", v).apply()
 
+    /** Tweaks of the theme: g or p | direction | intensity | five own colours (RRGGBB, comma separated, may be empty). */
+    var themeOpt: String
+        get() = sp.getString("themeOpt", "p|135|50|") ?: "p|135|50|"
+        set(v) = sp.edit().putString("themeOpt", v).apply()
+
     var accent: String
         get() = sp.getString("accent", "#FFD60A") ?: "#FFD60A"
         set(v) = sp.edit().putString("accent", v).apply()

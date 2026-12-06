@@ -1,5 +1,6 @@
 package com.localshare.app
 
+import com.localshare.app.ui.eff
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -145,7 +146,8 @@ object ShareController {
         try { com.localshare.app.ui.Accent.argb = android.graphics.Color.parseColor(prefs.accent) } catch (e: Exception) { }
         cfg.setAccent(prefs.accent)
         com.localshare.app.ui.Accent.theme = prefs.theme
-        cfg.setTheme(com.localshare.app.ui.THEMES.firstOrNull { it.name == prefs.theme }?.web ?: "")
+        prefs.themeOpt.split("|").let { o -> if (o.size == 4) com.localshare.app.ui.Accent.apply { grad = o[0] == "g"; dir = o[1].toIntOrNull() ?: 135; inten = o[2].toIntOrNull() ?: 50; cols = o[3] } }
+        cfg.setTheme(themeWeb())
         loadHost()
         cfg.allowDelete = prefs.allowDelete
         cfg.gameOnly = prefs.gameOnly
@@ -222,20 +224,34 @@ object ShareController {
     fun forgetFriend(url: String) { prefs.friends = friends().filter { it.second != url }.joinToString("\n") { "${it.first}|${it.second}" } }
 
     /** Changes the accent colour everywhere: this app, the guest page, and the host's built-in logo picture. */
-    fun setAccent(argb: Int) {
+    fun setAccent(argb: Int) { applyAccent(argb); setThemeTones(null) }
+
+    private fun applyAccent(argb: Int) {
         val c = argb or 0xFF000000.toInt()
         val hex = "#%06X".format(c and 0xFFFFFF)
         com.localshare.app.ui.Accent.argb = c
         prefs.accent = hex; cfg.setAccent(hex)
-        setThemeTones(null)
         val k = prefs.hostPicKind
         if (k.startsWith("logo:")) setHostLogo(k.removePrefix("logo:").toIntOrNull() ?: 0) else refresh()
     }
 
     /** A whole-app theme: its accent plus its background tones, in this app and on the guests' page. null = plain onyx. */
-    fun setTheme(p: com.localshare.app.ui.Pal) { setAccent(p.primary.toInt()); setThemeTones(p) }
+    fun setTheme(p: com.localshare.app.ui.Pal) { applyAccent(p.primary.toInt()); setThemeOpts(false, 135, 50, ""); setThemeTones(p) }
     private fun setThemeTones(p: com.localshare.app.ui.Pal?) {
-        com.localshare.app.ui.Accent.theme = p?.name ?: ""; prefs.theme = p?.name ?: ""; cfg.setTheme(p?.web ?: ""); refresh()
+        com.localshare.app.ui.Accent.theme = p?.name ?: ""; prefs.theme = p?.name ?: ""; cfg.setTheme(themeWeb()); refresh()
+    }
+    /** Discord-style tweaks of the chosen theme: gradient or picture, direction, intensity and five own colours (empty = the theme's). */
+    fun setThemeOpts(grad: Boolean, dir: Int, inten: Int, cols: String) {
+        com.localshare.app.ui.Accent.apply { this.grad = grad; this.dir = dir; this.inten = inten; this.cols = cols }
+        prefs.themeOpt = "${if (grad) "g" else "p"}|$dir|$inten|$cols"
+        com.localshare.app.ui.parseCols(cols)?.let { applyAccent(it[4].toInt()) }
+        cfg.setTheme(themeWeb()); refresh()
+    }
+    /** What the guests' page needs: six tones, picture name, then style, direction, intensity and the accent. */
+    private fun themeWeb(): String {
+        val p = com.localshare.app.ui.THEMES.firstOrNull { it.name == com.localshare.app.ui.Accent.theme }?.eff() ?: return ""
+        val a = com.localshare.app.ui.Accent
+        return p.web + "," + (if (a.grad) "g" else "p") + "," + a.dir + "," + a.inten + "," + "%06X".format(p.primary and 0xFFFFFF)
     }
 
     fun setHostName(n: String) { prefs.hostName = n.trim().take(24).ifEmpty { "Host" }; cfg.setHostProfile(prefs.hostName, null); refresh() }

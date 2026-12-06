@@ -1,6 +1,7 @@
 package com.localshare.app.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +27,17 @@ object Accent {
     var argb by mutableIntStateOf(DEFAULT)
     /** Name of the chosen whole-app theme from [THEMES]; empty = the plain onyx look with [argb] as accent. */
     var theme by androidx.compose.runtime.mutableStateOf("")
+    /** Tweaks of the chosen theme, like Discord's theme designer: gradient instead of picture, its direction (0 = left to right, clockwise), how strongly the picture/colours show (0..100), and five own colours as RRGGBB,RRGGBB,... (background, card, card 2, outline, accent; empty = the theme's own). */
+    var grad by androidx.compose.runtime.mutableStateOf(false)
+    var dir by mutableIntStateOf(135)
+    var inten by mutableIntStateOf(50)
+    var cols by androidx.compose.runtime.mutableStateOf("")
 }
+
+fun parseCols(s: String): List<Long>? = s.split(",").map { it.trim() }.takeIf { l -> l.size == 5 && l.all { it.matches(Regex("[0-9A-Fa-f]{6}")) } }?.map { 0xFF000000 or it.toLong(16) }
+
+/** The theme with the user's own five colours applied. */
+fun Pal.eff(): Pal { val c = parseCols(Accent.cols) ?: return this; return Pal(name, title, c[4], c[0], c[1], c[2], c[3], text, muted, img) }
 
 class Pal(val name: String, val title: String, val primary: Long, val bg: Long, val surface: Long, val surface2: Long, val outline: Long, val text: Long, val muted: Long, @androidx.annotation.DrawableRes val img: Int) {
     /** bg, surface, surface2, outline, text, muted as #RRGGBB, then the picture name, for the guests' page. */
@@ -48,7 +59,7 @@ fun onAccent(c: Color): Color = if (c.luminance() > 0.5f) Color.Black else Color
 
 // Onyx plus one accent colour. The web page uses the same family (assets/web/index.html).
 private fun dark(a: Color): androidx.compose.material3.ColorScheme {
-    val p = THEMES.firstOrNull { it.name == Accent.theme } ?: return onyx(a)
+    val p = (THEMES.firstOrNull { it.name == Accent.theme } ?: return onyx(a)).eff()
     return onyx(a).copy(
         background = Color.Transparent, surface = Color(p.surface), onBackground = Color(p.text), onSurface = Color(p.text),
         surfaceVariant = Color(p.surface2), onSurfaceVariant = Color(p.muted),
@@ -87,7 +98,7 @@ fun LocalShareTheme(content: @Composable () -> Unit) {
     // a new accent colour fades in over a third of a second instead of snapping
     val acc by androidx.compose.animation.animateColorAsState(Color(Accent.argb), androidx.compose.animation.core.tween(320), label = "accent")
     MaterialTheme(
-        colorScheme = remember(acc, Accent.theme) { dark(acc) },
+        colorScheme = remember(acc, Accent.theme, Accent.cols) { dark(acc) },
         typography = Type,
         shapes = Shapes(
             small = RoundedCornerShape(14.dp),
@@ -96,12 +107,24 @@ fun LocalShareTheme(content: @Composable () -> Unit) {
             extraLarge = RoundedCornerShape(34.dp),
         ),
     ) {
-        val p = THEMES.firstOrNull { it.name == Accent.theme }
+        val p = THEMES.firstOrNull { it.name == Accent.theme }?.eff()
         androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
-            // a theme has a picture behind everything, dimmed with its background colour so text stays readable
+            // a theme has a picture or a gradient behind everything; the intensity slider sets how strongly it shows
             if (p != null) {
-                androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(p.img), null, androidx.compose.ui.Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(Color(p.bg).copy(alpha = 0.5f)))
+                val k = Accent.inten / 100f
+                if (Accent.grad) {
+                    val cs = listOf(p.bg, p.surface, p.surface2, p.outline, p.primary).map { lerp(Color(p.bg), Color(it), k) }
+                    val a = Math.toRadians(Accent.dir.toDouble())
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().drawBehind {
+                        val r = Math.hypot(size.width.toDouble(), size.height.toDouble()).toFloat() / 2
+                        val c = androidx.compose.ui.geometry.Offset(size.width / 2, size.height / 2)
+                        val d = androidx.compose.ui.geometry.Offset((Math.cos(a) * r).toFloat(), (Math.sin(a) * r).toFloat())
+                        drawRect(androidx.compose.ui.graphics.Brush.linearGradient(cs, c - d, c + d))
+                    })
+                } else {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(p.img), null, androidx.compose.ui.Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(Color(p.bg).copy(alpha = 0.85f - 0.7f * k)))
+                }
             }
             content()
         }

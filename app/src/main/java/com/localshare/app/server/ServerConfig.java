@@ -54,7 +54,7 @@ public final class ServerConfig {
     public volatile String accent = "#FFD60A";
     /** Six #RRGGBB tones (background, surface, surface 2, outline, text, muted) of the host's theme plus its picture name (a-z), comma separated; empty = default onyx. */
     public volatile String theme = "";
-    public void setTheme(String s) { theme = s != null && s.matches("(#[0-9A-Fa-f]{6},){5}#[0-9A-Fa-f]{6}(,[a-z]+)?") ? s : ""; }
+    public void setTheme(String s) { theme = s != null && s.matches("(#[0-9A-Fa-f]{6},){5}#[0-9A-Fa-f]{6}(,[a-z]+(,[gp],\\d{1,3},\\d{1,3},[0-9A-Fa-f]{6})?)?") ? s : ""; }
     public void setAccent(String a) { if (a != null && a.matches("#[0-9A-Fa-f]{6}")) accent = a.toUpperCase(); }
     public volatile String hostName = "Host";
     public volatile byte[] hostPic;

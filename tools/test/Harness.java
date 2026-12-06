@@ -576,6 +576,8 @@ public class Harness {
         check("a new accent shows on info and ping, bad values are ignored", req("GET", "/api/info", hp, null).text().contains("\"ac\":\"#A855F7\"") && req("GET", "/api/ping", hp, null).text().contains("\"ac\":\"#A855F7\""));
         c.setTheme("#2A123F,#4B1F6F,#5E3A85,#7A5BA0,#F1EDF7,#C6B6DD,amethyst");
         check("a theme reaches info and ping", req("GET", "/api/info", hp, null).text().contains("\"th\":\"#2A123F,#4B1F6F,#5E3A85,#7A5BA0,#F1EDF7,#C6B6DD,amethyst\"") && req("GET", "/api/ping", hp, null).text().contains("\"th\":\"#2A123F,"));
+        c.setTheme("#2A123F,#4B1F6F,#5E3A85,#7A5BA0,#F1EDF7,#C6B6DD,amethyst,g,135,50,C6B6DD");
+        check("gradient settings reach guests", req("GET", "/api/info", hp, null).text().contains(",amethyst,g,135,50,C6B6DD\""));
         c.setTheme("nonsense");
         check("a bad theme clears it", req("GET", "/api/info", hp, null).text().contains("\"th\":\"\""));
         check("not-signed-in info hides the host name", !req("GET", "/api/info", "", null).text().contains("hostName"));

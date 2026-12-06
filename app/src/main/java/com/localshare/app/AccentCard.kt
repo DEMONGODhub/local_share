@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -16,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -82,6 +84,7 @@ internal fun AppearanceCard() {
             THEMES.forEach { p -> ThemeTile(p, Accent.theme == p.name) { ShareController.setTheme(p); setPendingIcon(ctx, p.name) } }
         }
     }
+    if (Accent.theme.isNotEmpty()) ThemeDesigner()
     SectionCard {
         Text("Colour", fontWeight = FontWeight.SemiBold)
         Hint("Tap a colour: the app, the logo, the guests' page, the games and the home-screen icon all change together. Your files and the live stream keep their own colours.")
@@ -126,5 +129,48 @@ private fun ThemeTile(p: Pal, on: Boolean, onClick: () -> Unit) {
             Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(16.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(p.primary)))
         }
         Text(p.title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
+/** Discord-style theme designer for the chosen theme: picture or gradient, direction, intensity and up to five own colours by hex code. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ThemeDesigner() {
+    val p = THEMES.firstOrNull { it.name == Accent.theme } ?: return
+    val labels = listOf("Background", "Card", "Card 2", "Outline", "Accent")
+    val cols = remember(Accent.theme) {
+        androidx.compose.runtime.mutableStateListOf<String>().also { l ->
+            (com.localshare.app.ui.parseCols(Accent.cols) ?: listOf(p.bg, p.surface, p.surface2, p.outline, p.primary)).forEach { l.add("%06X".format(it and 0xFFFFFF)) }
+        }
+    }
+    fun push(grad: Boolean = Accent.grad, dir: Int = Accent.dir, inten: Int = Accent.inten, custom: Boolean = true) {
+        val own = if (custom && cols.size == 5 && cols.all { it.matches(Regex("[0-9A-Fa-f]{6}")) }) cols.joinToString(",") else Accent.cols
+        ShareController.setThemeOpts(grad, dir, inten, own)
+    }
+    SectionCard {
+        Text("Design your theme", fontWeight = FontWeight.SemiBold)
+        Hint("Change ${p.title}: use its picture or a gradient, turn the direction and strength, or type your own colours as hex codes.")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.FilterChip(!Accent.grad, { push(grad = false) }, { Text("Picture") })
+            androidx.compose.material3.FilterChip(Accent.grad, { push(grad = true) }, { Text("Gradient") })
+        }
+        if (Accent.grad) {
+            Text("Direction  ${Accent.dir}°", style = MaterialTheme.typography.bodySmall)
+            androidx.compose.material3.Slider((Accent.dir / 45).toFloat(), { push(dir = it.toInt() * 45) }, valueRange = 0f..7f, steps = 6)
+        }
+        Text("Intensity  ${Accent.inten}%", style = MaterialTheme.typography.bodySmall)
+        androidx.compose.material3.Slider(Accent.inten.toFloat(), { push(inten = it.toInt()) }, valueRange = 0f..100f)
+        labels.forEachIndexed { i, name ->
+            val ok = cols[i].matches(Regex("[0-9A-Fa-f]{6}"))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(if (ok) Color(0xFF000000 or cols[i].toLong(16)) else Color.Transparent).border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp)))
+                androidx.compose.material3.OutlinedTextField(
+                    cols[i], { v -> cols[i] = v.trim().removePrefix("#").take(6).uppercase(); push() },
+                    label = { Text(name) }, singleLine = true, isError = !ok, modifier = Modifier.weight(1f),
+                    prefix = { Text("#") },
+                )
+            }
+        }
+        Text("Reset this theme", color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { ShareController.setTheme(p); cols.clear(); listOf(p.bg, p.surface, p.surface2, p.outline, p.primary).forEach { cols.add("%06X".format(it and 0xFFFFFF)) } }.heightIn(min = 40.dp).padding(top = 4.dp))
     }
 }
