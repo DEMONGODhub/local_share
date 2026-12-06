@@ -1,31 +1,18 @@
-# LocalShare
-
-<!-- version:start -->
-**Current version: v2.68.2**
-
-### What's new
-- **v2.66.0** — **TV and device polish.** App: any button or card the TV remote / keyboard focuses now grows and gets a yellow outline; the app is listed on Android TV launchers (leanback launcher category, touchscreen not required). Web: the phone, tablet, desktop and TV stylesheets now also restyle the Files grid and tiles (phone 2 columns, TV big cards and 56 px controls), and on TV the arrow keys also leave text fields. Android changes are uncompiled by me. Not done: PC screen-share/remote-control helper and local-AI sharing (needs a PC helper app), Rust performance work.
-- **v2.65.0** — **Games on phones, rotation and per-device layouts.** Every game frame now has a fullscreen button (locks landscape where the browser allows), a "turn your phone sideways" hint in portrait, and on touch screens an on-screen pad (Retro Racer: left/right/brake/gas; Platformer 3D: A W S D, boost, jump; HexGL keeps its own touch mode). On a phone held sideways the game takes the whole screen with a back button; Start / results / Race again sit on top of the game. **Chess redesigned:** tap-to-move with legal-move dots (drag still works), last-move and check highlights, promotion picker, captured pieces with material count, move list, turn marker, layout for phone portrait/landscape. **Retro Racer:** cleaner HUD, live "2nd of 3" position in rooms. **Platformer 3D:** compact score bar and no keyboard-help box on phones (it covered the screen), music blocked-by-browser errors fixed. **Per-device HTML layer:** `device.js` tags the page phone / tablet / desktop / tv and loads `dev-phone.css`, `dev-tablet.css`, `dev-desktop.css` or `dev-tv.css` (TV: big type, focus ring, remote arrow-key navigation) — edit one file to restyle one device. Tested in a desktop browser and an emulated phone; not on real phones. Kotlin untouched.
-- **v2.64.0** — **Host control over the Games hub.** New *Games library* card in the app's Game tab: for each game (HexGL, Retro Racer, Platformer 3D, Chess, Tic-Tac-Toe, Snake Battle, Draw & Guess) the host chooses whether guests can see it, and for the three racers whether it is online multiplayer or single-player only. Hidden games disappear from the guests' hub and the server refuses their rooms; single-player games open straight in the browser without a room. HexGL fix: players who pressed START saw a blank white screen until the host started the race; they now see a "Ready — waiting for the host" screen over the track. Tested in a browser: hidden games vanish, single-player label and mode work, HexGL ready screen then race; 407 server checks pass. The Android changes (Kotlin) are not compiled by me.
-- **v2.63.0** — **Retro Racer and Platformer 3D are now online room games** (same ghost-race idea as HexGL). Retro Racer: 3 laps on the same track with the same traffic for everyone; other players are ghost cars you drive through; finish times are ranked. Platformer 3D: everyone climbs the same level, others appear as translucent ghosts, you are out when you fall, highest height wins. The host starts both races for the whole room at once; keys are locked until then. Tested with two browsers each: ghosts visible, start synced, results board filled. Android/Kotlin untouched (still uncompiled by me).
-- **v2.62.0** — Games hub: **removed** Connect 4, Pong, Turbo Race, Parkour Rush and Gun Arena. **Added Chess**, online in rooms: built from the standard open-source GitHub libraries (chess.js for the rules, chessboard.js for the board), only a thin room layer is ours. The first two players in a room play white and black, others watch; the host checks every move, illegal moves are refused, with resign and new game (swaps colours). The hub now has a **Room games** section (Chess, HexGL; Retro Racer and Platformer 3D follow in the next release) above **More games** (Tic-Tac-Toe, Snake Battle, Draw & Guess). Tested with two browsers: moves sync, wrong moves rejected.
-<!-- version:end -->
-
 <p align="center">
-  <img src="branding/logo.svg" width="120" alt="LocalShare Logo">
+  <img src="branding/logo.svg" width="120" alt="LocalShare logo">
 </p>
-Watch the video to get an explanation :-(https://youtu.be/pKN4d6VoIXg?si=pPMbGjQJum6_s8oe)
 
+<h1 align="center">LocalShare</h1>
 
 <h3 align="center">Turn your Android phone into a local sharing platform.</h3>
 
 <p align="center">
-  Share files, stream your screen, play media, chat, connect to TV, and play multiplayer games — all over your local Wi-Fi or hotspot.
+  Share files, stream your screen, play media, chat, cast to a TV and play multiplayer games, all over your local Wi-Fi or hotspot. No cloud, no internet needed.
 </p>
 
----
-
-## Screenshots
+<p align="center">
+  <b>v2.68.2</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://youtu.be/pKN4d6VoIXg">Video walkthrough</a>
+</p>
 
 <p align="center">
   <img src="store/screenshots/1-files.png" width="220">
@@ -33,95 +20,55 @@ Watch the video to get an explanation :-(https://youtu.be/pKN4d6VoIXg?si=pPMbGjQ
   <img src="store/screenshots/3-host-rules.png" width="220">
 </p>
 
-
 ---
+
+## How it works
+
+1. Open the app, pick the folders to share and tap **Start sharing**.
+2. Open the shown address (for example `http://192.168.1.20:8080`) in any browser on the same Wi-Fi or on your phone's hotspot, or scan the QR code.
+3. Browse, play, upload, chat and game from the browser.
+
+The address is detected automatically and can change when the network changes. Use `http://`, not `https://`, unless the app shows an https address.
 
 ## Features
 
-### 📁 File Sharing
-Share multiple folders from your Android phone through a browser. Users can browse, upload, download, rename, move and delete files and folders.
+| | |
+|---|---|
+| 📁 **Files** | Share several folders. Browse, upload, download, rename, move, delete, ZIP and search. |
+| 🎬 **Viewers** | Video (playlist, speed, subtitles), music, images, PDF, documents, code and markdown editing. Keyboard controls for every viewer. |
+| 🗂️ **Workspaces** | Several tabs at once (Alt+1…6), with background playback. |
+| 🔐 **Access control** | Passwords, device approval, session limits and per-device permissions. |
+| 📱 **Phone to phone** | Discover nearby LocalShare phones, join by QR, send files directly. |
+| 🖥️ **Screen sharing** | Hardware H.264 stream of your screen with quality and audio controls. |
+| 💬 **Chat** | Messages, images, reactions, moderation and unread alerts. |
+| 🎮 **Games** | Chess (online or vs computer), HexGL, Retro Racer, Platformer 3D, Tic-Tac-Toe, Snake Battle, Draw & Guess, and **Orb Arena** (PvP, Battle Royale, bots). The host chooses which games guests see. |
+| 📺 **LocalShare TV** | Send media from your phone to a TV running the companion app. |
+| 🎨 **Customization** | Accent colours, avatars, home icons, Help with keyboard shortcuts. |
+| 🔒 **Background hosting** | Keeps sharing while the screen is locked. |
 
-### 🎬 Media & Documents
-Built-in viewers for **videos, music, images, PDFs, documents and code**, including advanced controls such as playlists, zoom, search, printing and editing.
+## Tips
 
-### 🔐 Access Control
-Use passwords, device approval, session limits and per-device permissions to control who can access your shared content.
+- Faster transfers: use a 5 GHz Wi-Fi network or this phone's own hotspot. The app shows the current band and link speed.
+- If a device cannot open the address, they may be on a different network, or the network may block devices from reaching each other. `python3 tools/bench/check.py <phone-ip> 8080` tells you which.
 
-### 📱 Phone-to-Phone
-Discover nearby LocalShare devices, join using QR codes, and send files directly between phones.
-
-### 🖥️ Live Screen Sharing
-Stream your Android screen over the local network with hardware H.264 encoding, quality controls, audio support and live status information.
-
-### 💬 Local Chat
-Chat with connected users using messages, images, reactions, moderation tools and unread notifications.
-
-### 🎮 Multiplayer Arcade
-Play local browser-based games including **Tic-Tac-Toe, Snake Battle and Draw & Guess, plus room games: Chess, HexGL, Retro Racer and Platformer 3D**.
-
-### 🔮 Orb Arena
-A full multiplayer combat game with PvP, Battle Royale, bots, weapons, health, powers, minimap, leaderboard, touch controls and spectator mode.
-
-### 🐜 Insect System
-Orb Arena includes an evolving insect food-chain system with different species, attack patterns, powers and boss insects.
-
-### 📺 LocalShare TV
-Connect to LocalShare TV using a code and send media from your phone to a TV without using USB storage.
-
-### 🎨 Customization
-Customize accent colours, home icons, profiles, avatars and Orb Arena appearance.
-
-### 🔒 Background Hosting
-The server can continue sharing while the phone screen is locked using Android foreground and Wi-Fi/wake services.
-
-### 🌐 Local Network
-Works over Wi-Fi or hotspot without requiring cloud storage or internet access for local sharing.
-
----
-
-## 🛠️ Built With
-
-- Kotlin
-- Jetpack Compose
-- Material 3
-- Pure Java HTTP/WebSocket server
-- Android API 21+
-- Local Web Interface
-
-## 🚀 Build
+## Build
 
 ```bash
 ./gradlew assembleDebug
+# app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Debug APK:
+Built with Kotlin, Jetpack Compose, Material 3 and a pure-Java HTTP/WebSocket server. Android 5.0 (API 21) and up. The web interface is in `app/src/main/assets/web`.
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+Android phone
+ ├── Kotlin + Jetpack Compose app
+ ├── Local HTTP/WebSocket server (Java)
+ └── Browser interface: files, media, documents, chat, games
 ```
 
-## 🧩 Architecture
+See [ARCHITECTURE.md](ARCHITECTURE.md) for details.
 
-```text
-Android Phone
-     │
-     ├── Kotlin + Jetpack Compose
-     │
-     ├── Local HTTP/WebSocket Server
-     │
-     └── Browser Interface
-          ├── File Manager
-          ├── Media Players
-          ├── PDF / Document Viewer
-          ├── Code Editor
-          ├── Chat
-          └── Multiplayer Games
-```
+## Project
 
-## 📜 Project
-
-LocalShare evolved from a simple local file-sharing app into a complete **local media, communication, streaming, TV and multiplayer platform**.
-
-**Author:** DEMON_GOD
-**comment:** i will be shifting the while projrct to rust soon 
-**License:** See `LICENSE`.
+**Author:** DEMON_GOD · **License:** see [LICENSE](LICENSE)
