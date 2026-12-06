@@ -574,6 +574,10 @@ public class Harness {
         check("the accent colour defaults to yellow and reaches guests", req("GET", "/api/info", "", null).text().contains("\"ac\":\"#FFD60A\""));
         c.setAccent("#a855f7"); c.setAccent("red"); c.setAccent("#12345");
         check("a new accent shows on info and ping, bad values are ignored", req("GET", "/api/info", hp, null).text().contains("\"ac\":\"#A855F7\"") && req("GET", "/api/ping", hp, null).text().contains("\"ac\":\"#A855F7\""));
+        c.setTheme("#2A123F,#4B1F6F,#5E3A85,#7A5BA0,#F1EDF7,#C6B6DD");
+        check("a theme reaches info and ping", req("GET", "/api/info", hp, null).text().contains("\"th\":\"#2A123F,") && req("GET", "/api/ping", hp, null).text().contains("\"th\":\"#2A123F,"));
+        c.setTheme("nonsense");
+        check("a bad theme clears it", req("GET", "/api/info", hp, null).text().contains("\"th\":\"\""));
         check("not-signed-in info hides the host name", !req("GET", "/api/info", "", null).text().contains("hostName"));
         c.setHostProfile("   ", null);
         check("an empty name falls back to Host and the old picture stays", req("GET", "/api/info", hp, null).text().contains("\"hostName\":\"Host\"") && req("GET", "/api/host/pic", hp, null).code == 200);

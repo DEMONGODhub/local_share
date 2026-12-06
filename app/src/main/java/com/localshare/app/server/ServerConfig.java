@@ -52,6 +52,9 @@ public final class ServerConfig {
     /** How the host shows up to guests: a name and a small PNG picture (null = none). Only people who joined can fetch it. */
     /** The host's accent colour as #RRGGBB; the guest page uses it for buttons and highlights. */
     public volatile String accent = "#FFD60A";
+    /** Six #RRGGBB tones (background, surface, surface 2, outline, text, muted) of the host's theme, comma separated; empty = default onyx. */
+    public volatile String theme = "";
+    public void setTheme(String s) { theme = s != null && s.matches("(#[0-9A-Fa-f]{6},){5}#[0-9A-Fa-f]{6}") ? s.toUpperCase() : ""; }
     public void setAccent(String a) { if (a != null && a.matches("#[0-9A-Fa-f]{6}")) accent = a.toUpperCase(); }
     public volatile String hostName = "Host";
     public volatile byte[] hostPic;

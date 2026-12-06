@@ -75,6 +75,10 @@ class Prefs(ctx: Context) {
         set(v) = sp.edit().putBoolean("guideSeen", v).apply()
 
     /** Accent colour as #RRGGBB (default yellow). */
+    var theme: String
+        get() = sp.getString("theme", "") ?: ""
+        set(v) = sp.edit().putString("theme", v).apply()
+
     var accent: String
         get() = sp.getString("accent", "#FFD60A") ?: "#FFD60A"
         set(v) = sp.edit().putString("accent", v).apply()

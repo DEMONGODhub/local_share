@@ -144,6 +144,8 @@ object ShareController {
         cfg.remote = prefs.remoteOn
         try { com.localshare.app.ui.Accent.argb = android.graphics.Color.parseColor(prefs.accent) } catch (e: Exception) { }
         cfg.setAccent(prefs.accent)
+        com.localshare.app.ui.Accent.theme = prefs.theme
+        cfg.setTheme(com.localshare.app.ui.THEMES.firstOrNull { it.name == prefs.theme }?.web ?: "")
         loadHost()
         cfg.allowDelete = prefs.allowDelete
         cfg.gameOnly = prefs.gameOnly
@@ -225,8 +227,15 @@ object ShareController {
         val hex = "#%06X".format(c and 0xFFFFFF)
         com.localshare.app.ui.Accent.argb = c
         prefs.accent = hex; cfg.setAccent(hex)
+        setThemeTones(null)
         val k = prefs.hostPicKind
         if (k.startsWith("logo:")) setHostLogo(k.removePrefix("logo:").toIntOrNull() ?: 0) else refresh()
+    }
+
+    /** A whole-app theme: its accent plus its background tones, in this app and on the guests' page. null = plain onyx. */
+    fun setTheme(p: com.localshare.app.ui.Pal) { setAccent(p.primary.toInt()); setThemeTones(p) }
+    private fun setThemeTones(p: com.localshare.app.ui.Pal?) {
+        com.localshare.app.ui.Accent.theme = p?.name ?: ""; prefs.theme = p?.name ?: ""; cfg.setTheme(p?.web ?: ""); refresh()
     }
 
     fun setHostName(n: String) { prefs.hostName = n.trim().take(24).ifEmpty { "Host" }; cfg.setHostProfile(prefs.hostName, null); refresh() }

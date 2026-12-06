@@ -19,4 +19,9 @@
     <color name="ic_bg_violet">#7C3AED</color>
     <color name="ic_bg_sand">#CFB994</color>
     <color name="ic_bg_berry">#AE267B</color>
+    <color name="ic_bg_amethyst">#C6B6DD</color>
+    <color name="ic_bg_ruby">#D23B4E</color>
+    <color name="ic_bg_iris">#8575CC</color>
+    <color name="ic_bg_galaxy">#A305A6</color>
+    <color name="ic_bg_aurora">#0F8C8C</color>
 </resources>

@@ -22,13 +22,42 @@ import androidx.compose.ui.unit.sp
 object Accent {
     const val DEFAULT = 0xFFFFD60A.toInt()
     var argb by mutableIntStateOf(DEFAULT)
+    /** Name of the chosen whole-app theme from [THEMES]; empty = the plain onyx look with [argb] as accent. */
+    var theme by androidx.compose.runtime.mutableStateOf("")
 }
+
+class Pal(val name: String, val title: String, val primary: Long, val bg: Long, val surface: Long, val surface2: Long, val outline: Long, val text: Long, val muted: Long) {
+    /** bg, surface, surface2, outline, text, muted as #RRGGBB for the guests' page. */
+    val web get() = listOf(bg, surface, surface2, outline, text, muted).joinToString(",") { "#%06X".format(it and 0xFFFFFF) }
+}
+
+/** Whole-app colour themes: an accent plus the dark tones around it. Order: name, title, primary, background, surface, surface2, outline, text, muted. */
+val THEMES = listOf(
+    Pal("Amethyst", "Amethyst Noir", 0xFFC6B6DD, 0xFF2A123F, 0xFF4B1F6F, 0xFF5E3A85, 0xFF7A5BA0, 0xFFF1EDF7, 0xFFC6B6DD),
+    Pal("Ruby", "Ruby Night", 0xFFD23B4E, 0xFF19171B, 0xFF2B0307, 0xFF51080D, 0xFF75020F, 0xFFF2E9EA, 0xFFB8949A),
+    Pal("Iris", "Iris Slate", 0xFF8575CC, 0xFF1E202C, 0xFF31323E, 0xFF3F4152, 0xFF60519B, 0xFFE6E7F0, 0xFFBFC0D1),
+    Pal("Galaxy", "Galaxy", 0xFFA305A6, 0xFF00010D, 0xFF010326, 0xFF2D0140, 0xFF660273, 0xFFF3E8F6, 0xFFC79BCB),
+    Pal("Aurora", "Aurora Teal", 0xFF0F8C8C, 0xFF021826, 0xFF012840, 0xFF05384D, 0xFF025959, 0xFFE6F4F4, 0xFF8FB8BA),
+)
+
 
 /** Black or white text, whichever reads better on [c]. */
 fun onAccent(c: Color): Color = if (c.luminance() > 0.5f) Color.Black else Color.White
 
 // Onyx plus one accent colour. The web page uses the same family (assets/web/index.html).
-private fun dark(a: Color) = darkColorScheme(
+private fun dark(a: Color): androidx.compose.material3.ColorScheme {
+    val p = THEMES.firstOrNull { it.name == Accent.theme } ?: return onyx(a)
+    return onyx(a).copy(
+        background = Color(p.bg), surface = Color(p.surface), onBackground = Color(p.text), onSurface = Color(p.text),
+        surfaceVariant = Color(p.surface2), onSurfaceVariant = Color(p.muted),
+        surfaceContainerLowest = Color(p.bg), surfaceContainerLow = Color(p.surface), surfaceContainer = Color(p.surface2),
+        surfaceContainerHigh = lerp(Color(p.surface2), Color(p.outline), 0.35f), surfaceContainerHighest = lerp(Color(p.surface2), Color(p.outline), 0.7f),
+        outline = Color(p.outline), outlineVariant = lerp(Color(p.surface2), Color(p.outline), 0.5f),
+        primaryContainer = lerp(Color(p.surface), a, 0.25f),
+    )
+}
+
+private fun onyx(a: Color) = darkColorScheme(
     primary = a, onPrimary = onAccent(a),
     primaryContainer = lerp(Color(0xFF111113), a, 0.2f), onPrimaryContainer = lerp(a, Color.White, 0.5f),
     secondary = a, onSecondary = onAccent(a),
@@ -56,7 +85,7 @@ fun LocalShareTheme(content: @Composable () -> Unit) {
     // a new accent colour fades in over a third of a second instead of snapping
     val acc by androidx.compose.animation.animateColorAsState(Color(Accent.argb), androidx.compose.animation.core.tween(320), label = "accent")
     MaterialTheme(
-        colorScheme = remember(acc) { dark(acc) },
+        colorScheme = remember(acc, Accent.theme) { dark(acc) },
         typography = Type,
         shapes = Shapes(
             small = RoundedCornerShape(14.dp),

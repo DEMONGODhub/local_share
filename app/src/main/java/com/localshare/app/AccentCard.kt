@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.localshare.app.ui.Accent
+import com.localshare.app.ui.Pal
+import com.localshare.app.ui.THEMES
 import com.localshare.app.ui.LogoMark
 import com.localshare.app.ui.SectionCard
 import com.localshare.app.ui.onAccent
@@ -38,7 +40,7 @@ private val ICONS = listOf(
     "Sky" to Color(0xFF7DD3FC), "LightGreen" to Color(0xFF86EFAC), "Indigo" to Color(0xFF6366F1),
     "Teal" to Color(0xFF14B8A6), "Crimson" to Color(0xFFE11D48), "Violet" to Color(0xFF7C3AED),
     "Sand" to Color(0xFFCFB994), "Berry" to Color(0xFFAE267B),
-)
+) + THEMES.map { it.name to Color(it.primary) }
 
 /** The colours offered, in this order. Every other entry of ICONS stays registered only so a phone that already uses it keeps a launcher icon. New colours: add to ICONS, SHOWN, the manifest and ic_launcher_colors.xml. */
 private val SHOWN = listOf("Yellow", "White", "Purple", "Lime", "Orange", "Teal", "Violet", "Crimson", "Sand", "Berry").mapNotNull { n -> ICONS.firstOrNull { it.first == n } }
@@ -74,11 +76,18 @@ internal fun AppearanceCard() {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val cur = Color(Accent.argb)
     SectionCard {
+        Text("Themes", fontWeight = FontWeight.SemiBold)
+        Hint("A theme changes the whole look: backgrounds, cards, text and the accent, in the app, on the guests' page and as the home-screen icon.")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            THEMES.forEach { p -> ThemeTile(p, Accent.theme == p.name) { ShareController.setTheme(p); setPendingIcon(ctx, p.name) } }
+        }
+    }
+    SectionCard {
         Text("Colour", fontWeight = FontWeight.SemiBold)
         Hint("Tap a colour: the app, the logo, the guests' page, the games and the home-screen icon all change together. Your files and the live stream keep their own colours.")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SHOWN.forEach { (name, c) ->
-                Swatch(c, RoundedCornerShape(14.dp), c.toArgb() == cur.toArgb(), name, logo = true) {
+                Swatch(c, RoundedCornerShape(14.dp), c.toArgb() == cur.toArgb() && Accent.theme.isEmpty(), name, logo = true) {
                     ShareController.setAccent(c.toArgb())
                     setPendingIcon(ctx, name)
                 }
@@ -98,4 +107,23 @@ private fun Swatch(c: Color, shape: androidx.compose.ui.graphics.Shape, on: Bool
             .semantics { contentDescription = label + if (on) ", selected" else "" },
         contentAlignment = Alignment.Center,
     ) { if (logo) LogoMark(26.dp, onAccent(c), false) }
+}
+
+/** A theme preview: its background, a card and the accent, with the name underneath. */
+@Composable
+private fun ThemeTile(p: Pal, on: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(16.dp)
+    androidx.compose.foundation.layout.Column(
+        Modifier.pressFeel(haptic = true).clickable(onClick = onClick).semantics { contentDescription = p.title + if (on) ", selected" else "" },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier.size(width = 84.dp, height = 60.dp).clip(shape).background(Color(p.bg))
+                .border(if (on) 3.dp else 1.dp, if (on) Color(p.primary) else Color(p.outline), shape).padding(8.dp),
+        ) {
+            Box(Modifier.align(Alignment.BottomStart).size(width = 44.dp, height = 28.dp).clip(RoundedCornerShape(8.dp)).background(Color(p.surface2)).border(1.dp, Color(p.outline), RoundedCornerShape(8.dp)))
+            Box(Modifier.align(Alignment.TopEnd).size(16.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(p.primary)))
+        }
+        Text(p.title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+    }
 }
