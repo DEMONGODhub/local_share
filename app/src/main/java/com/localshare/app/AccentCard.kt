@@ -118,11 +118,12 @@ private fun ThemeTile(p: Pal, on: Boolean, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(width = 84.dp, height = 60.dp).clip(shape).background(Color(p.bg))
-                .border(if (on) 3.dp else 1.dp, if (on) Color(p.primary) else Color(p.outline), shape).padding(8.dp),
+            Modifier.size(width = 84.dp, height = 60.dp).clip(shape)
+                .border(if (on) 3.dp else 1.dp, if (on) Color(p.primary) else Color(p.outline), shape),
         ) {
-            Box(Modifier.align(Alignment.BottomStart).size(width = 44.dp, height = 28.dp).clip(RoundedCornerShape(8.dp)).background(Color(p.surface2)).border(1.dp, Color(p.outline), RoundedCornerShape(8.dp)))
-            Box(Modifier.align(Alignment.TopEnd).size(16.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(p.primary)))
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(p.img), null, Modifier.matchParentSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+            Box(Modifier.align(Alignment.BottomStart).padding(8.dp).size(width = 44.dp, height = 28.dp).clip(RoundedCornerShape(8.dp)).background(Color(p.surface2)).border(1.dp, Color(p.outline), RoundedCornerShape(8.dp)))
+            Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(16.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(p.primary)))
         }
         Text(p.title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
     }
