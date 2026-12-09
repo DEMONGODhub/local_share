@@ -4,7 +4,7 @@
 (function(){
 const d=document.documentElement,q=m=>matchMedia(m).matches;let link;
 function kind(){
- if(/Android TV|SMART-TV|SmartTV|GoogleTV|AFTT|BRAVIA|Tizen|Web0S|HbbTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search))return"tv";
+ if(/Android TV|SMART-TV|SmartTV|GoogleTV|AFTT|BRAVIA|Tizen|Web0S|HbbTV/i.test(navigator.userAgent)||/[?&]tv=1/.test(location.search)||/^\/tv\/?$/.test(location.pathname))return"tv";
  const s=Math.min(innerWidth,innerHeight);
  if(q("(pointer:coarse)"))return s<600?"phone":"tablet";
  return innerWidth<700?"phone":"desktop"}

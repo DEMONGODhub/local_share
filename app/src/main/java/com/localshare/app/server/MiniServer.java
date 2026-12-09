@@ -960,7 +960,7 @@ public final class MiniServer {
         }
         String path = r.path;
 
-        if (get && (path.equals("/") || path.equals("/index.html"))) return asset(out, isHead, "index.html", "text/html; charset=utf-8", "no-cache", false);
+        if (get && (path.equals("/") || path.equals("/index.html") || path.equals("/tv") || path.equals("/tv/"))) return asset(out, isHead, "index.html", "text/html; charset=utf-8", "no-cache", false);
         if (get && path.startsWith("/static/")) {
             String n = path.substring(8);
             return asset(out, isHead, n, staticType(n), n.endsWith(".html") ? "no-cache" : "public, max-age=86400", String.valueOf(r.h.get("accept-encoding")).contains("gzip"));

@@ -233,6 +233,7 @@ private fun StatusCard(
                 if (st.wifiBand.isNotEmpty()) Text("Wi-Fi: " + st.wifiBand, color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 if (st.wifiNote.isNotEmpty()) Text(st.wifiNote, color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 st.urls.forEach { u -> UrlRow(u, qrFor == u, { qrFor = if (qrFor == u) null else u }, onCopy) }
+                if (st.running && st.urls.isNotEmpty()) Text("TV without an app? Open " + st.urls.first().removePrefix("http://") + "/tv in the TV's browser.", color = c.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                 qrFor?.let { u ->
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         QrCode(u, 200.dp, "QR code for $u")
