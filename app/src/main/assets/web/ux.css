@@ -106,3 +106,13 @@ body.sbp #scr,body.sbp #viewer,body.sbp #game{left:280px}body.sbp.sbm #scr,body.
 #arc .gf .ov{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 8px 10px;max-height:70%;overflow:auto;pointer-events:none;background:linear-gradient(#0000,#000b);color:#fff}
 #arc .gf .ov>*{pointer-events:auto}#arc .gf .ov:empty,#arc .gf .ov:not(:has(*:not([hidden]):not(.hide))){display:none}
 @media (pointer:coarse){#arc .gf .ov{padding-bottom:84px}}
+
+/* ---- Light mode (look.js) and reduced motion ---- */
+html[data-mode=light]{--bg:#F6F5F1!important;--surface:#FFFFFF!important;--surface2:#ECEAE4!important;--outline:#D2CFC6!important;--line:#E1DED6!important;--text:#1B1B1D!important;--muted:#5C5C64!important;--primary-text:color-mix(in srgb,var(--primary) 40%,#000)!important;--shadow:0 8px 24px rgba(40,30,0,.14)}
+html[data-mode=light][data-th] body,html[data-mode=light][data-th]{background:var(--bg)!important}
+html[data-rm] *,html[data-rm] *::before,html[data-rm] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.look{display:grid;gap:14px}.look h5{margin:0 0 6px;font-size:13px;color:var(--muted);font-weight:600}
+.look .seg{display:flex;gap:8px;flex-wrap:wrap}.look .seg button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--outline);background:var(--surface2);color:var(--text);font:inherit;cursor:pointer}
+.look .seg button[aria-pressed=true]{background:var(--primary);color:var(--onprimary);border-color:var(--primary);font-weight:700}
+body{zoom:var(--z,1)}
+.dlg{z-index:75}

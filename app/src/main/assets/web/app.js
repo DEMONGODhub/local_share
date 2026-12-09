@@ -40,9 +40,11 @@ set("#logo4",P.pad,32);set("#remx",P.x,20);set("#logo2",P.x,32);set("#sico",P.se
 $("#zipb").innerHTML=svg(P.zip,20)+"<span>ZIP</span>";$("#upb").innerHTML=svg(P.up,20)+"<span>Upload</span>";
 
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+/* grid or list is remembered per folder (ls_vws); ls_view is the default for folders not set yet */
+const vws=()=>{try{return JSON.parse(store.get("ls_vws"))||{}}catch(e){return{}}};
 const rid=()=>{const a=new Uint8Array(12);if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);else a.forEach((_,i)=>a[i]=Math.random()*256);return Array.from(a,b=>b.toString(16).padStart(2,"0")).join("")};
 const DEV=store.get("ls_dev")||(()=>{const d=rid();store.set("ls_dev",d);return d})();
-const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const reduced=matchMedia("(prefers-reduced-motion:reduce)").matches||store.get("ls_rm")==="1";
 /* an invite link looks like http://host:port/#inv=TOKEN: it lets this person in with just a name */
 let INV="";try{if(location.hash.startsWith("#inv=")){INV=location.hash.slice(5).split("&")[0];sessionStorage.setItem("ls_inv",INV);history.replaceState(null,"","#/")}else INV=sessionStorage.getItem("ls_inv")||""}catch(e){}
 
@@ -418,6 +420,7 @@ window.fileSize=p=>{const i=p.lastIndexOf("/"),r=cache.get(i<0?"":p.slice(0,i)),
 let skelT=0,loadId=0;
 let OPEN=new URLSearchParams(location.search).get("open");
 async function go(p,initial){ if(SEL)selMode(false);
+  view=vws()[p]||store.get("ls_view")||"grid";set("#vtog",view==="grid"?P.list:P.grid);
   const my=++loadId;
   const hit=cache.get(p);
   if(hit&&!initial){apply(p,hit)}
@@ -558,7 +561,7 @@ function setLink(a,e,p){
 }
 let qt=0;$("#q").oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>render(false),120)};
 $("#sort").onchange=()=>render(false);
-$("#vtog").onclick=()=>{view=view==="grid"?"list":"grid";store.set("ls_view",view);set("#vtog",view==="grid"?P.list:P.grid);render(false)};
+$("#vtog").onclick=()=>{view=view==="grid"?"list":"grid";{const m=vws();m[cur]=view;store.set("ls_vws",JSON.stringify(m))}set("#vtog",view==="grid"?P.list:P.grid);render(false)};
 
 /* ---------- 3-dot menu ---------- */
 let menuFor=null;
@@ -757,7 +760,9 @@ function uploadOne(it){
     const end=(t,s)=>{
       it.x=null;it.state=s;it.st.textContent=t;
       if(s==="ok"){it.loaded=f.size;it.bar.style.width="100%";it.row.classList.add("ok");U.dirs.add(it.dir);it.btn.remove()}
-      else{it.row.classList.add("bad");it.btn.setAttribute("aria-label","Dismiss")}
+      else{it.row.classList.add("bad");it.btn.setAttribute("aria-label","Dismiss");
+        if(s==="bad"){const r=document.createElement("button");r.type="button";r.className="ib";r.textContent="↻";r.setAttribute("aria-label","Retry");r.title="Retry";
+          r.onclick=()=>{r.remove();it.state="wait";it.loaded=0;it.bar.style.width="0";it.st.textContent="Waiting";it.row.classList.remove("bad");it.btn.setAttribute("aria-label","Cancel");upDraw();upRun()};it.btn.before(r)}}
       upDraw();ok();
     };
     x.onload=()=>{if(x.status===200)end("Done","ok");else{let m="Upload failed";try{m=JSON.parse(x.responseText).error||m}catch(e){}end(m,"bad")}};
@@ -857,7 +862,12 @@ const HELP=[
 ["Workspaces",()=>ul(["Workspaces work like browser tabs. Each one remembers its own folder and open file, and music keeps playing in the background.","Open a file in a new workspace from the ⋮ menu, or switch with the numbered buttons in the side panel."])+kt([["Alt  1","Workspace 1 (Alt+2 or Alt+3 for the others)"],["Alt  W","Close the open file"],["Esc","Leave the workspace view"]])],
 ["Chat & Send",()=>ul(["Chat is shared with everyone who joined. You can send a picture too.","Send lets you pass files or a note to the host, who sees them in the Control Room inbox and decides what to accept."])],
 ["Games",()=>ul(["Press P for Orb Arena, a live game with everyone on the Wi-Fi.","The Arcade has race and puzzle games you can play against friends in a room. The host chooses which games are available and whether they are online or single-player.","On a phone, turn it sideways or use the full-screen button on the game for a bigger view and on-screen buttons."])],
-["Screen & TV",()=>ul(["When the host shares their screen, a Watch button appears. Open it to see the screen live, and use full screen for a bigger picture.","When the host has connected a TV, a remote button appears so you can control it from your phone.","The LocalShare TV app shows the share on a TV and can be driven with the TV remote."])]
+["Screen & TV",()=>ul(["When the host shares their screen, a Watch button appears. Open it to see the screen live, and use full screen for a bigger picture.","When the host has connected a TV, a remote button appears so you can control it from your phone.","The LocalShare TV app shows the share on a TV and can be driven with the TV remote."])],
+["Display",()=>{const L=window.look.get(),b=(k,v,txt,on)=>'<button type="button" data-look="'+k+'" data-v="'+v+'" aria-pressed="'+on+'">'+txt+"</button>";
+  return '<div class="look"><div><h5>Colour mode</h5><div class="seg">'+[["dark","Dark"],["light","Light"],["auto","Auto (follow device)"]].map(x=>b("mode",x[0],x[1],L.mode===x[0])).join("")+'</div></div>'+
+  '<div><h5>Interface size</h5><div class="seg">'+[90,100,115,130].map(z=>b("zoom",z,z+"%",L.zoom===z)).join("")+'</div></div>'+
+  '<div><h5>Animations</h5><div class="seg">'+b("rm","0","On",!L.rm)+b("rm","1","Reduced",L.rm)+'</div></div>'+
+  '<p style="color:var(--muted);font-size:13px;margin:0">These settings are saved in this browser only. Light ignores the host\'s theme colours. Grid or list is remembered for each folder.</p></div>'}],
 ];
 function buildHelp(inWs){
   const h='<h3>Help</h3><div class="htabs" role="tablist">'+HELP.map((t,i)=>'<button type="button" role="tab" data-i="'+i+'" aria-selected="'+(i===0)+'">'+t[0]+"</button>").join("")+'</div><div class="hbody" role="tabpanel">'+HELP[0][1]()+"</div>";
@@ -869,6 +879,7 @@ window.helpWire=root=>{
   bar.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;
     bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));body.innerHTML=HELP[+b.dataset.i][1]();body.scrollTop=0;fine()});
   const fine=()=>{if(matchMedia("(hover:hover) and (pointer:fine)").matches)body.querySelectorAll("details.kd").forEach(d=>d.open=true)}; // keyboard tables open by default only where a keyboard is likely
+  body.addEventListener("click",e=>{const x=e.target.closest("[data-look]");if(!x)return;window.look.set(x.dataset.look,x.dataset.v);body.innerHTML=HELP.find(h=>h[0]==="Display")[1]();});
   fine();
 };
 window.helpHtml=()=>buildHelp(true);
