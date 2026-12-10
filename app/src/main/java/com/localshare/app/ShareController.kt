@@ -462,10 +462,12 @@ object ShareController {
             am.isLowRamDevice || mi.totalMem < 3500L * 1024 * 1024
         } catch (_: Exception) { false }
         cfg.tls = null
+        cfg.caCert = null
         tlsFingerprint = ""
         if (prefs.https) {
             try {
-                val t = com.localshare.app.server.SelfSigned.load(java.io.File(app.filesDir, "tls"))
+                val t = com.localshare.app.server.SelfSigned.load(java.io.File(app.filesDir, "tls"), localIps().toTypedArray())
+                cfg.caCert = t.caDer
                 cfg.tls = t.context
                 tlsFingerprint = t.fingerprint
             } catch (e: Exception) { // never block sharing over this: fall back to plain HTTP and say so in the log

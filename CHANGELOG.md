@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.72.1** - HTTPS now uses the phone's own certificate authority (made once) and signs a certificate for the current IPs. Guests install /ca.crt once and the "Not secure" warning goes away. Guest page: Help, Not secure? explains it, with a one-time hint on http.
 - **v2.72.0** - Web: Light and Auto colour mode, interface size (90-130%), reduce-motion, per-folder Grid/List, Retry on failed uploads (Help > Display). Help dialog now sits above the side panel.
 - **v2.71.1** — **TV without the TV app.** Open `http://<phone-address>:8080/tv` in the TV's own browser: it shows the shared files in the TV layout and plays them from the phone. The Sharing card shows this address, and Help explains it. The LocalShare TV app is now receive-only (v3.0.0). Server and web tested (411 checks, `/tv` gets the TV layout); Kotlin is uncompiled.
 - **v2.71.0** — **Faster big downloads.** In Chrome or Edge on a computer, downloading a file of 50 MB or more asks where to save and then fetches it as 3 to 6 parallel ranges (8 MB parts, retried if one fails); smaller files and other browsers use the normal download. New `tools/bench/parts.py` measures 1 vs several streams on your own network. Files were never compressed, so nothing to change there. Tested: the parts rebuild an 80 MB file byte for byte (SHA-256) and small files skip it. Not measured on a real phone link yet; on a full 2.4 GHz link it will not be faster.

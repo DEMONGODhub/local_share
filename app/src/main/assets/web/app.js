@@ -863,6 +863,11 @@ const HELP=[
 ["Chat & Send",()=>ul(["Chat is shared with everyone who joined. You can send a picture too.","Send lets you pass files or a note to the host, who sees them in the Control Room inbox and decides what to accept."])],
 ["Games",()=>ul(["Press P for Orb Arena, a live game with everyone on the Wi-Fi.","The Arcade has race and puzzle games you can play against friends in a room. The host chooses which games are available and whether they are online or single-player.","On a phone, turn it sideways or use the full-screen button on the game for a bigger view and on-screen buttons."])],
 ["Screen & TV",()=>ul(["When the host shares their screen, a Watch button appears. Open it to see the screen live, and use full screen for a bigger picture.","When the host has connected a TV, a remote button appears so you can control it from your phone.","The LocalShare TV app shows the share on a TV and can be driven with the TV remote."])],
+["Not secure?",()=>{const h=location.protocol==="https:";
+  return ul([h?"You are on https. If the browser still warns, install the certificate once and it goes away on this device.":"The browser says Not secure because this page is plain http on your home Wi-Fi. Nothing leaves your network, but browsers limit big downloads and copying on http.",
+  "To fix it: ask the host to turn on Settings, Encrypt with HTTPS, then open the https address they show.",
+  '<a href="/ca.crt" data-plain="1" download>Download the certificate</a> (needs https) and install it once. Windows: open it, Install Certificate, Local Machine, Trusted Root. Android: Settings, Security, Install a certificate, CA certificate. Mac/iPhone: open it, then trust it in Settings (iPhone: General, About, Certificate Trust Settings).',
+  "Only install it from a LocalShare you trust. It lets that phone vouch for its own address, nothing else."])}],
 ["Display",()=>{const L=window.look.get(),b=(k,v,txt,on)=>'<button type="button" data-look="'+k+'" data-v="'+v+'" aria-pressed="'+on+'">'+txt+"</button>";
   return '<div class="look"><div><h5>Colour mode</h5><div class="seg">'+[["dark","Dark"],["light","Light"],["auto","Auto (follow device)"]].map(x=>b("mode",x[0],x[1],L.mode===x[0])).join("")+'</div></div>'+
   '<div><h5>Interface size</h5><div class="seg">'+[90,100,115,130].map(z=>b("zoom",z,z+"%",L.zoom===z)).join("")+'</div></div>'+
@@ -918,3 +923,4 @@ addEventListener("keydown",e=>{
   else if(k==="Delete"&&fc&&fc._e&&!fc._e.d&&INFO.canDelete){e.preventDefault();confirmDelete(fc._e,join(cur,fc._e.n))}
 });
 
+try{if(location.protocol==="http:"&&!store.get("ls_nstip")){store.set("ls_nstip","1");setTimeout(()=>toast('"Not secure" in the address bar? Help > Not secure? explains it'),4000)}}catch(e){}

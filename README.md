@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>v2.72.0</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://youtu.be/pKN4d6VoIXg">Video walkthrough</a>
+  <b>v2.72.1</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://youtu.be/pKN4d6VoIXg">Video walkthrough</a>
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 2. Open the shown address (for example `http://192.168.1.20:8080`) in any browser on the same Wi-Fi or on your phone's hotspot, or scan the QR code.
 3. Browse, play, upload, chat and game from the browser.
 
-The address is detected automatically and can change when the network changes. Use `http://`, not `https://`, unless the app shows an https address.
+The address is detected automatically and can change when the network changes. Use `http://`, not `https://`, unless the app shows an https address. With **Encrypt with HTTPS** on, a guest can open `/ca.crt` once, install it, and the "Not secure" warning disappears on that device (the phone is its own certificate authority; the certificate follows its current IP).
 
 ## Features
 

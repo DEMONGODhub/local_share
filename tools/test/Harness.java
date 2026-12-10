@@ -368,11 +368,12 @@ public class Harness {
     static void tls(File main, File extra) throws Exception {
         System.out.println("== HTTPS (self-signed)");
         File dir = Files.createTempDirectory("lstls").toFile();
-        SelfSigned a = SelfSigned.load(dir), b = SelfSigned.load(dir);
-        check("certificate is made once and reused on restart", a.fingerprint.equals(b.fingerprint));
-        check("key and certificate files saved", new File(dir, "tls.key").isFile() && new File(dir, "tls.crt").isFile());
+        SelfSigned a = SelfSigned.load(dir, new String[] { "192.168.7.9" }), b = SelfSigned.load(dir);
+        check("authority is made once and reused on restart", a.fingerprint.equals(b.fingerprint));
+        check("key and certificate files saved", new File(dir, "ca.key").isFile() && new File(dir, "ca.crt").isFile());
         ServerConfig c = new ServerConfig();
         c.tls = a.context;
+        c.caCert = a.caDer;
         MiniServer s = new MiniServer(c, composite(main, extra, false, null), assets());
         s.start(0);
         int p = s.port();
@@ -390,7 +391,24 @@ public class Harness {
         check("page over HTTPS -> 200", code == 200);
         java.security.cert.X509Certificate crt = (java.security.cert.X509Certificate) u.getServerCertificates()[0];
         check("certificate names localhost", String.valueOf(crt.getSubjectAlternativeNames()).contains("localhost"));
-        check("certificate is valid now and for years", crt.getNotAfter().getTime() - System.currentTimeMillis() > 3000L * 86400000L);
+        check("certificate is valid now and for months", crt.getNotAfter().getTime() - System.currentTimeMillis() > 300L * 86400000L);
+        check("certificate names the phone's address", String.valueOf(crt.getSubjectAlternativeNames()).contains("192.168.7.9"));
+        // a guest who installed the authority trusts the server with normal checks (hostname verified against the SAN list)
+        java.security.KeyStore tk = java.security.KeyStore.getInstance(java.security.KeyStore.getDefaultType());
+        tk.load(null, null);
+        tk.setCertificateEntry("ca", java.security.cert.CertificateFactory.getInstance("X.509").generateCertificate(new java.io.ByteArrayInputStream(a.caDer)));
+        javax.net.ssl.TrustManagerFactory tmf = javax.net.ssl.TrustManagerFactory.getInstance(javax.net.ssl.TrustManagerFactory.getDefaultAlgorithm());
+        tmf.init(tk);
+        javax.net.ssl.SSLContext guest = javax.net.ssl.SSLContext.getInstance("TLS");
+        guest.init(null, tmf.getTrustManagers(), null);
+        javax.net.ssl.HttpsURLConnection g = (javax.net.ssl.HttpsURLConnection) new URL("https://127.0.0.1:" + p + "/ca.crt").openConnection();
+        g.setSSLSocketFactory(guest.getSocketFactory());
+        check("with the authority installed, https is trusted and /ca.crt is served", g.getResponseCode() == 200 && g.getContentType().contains("x509-ca-cert"));
+        byte[] got = new byte[a.caDer.length + 1];
+        int n = 0, r;
+        java.io.InputStream gi = g.getInputStream();
+        while ((r = gi.read(got, n, got.length - n)) > 0) n += r;
+        check("/ca.crt is exactly the authority certificate", n == a.caDer.length && java.util.Arrays.equals(java.util.Arrays.copyOf(got, n), a.caDer));
         check("modern TLS (1.2 or 1.3)", u.getCipherSuite() != null && !u.getCipherSuite().contains("NULL"));
         javax.net.ssl.HttpsURLConnection v = (javax.net.ssl.HttpsURLConnection) new URL("https://127.0.0.1:" + p + "/api/info").openConnection();
         v.setSSLSocketFactory(trustAll.getSocketFactory());
