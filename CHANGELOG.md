@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.73.0** - Smoother motion: new tabs ease in (fade + rise), web dialogs and menus ease in, buttons answer a press, cards lift on hover. All off with Reduce motion.
 - **v2.72.1** - HTTPS now uses the phone's own certificate authority (made once) and signs a certificate for the current IPs. Guests install /ca.crt once and the "Not secure" warning goes away. Guest page: Help, Not secure? explains it, with a one-time hint on http.
 - **v2.72.0** - Web: Light and Auto colour mode, interface size (90-130%), reduce-motion, per-folder Grid/List, Retry on failed uploads (Help > Display). Help dialog now sits above the side panel.
 - **v2.71.1** — **TV without the TV app.** Open `http://<phone-address>:8080/tv` in the TV's own browser: it shows the shared files in the TV layout and plays them from the phone. The Sharing card shows this address, and Help explains it. The LocalShare TV app is now receive-only (v3.0.0). Server and web tested (411 checks, `/tv` gets the TV layout); Kotlin is uncompiled.

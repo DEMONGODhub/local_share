@@ -1,5 +1,6 @@
 package com.localshare.app
 
+import com.localshare.app.ui.enter
 import com.localshare.app.ui.Button
 import com.localshare.app.ui.OutlinedButton
 import com.localshare.app.ui.TextButton
@@ -223,7 +224,8 @@ private fun App() {
     ) { pad ->
         Box(Modifier.padding(pad).consumeWindowInsets(pad).fillMaxSize()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.widthIn(max = if (wide) 840.dp else 4000.dp).fillMaxSize()) {
-            tab.let { t -> // no cross-fade: it kept the old and the new screen alive together, which made tab switches stutter
+            tab.let { t -> // no cross-fade (it kept two screens alive and stuttered): only the new screen eases in
+              androidx.compose.runtime.key(t) { Box(Modifier.fillMaxSize().enter()) {
                 when (t) {
                     0 -> HomeScreen(st, { browser = "" }, startCast) { l ->
                         val t = l.trim()
@@ -235,6 +237,7 @@ private fun App() {
                     3 -> ActivityScreen(st)
                     else -> SettingsScreen(st)
                 }
+              } }
             }
             } }
         }

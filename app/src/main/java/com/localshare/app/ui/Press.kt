@@ -61,6 +61,13 @@ fun Modifier.pressFeel(haptic: Boolean = false): Modifier = composed {
         }
 }
 
+/** A new screen fades in and rises a little (220 ms). Only the new screen animates, so tab switches stay light. */
+fun Modifier.enter(rise: Float = 24f): Modifier = composed {
+    val a = remember { Animatable(0f) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { a.animateTo(1f, androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+    graphicsLayer { alpha = a.value; translationY = (1f - a.value) * rise }
+}
+
 private fun tick(h: HapticFeedback, onClick: () -> Unit): () -> Unit = {
     h.performHapticFeedback(HapticFeedbackType.TextHandleMove)
     onClick()

@@ -116,3 +116,9 @@ html[data-rm] *,html[data-rm] *::before,html[data-rm] *::after{animation:none!im
 .look .seg button[aria-pressed=true]{background:var(--primary);color:var(--onprimary);border-color:var(--primary);font-weight:700}
 body{zoom:var(--z,1)}
 .dlg{z-index:75}
+/* smooth motion: dialogs ease in, buttons answer a press, cards lift on hover (all off with Reduce motion) */
+.dlg{animation:lsFade .16s ease-out both}.dlg>div{animation:lsPop .22s cubic-bezier(.2,.8,.2,1) both}
+.dlg button,#menu button,.look button,.pop button{transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .15s,border-color .15s}
+.dlg button:active,#menu button:active,.look button:active,.pop button:active{transform:scale(.96)}
+.pop{animation:lsPop .16s cubic-bezier(.2,.8,.2,1) both}
+@media(hover:hover){#main .card{transition:opacity .2s,transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s}#main .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}}
