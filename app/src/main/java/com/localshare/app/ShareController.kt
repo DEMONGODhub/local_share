@@ -478,6 +478,7 @@ object ShareController {
             val s = MiniServer(cfg, buildSource(), AssetProvider { name ->
                 try { app.assets.open("web/$name").use { it.readBytes() } } catch (e: java.io.IOException) { null }
             })
+            s.setInbox(inboxDir().also { it.mkdirs() })
             s.start(prefs.port)
             server = s
             main.post(ticker)
@@ -488,6 +489,11 @@ object ShareController {
             msg
         }
     }
+
+    /** Files guests send land here, in one folder per sender. It is private to this phone, never shown to guests. */
+    fun inboxDir(): java.io.File = java.io.File(app.getExternalFilesDir(null) ?: app.filesDir, "Received")
+
+    fun transfers(): List<com.localshare.app.server.MiniServer.TransferInfo> = server?.transfers() ?: emptyList()
 
     @Synchronized
     fun stop() {

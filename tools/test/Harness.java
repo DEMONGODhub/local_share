@@ -153,8 +153,12 @@ public class Harness {
         return new CompositeFileSource(m);
     }
 
+    static File inboxT;
+
     static MiniServer start(ServerConfig cfg, FileSource fs) throws Exception {
         MiniServer s = new MiniServer(cfg, fs, assets());
+        inboxT = Files.createTempDirectory("inbox").toFile();
+        s.setInbox(inboxT);
         s.start(0);
         port = s.port();
         return s;
@@ -181,6 +185,7 @@ public class Harness {
                 if (mf != null) for (File f : mf) Files.copy(f.toPath(), new File(fx[0], f.getName()).toPath());
             }
             MiniServer s = new MiniServer(cfg, composite(fx[0], fx[1], false, null), assets());
+            s.setInbox(Files.createTempDirectory("inbox").toFile());
             cfg.askToJoin = Boolean.getBoolean("ask");
             if (Boolean.getBoolean("inv")) { cfg.password = "pw"; System.out.println("INVITE " + cfg.createInvite(3600000L, 2)); }
             s.start(18080);
@@ -870,8 +875,14 @@ public class Harness {
         s.answerOffer(oj2.replaceAll(".*\"id\":\"([0-9a-f]+)\".*", "$1"), false);
         check("declined offer cannot upload", post("/api/inbox?id=" + oj2.replaceAll(".*\"id\":\"([0-9a-f]+)\".*", "$1") + "&i=0", ot, rnd(5)).code == 403);
         boolean landed = false;
-        for (File dd : new File[]{main, extra}) { File[] fl = dd.listFiles(); if (fl != null) for (File f : fl) if (f.getName().startsWith("in") && f.length() == 5000) landed = true; }
-        check("file saved in the first shared folder", landed);
+        File[] inb = new File(inboxT, "Olive").listFiles();
+        if (inb != null) for (File f : inb) if (f.getName().startsWith("in") && f.length() == 5000) landed = true;
+        check("file saved in the private Received folder, one folder per sender", landed);
+        boolean leaked = false;
+        for (File dd : new File[]{main, extra}) { File[] fl = dd.listFiles(); if (fl != null) for (File f : fl) if (f.getName().startsWith("in") && f.length() == 5000) leaked = true; }
+        check("received files are not in the shared folders", !leaked);
+        check("host sees the transfer and its bytes", s.transfers().size() >= 1 && s.transfers().get(0).got == 5000 && s.transfers().get(0).done == 1 && s.transfers().get(0).from.equals("Olive"));
+        check("the same file cannot be sent twice", post("/api/inbox?id=" + oid + "&i=0", ot, ob).code == 403);
         check("text board starts empty", req("GET", "/api/clip", ot, null).text().equals("[]"));
         check("a guest shares text", req("POST", "/api/clip", ot, "text=https%3A%2F%2Fexample.com", "Origin", O).code == 200);
         s.addClip("Host", "from the host");

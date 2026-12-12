@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 
 /** The side panel: brand, LIVE state and the five sections. Permanent on wide screens, a drawer on phones. */
 @Composable
-internal fun SidePanel(tab: Int, running: Boolean, devices: Int, waiting: Int, pick: (Int) -> Unit, onHost: () -> Unit, onJoin: () -> Unit) {
+internal fun SidePanel(tab: Int, running: Boolean, devices: Int, waiting: Int, pick: (Int) -> Unit, onHost: () -> Unit, onJoin: () -> Unit, incoming: Int = 0) {
     val c = MaterialTheme.colorScheme
     Column(
         Modifier.width(300.dp).fillMaxHeight().background(c.surface)
@@ -76,6 +76,12 @@ internal fun SidePanel(tab: Int, running: Boolean, devices: Int, waiting: Int, p
                 colors = colors, shape = RoundedCornerShape(14.dp),
             )
         }
+        androidx.compose.material3.NavigationDrawerItem(
+            label = { Text(androidx.compose.ui.res.stringResource(R.string.nav_receive), fontWeight = FontWeight.SemiBold) },
+            selected = tab == 5, onClick = { pick(5) }, icon = { Icon(painterResource(R.drawable.ic_receive), null) },
+            badge = { if (incoming > 0) Badge { Text("$incoming") } },
+            colors = colors, shape = RoundedCornerShape(14.dp),
+        )
         androidx.compose.material3.HorizontalDivider(Modifier.padding(vertical = 8.dp), color = c.outlineVariant)
         androidx.compose.material3.NavigationDrawerItem(
             label = { Text(androidx.compose.ui.res.stringResource(R.string.nav_host), fontWeight = FontWeight.SemiBold) },

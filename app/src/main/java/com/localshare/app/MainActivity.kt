@@ -158,7 +158,7 @@ private fun App() {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { ShareController.answerOffer(o.id, false) },
             title = { Text("${o.from} wants to send you ${o.count} ${if (o.count == 1) "file" else "files"}") },
-            text = { Text("${android.text.format.Formatter.formatShortFileSize(ctx, o.bytes)}. Accepted files are saved in your first shared folder.") },
+            text = { Text("${android.text.format.Formatter.formatShortFileSize(ctx, o.bytes)}. Accepted files go to Receive in the side panel, a folder only you can see.") },
             confirmButton = { TextButton({ ShareController.answerOffer(o.id, true) }) { Text("Accept") } },
             dismissButton = { TextButton({ ShareController.answerOffer(o.id, false) }) { Text("Decline") } },
         )
@@ -235,6 +235,7 @@ private fun App() {
                     1 -> DevicesScreen(st)
                     2 -> GameScreen(st) { browser = it }
                     3 -> ActivityScreen(st)
+                    5 -> ReceiveScreen(st)
                     else -> SettingsScreen(st)
                 }
               } }
@@ -246,12 +247,12 @@ private fun App() {
     val pick: (Int) -> Unit = { t -> tab = t; drawerScope.launch { drawer.close() } }
     if (wide) {
         androidx.compose.material3.PermanentNavigationDrawer(
-            drawerContent = { SidePanel(tab, st.running, st.devices.size, st.waiting.size, pick, { if (st.running) { browser = ""; drawerScope.launch { drawer.close() } } else android.widget.Toast.makeText(setupCtx, setupCtx.getString(R.string.nav_host_first), android.widget.Toast.LENGTH_LONG).show() }, { askJoin = true; drawerScope.launch { drawer.close() } }) },
+            drawerContent = { SidePanel(tab, st.running, st.devices.size, st.waiting.size, pick, { if (st.running) { browser = ""; drawerScope.launch { drawer.close() } } else android.widget.Toast.makeText(setupCtx, setupCtx.getString(R.string.nav_host_first), android.widget.Toast.LENGTH_LONG).show() }, { askJoin = true; drawerScope.launch { drawer.close() } }, st.offers.size) },
         ) { scaffold() }
     } else {
         androidx.compose.material3.ModalNavigationDrawer(
             drawerState = drawer, gesturesEnabled = tab != 0 || drawer.isOpen,
-            drawerContent = { SidePanel(tab, st.running, st.devices.size, st.waiting.size, pick, { if (st.running) { browser = ""; drawerScope.launch { drawer.close() } } else android.widget.Toast.makeText(setupCtx, setupCtx.getString(R.string.nav_host_first), android.widget.Toast.LENGTH_LONG).show() }, { askJoin = true; drawerScope.launch { drawer.close() } }) },
+            drawerContent = { SidePanel(tab, st.running, st.devices.size, st.waiting.size, pick, { if (st.running) { browser = ""; drawerScope.launch { drawer.close() } } else android.widget.Toast.makeText(setupCtx, setupCtx.getString(R.string.nav_host_first), android.widget.Toast.LENGTH_LONG).show() }, { askJoin = true; drawerScope.launch { drawer.close() } }, st.offers.size) },
         ) { scaffold() }
     }
 }

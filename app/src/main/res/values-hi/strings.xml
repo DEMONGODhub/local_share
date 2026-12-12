@@ -4,6 +4,7 @@
     <string name="nav_devices">डिवाइस</string>
     <string name="nav_game">गेम</string>
     <string name="nav_activity">गतिविधि</string>
+    <string name="nav_receive">प्राप्त करें</string>
     <string name="nav_settings">सेटिंग्स</string>
     <string name="nav_host">होस्ट के रूप में खोलें</string>
     <string name="nav_host_off">शेयरिंग बंद है</string>

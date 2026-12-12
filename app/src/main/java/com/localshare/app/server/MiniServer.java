@@ -317,7 +317,9 @@ public final class MiniServer {
         final long[] sizes;
         final long t = System.currentTimeMillis();
         volatile int state, done;
-        Offer(String id, Session s, String[] names, long[] sizes) { this.id = id; from = s.name; ip = s.ip; token = s.token; this.names = names; this.sizes = sizes; }
+        volatile long got, act = System.currentTimeMillis(); // bytes received so far, and when anything last happened
+        final boolean[] fin;
+        Offer(String id, Session s, String[] names, long[] sizes) { this.id = id; from = s.name; ip = s.ip; token = s.token; this.names = names; this.sizes = sizes; fin = new boolean[names.length]; }
     }
 
     public static final class OfferInfo {
@@ -325,6 +327,29 @@ public final class MiniServer {
         public final int count;
         public final long bytes;
         OfferInfo(Offer o) { id = o.id; from = o.from; ip = o.ip; count = o.names.length; long b = 0; for (long z : o.sizes) b += z; bytes = b; }
+    }
+
+    /** What the host sees while guests send files: who, how many files, and how many bytes have arrived. */
+    public static final class TransferInfo {
+        public final String id, from;
+        public final int files, done;
+        public final long bytes, got, last;
+        TransferInfo(Offer o) {
+            id = o.id; from = o.from; files = o.names.length; done = o.done; got = o.got; last = o.act;
+            long b = 0; for (long z : o.sizes) b += z; bytes = b;
+        }
+    }
+
+    private volatile java.io.File inbox; // where accepted files are saved: a folder of its own, never shown to guests
+
+    public void setInbox(java.io.File dir) { inbox = dir; }
+
+    /** Accepted transfers that are running or ended in the last ten minutes. */
+    public List<TransferInfo> transfers() {
+        List<TransferInfo> l = new ArrayList<TransferInfo>();
+        long now = System.currentTimeMillis();
+        synchronized (offers) { for (Offer o : offers.values()) if (o.state == 1 && now - o.act < 600000L) l.add(new TransferInfo(o)); }
+        return l;
     }
 
     private final java.util.LinkedHashMap<String, Offer> offers = new java.util.LinkedHashMap<String, Offer>();
@@ -343,7 +368,7 @@ public final class MiniServer {
     }
 
     public void answerOffer(String id, boolean accept) {
-        synchronized (offers) { Offer o = offers.get(id); if (o != null && o.state == 0) o.state = accept ? 1 : 2; }
+        synchronized (offers) { Offer o = offers.get(id); if (o != null && o.state == 0) { o.state = accept ? 1 : 2; o.act = System.currentTimeMillis(); } }
     }
 
     /** Puts a line of text on the shared board that every joined device can read and copy. */
@@ -355,14 +380,6 @@ public final class MiniServer {
             clips.add(0, new String[]{String.valueOf(System.currentTimeMillis()), name, t});
             while (clips.size() > 30) clips.remove(clips.size() - 1);
         }
-    }
-
-    /** Received files go to the first shared folder. */
-    private List<String> inboxDir() {
-        try {
-            for (FileSource.Entry e : fs.list(new ArrayList<String>())) if (e.dir) { List<String> d = new ArrayList<String>(); d.add(e.name); return d; }
-        } catch (IOException ex) { }
-        return null;
     }
 
     private final java.util.ArrayList<ChatMsg> chat = new java.util.ArrayList<ChatMsg>();
@@ -1031,7 +1048,7 @@ public final class MiniServer {
             if (s == null) return true;
             if (!sameOrigin(r)) { json(out, false, 403, err("bad origin")); return true; }
             if (s.host || gameOnly(s)) { json(out, false, 403, err("Not allowed here")); return true; }
-            if (inboxDir() == null) { json(out, false, 409, err("This host has no folder to receive files")); return true; }
+            if (inbox == null) { json(out, false, 409, err("This host cannot receive files")); return true; }
             String[] nm = (r.form.get("names") == null ? "" : r.form.get("names")).split("\n");
             String[] sz = (r.form.get("sizes") == null ? "" : r.form.get("sizes")).split(",");
             if (nm.length == 0 || nm.length > 50 || nm.length != sz.length) { json(out, false, 400, err("Pick 1 to 50 files")); return true; }
@@ -1047,7 +1064,7 @@ public final class MiniServer {
             synchronized (offers) {
                 long now = System.currentTimeMillis();
                 java.util.Iterator<Offer> it = offers.values().iterator();
-                while (it.hasNext()) if (now - it.next().t > 600000L) it.remove();
+                while (it.hasNext()) if (now - it.next().act > 600000L) it.remove();
                 int waiting = 0;
                 for (Offer x : offers.values()) if (x.state == 0) waiting++;
                 if (waiting >= 5) { json(out, false, 429, err("The host has too many waiting requests")); return true; }
@@ -1071,20 +1088,50 @@ public final class MiniServer {
         if (post && path.equals("/api/inbox")) {
             Session s = auth(r, out, false);
             if (s == null) return false;
+            if (!sameOrigin(r)) { json(out, false, 403, err("origin")); return false; }
             Offer o;
             synchronized (offers) { o = offers.get(r.q.get("id")); }
             int i = -1;
             try { i = Integer.parseInt(r.q.get("i")); } catch (RuntimeException e) { }
-            List<String> d = inboxDir();
-            if (o == null || !o.token.equals(s.token) || o.state != 1 || i < 0 || i >= o.names.length || d == null || r.bodyLen != o.sizes[i]) {
+            java.io.File root = inbox;
+            if (o == null || !o.token.equals(s.token) || o.state != 1 || i < 0 || i >= o.names.length || root == null || r.bodyLen != o.sizes[i] || o.fin[i]) {
                 json(out, false, 403, err("The host has not accepted this file"));
                 return false;
             }
-            r.q.put("path", pathStr(d));
-            r.q.put("name", o.names[i]);
-            boolean ok = upload(r, s, in, out, true);
-            if (ok) o.done++;
-            return ok;
+            String who = cleanFileName(o.from);
+            java.io.File dir = new java.io.File(root, who == null ? "guest" : who);
+            dir.mkdirs();
+            String stored = o.names[i];
+            for (int n = 1; new java.io.File(dir, stored).exists(); n++) {
+                if (n > 99) { json(out, false, 409, err("Too many files with that name")); return false; }
+                stored = withSuffix(o.names[i], n);
+            }
+            java.io.File dest = new java.io.File(dir, stored);
+            long len = r.bodyLen, wrote = 0;
+            boolean complete = false;
+            java.io.FileOutputStream os;
+            try { os = new java.io.FileOutputStream(dest); } catch (IOException ex) { json(out, false, 500, err("The host cannot save files")); return false; }
+            try {
+                byte[] buf = new byte[65536];
+                while (wrote < len) {
+                    int n = in.read(buf, 0, (int) Math.min(buf.length, len - wrote));
+                    if (n < 0) break;
+                    os.write(buf, 0, n);
+                    wrote += n;
+                    o.got += n;
+                    o.act = System.currentTimeMillis();
+                }
+                complete = wrote == len;
+            } finally {
+                try { os.close(); } catch (IOException ignored) { }
+                if (!complete) { dest.delete(); o.got -= wrote; }
+            }
+            if (!complete) return false;
+            o.fin[i] = true;
+            o.done++;
+            cfg.log.add("receive", s.name, s.ip, stored);
+            json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(stored) + ",\"size\":" + len + "}");
+            return true;
         }
         if (get && path.equals("/api/clip")) {
             Session s = auth(r, out, isHead);
