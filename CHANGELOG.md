@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.75.1** - Guest page: new Settings button (gear, top right) holds colour mode, interface size and animations. They no longer sit in Help.
 - **v2.75.0** - New Receive section in the side panel: files guests send from Control Room are saved in a private Received folder (one folder per sender, hidden from guests), with a live progress bar while they arrive, and Open, Share and Delete afterwards. Accepted files no longer land in your shared folders.
 - **v2.74.0** - Game tab redesigned: three pages (Play, Setup, Scores) instead of one long scroll. Play and Observe on top, game library is one row per game with an Online chip. Every setting kept.
 - **v2.73.0** - Smoother motion: new tabs ease in (fade + rise), web dialogs and menus ease in, buttons answer a press, cards lift on hover. All off with Reduce motion.

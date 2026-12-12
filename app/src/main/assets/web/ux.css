@@ -122,3 +122,4 @@ body{zoom:var(--z,1)}
 .dlg button:active,#menu button:active,.look button:active,.pop button:active{transform:scale(.96)}
 .pop{animation:lsPop .16s cubic-bezier(.2,.8,.2,1) both}
 @media(hover:hover){#main .card{transition:opacity .2s,transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s}#main .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}}
+header #setb{margin-left:auto;margin-right:68px}

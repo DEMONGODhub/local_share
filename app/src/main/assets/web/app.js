@@ -19,7 +19,8 @@ const P={
  x:"M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
  grid:"M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z",
  list:"M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z",
- help:"M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z",
+ gear:"M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
+  help:"M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z",
  up:"M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z",
  zip:"M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-2 6h-2v2h2v2h-2v2h-2v-2h2v-2h-2v-2h2v-2h-2V8h2v2h2v2z",
  pad:"M15 7.5V2H9v5.5l3 3 3-3zM7.5 9H2v6h5.5l3-3-3-3zM9 16.5V22h6v-5.5l-3-3-3 3zM16.5 9l-3 3 3 3H22V9h-5.5z",
@@ -36,7 +37,7 @@ const COL={pdf:"#E5584A",zip:"#E8A93B",rar:"#E8A93B","7z":"#E8A93B",apk:"#3DBB8F
 const set=(s,p,z)=>{$(s).innerHTML=svg(p,z)};
 const logoA=z=>'<svg class="lga" width="'+z+'" height="'+z+'" viewBox="20 12 80 96" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><rect x="39" y="22" width="42" height="76" rx="10"/><path d="M52 86h16"/></svg>';
 for(const [s,z] of [["#logo1",40],["#logo3",24],["#logo5",40]])$(s).innerHTML=logoA(z);
-set("#logo4",P.pad,32);set("#remx",P.x,20);set("#logo2",P.x,32);set("#sico",P.search,20);set("#help",P.help);set("#lo",P.out);set("#chb",P.chat);set("#chx",P.x,20);set("#fab",P.pad,30);set("#vx",P.x);set("#vdl",P.dl);set("#gx",P.x);set("#gfs",P.full);set("#eye",P.eye);
+set("#logo4",P.pad,32);set("#remx",P.x,20);set("#logo2",P.x,32);set("#sico",P.search,20);set("#help",P.help);set("#setb",P.gear);set("#lo",P.out);set("#chb",P.chat);set("#chx",P.x,20);set("#fab",P.pad,30);set("#vx",P.x);set("#vdl",P.dl);set("#gx",P.x);set("#gfs",P.full);set("#eye",P.eye);
 $("#zipb").innerHTML=svg(P.zip,20)+"<span>ZIP</span>";$("#upb").innerHTML=svg(P.up,20)+"<span>Upload</span>";
 
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
@@ -868,12 +869,19 @@ const HELP=[
   "To fix it: ask the host to turn on Settings, Encrypt with HTTPS, then open the https address they show.",
   '<a href="/ca.crt" data-plain="1" download>Download the certificate</a> (needs https) and install it once. Windows: open it, Install Certificate, Local Machine, Trusted Root. Android: Settings, Security, Install a certificate, CA certificate. Mac/iPhone: open it, then trust it in Settings (iPhone: General, About, Certificate Trust Settings).',
   "Only install it from a LocalShare you trust. It lets that phone vouch for its own address, nothing else."])}],
-["Display",()=>{const L=window.look.get(),b=(k,v,txt,on)=>'<button type="button" data-look="'+k+'" data-v="'+v+'" aria-pressed="'+on+'">'+txt+"</button>";
+];
+function displayHtml(){const L=window.look.get(),b=(k,v,txt,on)=>'<button type="button" data-look="'+k+'" data-v="'+v+'" aria-pressed="'+on+'">'+txt+"</button>";
   return '<div class="look"><div><h5>Colour mode</h5><div class="seg">'+[["dark","Dark"],["light","Light"],["auto","Auto (follow device)"]].map(x=>b("mode",x[0],x[1],L.mode===x[0])).join("")+'</div></div>'+
   '<div><h5>Interface size</h5><div class="seg">'+[90,100,115,130].map(z=>b("zoom",z,z+"%",L.zoom===z)).join("")+'</div></div>'+
   '<div><h5>Animations</h5><div class="seg">'+b("rm","0","On",!L.rm)+b("rm","1","Reduced",L.rm)+'</div></div>'+
-  '<p style="color:var(--muted);font-size:13px;margin:0">These settings are saved in this browser only. Light ignores the host\'s theme colours. Grid or list is remembered for each folder.</p></div>'}],
-];
+  '<p style="color:var(--muted);font-size:13px;margin:0">These settings are saved in this browser only. Light ignores the host\'s theme colours. Grid or list is remembered for each folder.</p></div>'}
+function showSettings(){
+  dialog('<h3>Settings</h3><div id="stg">'+displayHtml()+'</div><div class="acts"><button class="btn pri" id="sx" autofocus>Done</button></div>',(dl,close)=>{
+    dl.querySelector("#sx").onclick=close;
+    dl.querySelector("#stg").addEventListener("click",e=>{const x=e.target.closest("[data-look]");if(!x)return;window.look.set(x.dataset.look,x.dataset.v);dl.querySelector("#stg").innerHTML=displayHtml()});
+  });
+}
+$("#setb").onclick=showSettings;
 function buildHelp(inWs){
   const h='<h3>Help</h3><div class="htabs" role="tablist">'+HELP.map((t,i)=>'<button type="button" role="tab" data-i="'+i+'" aria-selected="'+(i===0)+'">'+t[0]+"</button>").join("")+'</div><div class="hbody" role="tabpanel">'+HELP[0][1]()+"</div>";
   return inWs?h:h+'<div class="acts"><button class="btn pri" id="hc" autofocus>Got it</button></div>';
@@ -884,7 +892,6 @@ window.helpWire=root=>{
   bar.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;
     bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));body.innerHTML=HELP[+b.dataset.i][1]();body.scrollTop=0;fine()});
   const fine=()=>{if(matchMedia("(hover:hover) and (pointer:fine)").matches)body.querySelectorAll("details.kd").forEach(d=>d.open=true)}; // keyboard tables open by default only where a keyboard is likely
-  body.addEventListener("click",e=>{const x=e.target.closest("[data-look]");if(!x)return;window.look.set(x.dataset.look,x.dataset.v);body.innerHTML=HELP.find(h=>h[0]==="Display")[1]();});
   fine();
 };
 window.helpHtml=()=>buildHelp(true);
