@@ -9,9 +9,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -47,11 +50,12 @@ private fun parse(json: String): List<Gamer> = try {
     }
 } catch (e: Exception) { emptyList() }
 
-/** Everything about the game in one place: modes, the host's own play and observe, spectators and super powers. */
+/** Three calm pages instead of one long scroll: Play (host, powers, players), Setup (modes, library, rules) and Scores. */
 @Composable
 fun GameScreen(st: UiState, onOpen: (String) -> Unit) {
     var players by remember { mutableStateOf<List<Gamer>>(emptyList()) }
     var note by remember { mutableStateOf("") }
+    var tab by rememberSaveable { mutableStateOf(0) }
     LaunchedEffect(st.running) {
         while (true) {
             players = if (st.running) withContext(Dispatchers.Default) { parse(ShareController.gameRoster()) } else emptyList()
@@ -61,119 +65,127 @@ fun GameScreen(st: UiState, onOpen: (String) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().statusBarsPadding(),
         contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text("Game control center", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
-            Text("Orb Arena: modes, your own seat, spectators and super powers", color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        item {
-            SectionCard {
-                Toggle("Orb Arena game", if (st.gameOnly) "Always on in game-only mode" else "Guests get a full-screen multiplayer game", st.gameEnabled) { if (!st.gameOnly) ShareController.setGame(it) }
-                Toggle("Game-only mode", "Guests only see the game, never your files. No folders needed.", st.gameOnly) { ShareController.setGameOnly(it) }
-                Text("Game mode", fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(st.gameMode == 0, { ShareController.setGameMode(0) }, { Text("PvP") })
-                    FilterChip(st.gameMode == 1, { ShareController.setGameMode(1) }, { Text("Battle Royale") })
-                }
-                Text(
-                    if (st.gameMode == 1) "Rounds with a shrinking safe zone. The last player standing wins." else "Endless fights. You respawn after you are out.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-                )
-            }
-        }
-        item {
-            SectionCard {
-                Text("Games library", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text("Choose which games guests can open, and whether they play together online or only alone.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                HUB_GAMES.forEach { (id, name, canSolo) ->
-                    val on = !(",${st.gamesOff},").contains(",$id,")
-                    val multi = !(",${st.gamesSolo},").contains(",$id,")
-                    Toggle(name, if (on) "Visible to guests" else "Hidden from guests", on) { ShareController.setHubGame(id, it, multi) }
-                    if (on && canSolo) Toggle("   $name: online multiplayer", if (multi) "Guests play together in a room" else "Single-player only", multi) { ShareController.setHubGame(id, on, it) }
-                }
-            }
-        }
-        item {
-            SectionCard {
-                val ru = st.rules
-                Text("Rules", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Toggle("Teams", "Red against blue. Teammates cannot hurt each other. In Battle Royale the last team wins.", ru.teams) { ShareController.setRule("teams", if (it) 1 else 0) }
-                Toggle("Shooting", "Turn off for a peaceful eating contest.", ru.shots) { ShareController.setRule("shots", if (it) 1 else 0) }
-                Text("Sparring bots", fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("None", "1", "2", "3").forEachIndexed { i, l -> FilterChip(ru.bots == i, { ShareController.setRule("bots", i) }, { Text(l) }) }
-                }
-                Text("Health", fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Low", "Normal", "Tough").forEachIndexed { i, l -> FilterChip(ru.health == i, { ShareController.setRule("health", i) }, { Text(l) }) }
-                }
-                Text("Zone shrinks (Battle Royale)", fontWeight = FontWeight.SemiBold)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Fast", "Normal", "Slow").forEachIndexed { i, l -> FilterChip(ru.zone == i, { ShareController.setRule("zone", i) }, { Text(l) }) }
-                }
-            }
-        }
-        item {
-            SectionCard {
-                TitleRow("Hall of fame", "Scores are saved on this phone between sessions.", big = true)
-                if (st.hall.isEmpty()) Text("Nobody yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                st.hall.forEachIndexed { i, h ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${i + 1}. ${h.name}", Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-                        Text("${h.wins} wins · best ${h.best} · ${h.kills} kills", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-                if (st.hall.isNotEmpty()) TextButton({ ShareController.clearHall() }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Clear the hall of fame") }
-            }
-        }
-        item {
-            SectionCard {
-                Text("You, the host", fontWeight = FontWeight.SemiBold)
-                Text(
-                    if (st.running) "Play like any guest, or leave the arena and watch everything live. Pinch to zoom, drag to move, follow any player."
-                    else "Start sharing on the Share tab first.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button({ onOpen("play") }, Modifier.weight(1f).heightIn(min = 48.dp), enabled = st.running) { Text("Play") }
-                    OutlinedButton({ onOpen("obs") }, Modifier.weight(1f).heightIn(min = 48.dp), enabled = st.running) { Text("Observe live") }
-                }
-            }
-        }
-        item {
-            SectionCard {
-                TitleRow("Give everyone a power", "Powers also change the player's picture to a pixel hero while they last. Only you can give them.")
-                PowerMenu("Everyone", enabled = st.running && players.isNotEmpty()) { p -> note = if (ShareController.givePower("all", p) > 0) "Given to everyone" else "Nobody to give it to yet" }
-                if (note.isNotEmpty()) Text(note, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        item { Text(if (players.isEmpty()) "Players" else "Players (${players.size})", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
-        if (players.isEmpty()) item {
+            Text("Games", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             Text(
-                if (st.running) "Nobody is in the arena yet. Guests join from the game button on their page." else "Players appear here once sharing is on.",
+                if (!st.running) "Start sharing on the Share tab to play" else if (players.isEmpty()) "Nobody in the arena yet" else "${players.size} in the arena",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        items(players, key = { it.id }) { p ->
-            SectionCard(Modifier.animateItem()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(p.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        item {
+            TabRow(tab, containerColor = Color.Transparent) {
+                listOf("Play", "Setup", "Scores").forEachIndexed { i, l -> Tab(tab == i, { tab = i }, Modifier.heightIn(min = 48.dp), text = { Text(l) }) }
+            }
+        }
+        when (tab) {
+            0 -> {
+                item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button({ onOpen("play") }, Modifier.weight(1f).heightIn(min = 52.dp), enabled = st.running) { Text("Play") }
+                        OutlinedButton({ onOpen("obs") }, Modifier.weight(1f).heightIn(min = 52.dp), enabled = st.running) { Text("Observe live") }
+                    }
+                }
+                item {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Give everyone a power", fontWeight = FontWeight.SemiBold)
+                            Text(if (note.isNotEmpty()) note else "Only you can give powers", color = if (note.isNotEmpty()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
+                        PowerMenu("Power", enabled = st.running && players.isNotEmpty()) { p -> note = if (ShareController.givePower("all", p) > 0) "Given to everyone" else "Nobody to give it to yet" }
+                    }
+                }
+                if (players.isNotEmpty()) item { Text("Players", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() }) }
+                items(players, key = { it.id }) { p ->
+                    SectionCard(Modifier.animateItem()) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(p.name, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(
+                                    if (p.spec) "Spectating" else if (p.dead) "Out" else "${p.score} pumpkins · ${p.hp} HP",
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            PowerMenu("Power", enabled = !p.spec) { power -> note = if (ShareController.givePower(p.id, power) > 0) "Gave ${p.name} a power" else "Could not give it" }
+                            Spacer(Modifier.width(6.dp))
+                            OutlinedButton({ ShareController.setSpectator(p.id, !p.spec); players = players.map { if (it.id == p.id) it.copy(spec = !p.spec) else it } }, Modifier.heightIn(min = 40.dp)) {
+                                Text(if (p.spec) "Let play" else "Spectator")
+                            }
+                        }
+                    }
+                }
+            }
+            1 -> {
+                item {
+                    SectionCard {
+                        Head("Orb Arena")
+                        Toggle("Orb Arena game", if (st.gameOnly) "Always on in game-only mode" else null, st.gameEnabled) { if (!st.gameOnly) ShareController.setGame(it) }
+                        Toggle("Game-only mode", "Guests see only the game, never your files", st.gameOnly) { ShareController.setGameOnly(it) }
+                        Choice("Mode", listOf("PvP", "Battle Royale"), st.gameMode) { ShareController.setGameMode(it) }
                         Text(
-                            if (p.spec) "Spectating" else if (p.dead) "Out" else "${p.score} pumpkins · ${p.hp} HP",
+                            if (st.gameMode == 1) "Shrinking safe zone. Last player standing wins." else "Endless fights. You respawn after you are out.",
                             color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    PowerMenu("Power", enabled = !p.spec) { power -> note = if (ShareController.givePower(p.id, power) > 0) "Gave ${p.name} a power" else "Could not give it" }
-                    Spacer(Modifier.width(6.dp))
-                    OutlinedButton({ ShareController.setSpectator(p.id, !p.spec); players = players.map { if (it.id == p.id) it.copy(spec = !p.spec) else it } }, Modifier.heightIn(min = 40.dp)) {
-                        Text(if (p.spec) "Let play" else "Spectator")
+                }
+                item {
+                    SectionCard {
+                        Head("Games for guests")
+                        Text("Switch a game off to hide it. Online lets guests play together; off means single-player.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        HUB_GAMES.forEach { (id, name, canSolo) ->
+                            val on = !(",${st.gamesOff},").contains(",$id,")
+                            val multi = !(",${st.gamesSolo},").contains(",$id,")
+                            Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(name, Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                if (on && canSolo) {
+                                    FilterChip(multi, { ShareController.setHubGame(id, on, !multi) }, { Text("Online") })
+                                    Spacer(Modifier.width(10.dp))
+                                }
+                                Switch(on, { ShareController.setHubGame(id, it, multi) }, Modifier.semantics { contentDescription = "$name visible to guests" })
+                            }
+                        }
                     }
+                }
+                item {
+                    SectionCard {
+                        val ru = st.rules
+                        Head("Rules")
+                        Toggle("Teams", "Red against blue. Teammates cannot hurt each other.", ru.teams) { ShareController.setRule("teams", if (it) 1 else 0) }
+                        Toggle("Shooting", "Off for a peaceful eating contest", ru.shots) { ShareController.setRule("shots", if (it) 1 else 0) }
+                        Choice("Sparring bots", listOf("None", "1", "2", "3"), ru.bots) { ShareController.setRule("bots", it) }
+                        Choice("Health", listOf("Low", "Normal", "Tough"), ru.health) { ShareController.setRule("health", it) }
+                        Choice("Zone shrinks (Battle Royale)", listOf("Fast", "Normal", "Slow"), ru.zone) { ShareController.setRule("zone", it) }
+                    }
+                }
+            }
+            else -> item {
+                SectionCard {
+                    Head("Hall of fame")
+                    Text("Saved on this phone between sessions", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    if (st.hall.isEmpty()) Text("Nobody yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    st.hall.forEachIndexed { i, h ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text("${i + 1}. ${h.name}", Modifier.weight(1f), fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("${h.wins} wins · best ${h.best} · ${h.kills} kills", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    if (st.hall.isNotEmpty()) TextButton({ ShareController.clearHall() }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Clear the hall of fame") }
                 }
             }
         }
         item { Spacer(Modifier.height(8.dp)) }
+    }
+}
+
+@Composable
+private fun Head(text: String) = Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
+
+@Composable
+private fun Choice(label: String, options: List<String>, selected: Int, onPick: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, fontWeight = FontWeight.SemiBold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { options.forEachIndexed { i, l -> FilterChip(selected == i, { onPick(i) }, { Text(l) }) } }
     }
 }
 
@@ -189,14 +201,14 @@ private fun PowerMenu(label: String, enabled: Boolean, onPick: (String) -> Unit)
 }
 
 @Composable
-private fun Toggle(title: String, sub: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun Toggle(title: String, sub: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).toggleable(checked, role = Role.Switch, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, fontWeight = FontWeight.SemiBold)
-            Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            if (sub != null) Text(sub, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         Spacer(Modifier.width(12.dp))
         Switch(checked, null)

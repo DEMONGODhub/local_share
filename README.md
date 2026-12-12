@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <b>v2.73.0</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://youtu.be/pKN4d6VoIXg">Video walkthrough</a>
+  <b>v2.74.0</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://youtu.be/pKN4d6VoIXg">Video walkthrough</a>
 </p>
 
 <p align="center">

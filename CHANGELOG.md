@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.74.0** - Game tab redesigned: three pages (Play, Setup, Scores) instead of one long scroll. Play and Observe on top, game library is one row per game with an Online chip. Every setting kept.
 - **v2.73.0** - Smoother motion: new tabs ease in (fade + rise), web dialogs and menus ease in, buttons answer a press, cards lift on hover. All off with Reduce motion.
 - **v2.72.1** - HTTPS now uses the phone's own certificate authority (made once) and signs a certificate for the current IPs. Guests install /ca.crt once and the "Not secure" warning goes away. Guest page: Help, Not secure? explains it, with a one-time hint on http.
 - **v2.72.0** - Web: Light and Auto colour mode, interface size (90-130%), reduce-motion, per-folder Grid/List, Retry on failed uploads (Help > Display). Help dialog now sits above the side panel.
