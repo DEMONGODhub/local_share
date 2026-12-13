@@ -701,17 +701,39 @@ $("#upb").onclick=()=>$("#pick").click();
 $("#pick").onchange=e=>{uploadFiles([...e.target.files]);e.target.value=""};
 /* One panel for all uploads: overall bar + a row per file (waiting, running, done, failed). Files go one after another. */
 const U={list:[],run:false,sp:0,lt:0,lb:0,dirs:new Set(),hide:0};
-function uploadFiles(fs){
+async function uploadFiles(fs){
   if(!INFO.canUpload||!cur)return toast(cur?"The host turned off uploads":"Open a folder first");
   const dir=cur;clearTimeout(U.hide);
+  let have=new Set();try{const r=await J("/api/list?path="+enc(dir));if(r.ok)have=new Set(r.d.entries.filter(e=>!e.d).map(e=>e.n))}catch(e){}
+  const clash=fs.filter(f=>have.has(f.name)),plan=clash.length?await clashDialog(clash):{act:"keep"};
+  if(plan.act==="skip")fs=fs.filter(f=>!have.has(f.name));
+  if(!fs.length)return;
   fs.forEach(f=>{
+    const hit=have.has(f.name),nm=hit&&plan.name?plan.name:f.name;
     const row=document.createElement("div");row.className="upr";row.innerHTML='<div class="upn"><b></b><span>Waiting</span><button type="button" class="ib" aria-label="Cancel">✕</button></div><div class="bar"><i></i></div>';
-    row.querySelector("b").textContent=f.name;
-    const it={f,dir,row,st:row.querySelector("span"),bar:row.querySelector("i"),btn:row.querySelector("button"),state:"wait",loaded:0,x:null};
-    it.btn.onclick=()=>{if(it.state==="wait"||it.state==="run"){it.state="x";it.st.textContent="Cancelled";it.row.classList.add("bad");if(it.x)it.x.abort();upDraw()}else{it.row.remove();U.list=U.list.filter(z=>z!==it);upDraw()}};
+    row.querySelector("b").textContent=nm;
+    const it={f,dir,row,name:nm,over:hit&&plan.act==="over",st:row.querySelector("span"),bar:row.querySelector("i"),btn:row.querySelector("button"),state:"wait",loaded:0,x:null};
+    it.btn.onclick=()=>{if(it.state==="wait"||it.state==="run"){it.state="x";it.st.textContent="Cancelled";it.row.classList.add("bad");if(it.x)it.x.abort();upDraw()}else{it.row.remove();U.list=U.list.filter(i=>i!==it);upDraw()}};
     U.list.push(it);upPanel().querySelector(".upl").appendChild(row);
   });
   upDraw();upRun();
+}
+/* Same name already in the folder: replace (only if this device may delete), keep both, rename the new one, or skip. */
+function clashDialog(clash){
+  return new Promise(res=>{
+    let fin=false;const one=clash.length===1,f0=clash[0];
+    const sug=n=>{const i=n.lastIndexOf(".");return i>0?n.slice(0,i)+" (new)"+n.slice(i):n+" (new)"};
+    const list=clash.slice(0,4).map(f=>"<li></li>").join("")+(clash.length>4?"<li>and "+(clash.length-4)+" more</li>":"");
+    const d=dialog('<h3>'+(one?"A file with this name exists":clash.length+" files already exist")+'</h3><ul class="cl">'+list+'</ul>'+(one?'<input id="cn" maxlength="150" aria-label="New name">':"")+'<div class="err" id="ce" role="alert"></div><div class="acts" style="flex-wrap:wrap"><button class="btn" data-a="skip">Skip</button>'+(one?'<button class="btn" data-a="name">Upload with new name</button>':"")+'<button class="btn" data-a="keep">Keep both</button>'+(INFO.canDelete?'<button class="btn pri" data-a="over">Replace</button>':"")+'</div>'+(INFO.canDelete?"":'<p style="color:var(--muted);font-size:13px">Replacing needs permission from the host.</p>'),(dl)=>{
+      [...dl.querySelectorAll("li")].forEach((li,i)=>{if(clash[i])li.textContent=clash[i].name});
+      const inp=dl.querySelector("#cn");if(inp)inp.value=sug(f0.name);
+      dl.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+        if(a==="name"){const n=inp.value.trim();if(!n||n===f0.name||/[\\/]/.test(n)){dl.querySelector("#ce").textContent="Type a different name";return}done({act:"name",name:n})}
+        else done({act:a})});
+    });
+    const done=v=>{if(fin)return;fin=true;mo.disconnect();d.remove();res(v)};
+    const mo=new MutationObserver(()=>{if(!d.isConnected)done({act:"skip"})});mo.observe(document.body,{childList:true});
+  });
 }
 function upPanel(){
   let p=$("#ups .upp");if(p)return p;
@@ -750,7 +772,7 @@ function upRun(){
 function uploadOne(it){
   return new Promise(ok=>{
     it.state="run";it.st.textContent="Starting…";upDraw();
-    const f=it.f,x=new XMLHttpRequest();it.x=x;x.open("POST","/api/upload?path="+enc(it.dir)+"&name="+enc(f.name));
+    const f=it.f,x=new XMLHttpRequest();it.x=x;x.open("POST","/api/upload?path="+enc(it.dir)+"&name="+enc(it.name||f.name)+(it.over?"&over=1":""));
     x.upload.onprogress=e=>{
       if(!e.lengthComputable)return;
       it.loaded=e.loaded;it.bar.style.width=(e.loaded/e.total*100)+"%";it.st.textContent=Math.round(e.loaded/e.total*100)+"%";

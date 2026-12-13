@@ -1917,13 +1917,28 @@ public final class MiniServer {
             json(out, false, 404, err("Folder not found"));
             return false;
         }
+        // over=1 replaces a file of the same name, but only for a device that may delete. The new bytes go to a
+        // side file first, so a dropped connection never costs the original.
+        boolean over = "1".equals(r.q.get("over")), replace = false;
+        FileSource.Entry same = fs.stat(child(dir, name));
+        if (over && same != null) {
+            if (!canDelete(s)) {
+                json(out, false, 403, err("Replacing needs permission to delete"));
+                return false;
+            }
+            if (same.dir) {
+                json(out, false, 409, err("A folder already has that name"));
+                return false;
+            }
+            replace = true;
+        }
         String stored = name;
-        for (int i = 1; fs.stat(child(dir, stored)) != null; i++) {
+        for (int i = 1; replace ? i == 1 || fs.stat(child(dir, stored)) != null : fs.stat(child(dir, stored)) != null; i++) {
             if (i > 99) {
                 json(out, false, 409, err("Too many files with that name"));
                 return false;
             }
-            stored = withSuffix(name, i);
+            stored = replace ? name + ".part" + (i > 1 ? i : "") : withSuffix(name, i);
         }
         OutputStream os;
         try {
@@ -1956,8 +1971,18 @@ public final class MiniServer {
             }
         }
         if (!complete) return false;
-        if (!s.host) cfg.log.add("upload", s.name, s.ip, pathStr(child(dir, stored)));
-        json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(stored) + ",\"size\":" + len + "}");
+        if (replace) {
+            try {
+                fs.delete(child(dir, name));
+                if (!fs.rename(child(dir, stored), name)) throw new IOException("rename");
+                stored = name;
+            } catch (IOException ex) {
+                json(out, false, 500, err("Could not replace the file; the new copy is saved as " + stored));
+                return false;
+            }
+        }
+        if (!s.host) cfg.log.add("upload", s.name, s.ip, pathStr(child(dir, stored)) + (replace ? " (replaced)" : ""));
+        json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(stored) + ",\"size\":" + len + ",\"replaced\":" + replace + "}");
         return true;
     }
 

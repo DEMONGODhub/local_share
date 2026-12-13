@@ -913,6 +913,18 @@ public class Harness {
         check("upload ok", u.code == 200 && u.text().contains("\"name\":\"up.bin\""));
         check("uploaded bytes identical", Arrays.equals(Files.readAllBytes(new File(tree, "up.bin").toPath()), small));
         check("same name gets ' (1)' and old file kept", post("/api/upload?path=Extra%20Files%2Ftree&name=up.bin", t, rnd(10)).text().contains("up (1).bin") && new File(tree, "up.bin").length() == 200000);
+        byte[] rp1 = rnd(3000), rp2 = rnd(1234);
+        String rpq = "/api/upload?path=Extra%20Files%2Ftree&name=rp.bin";
+        post(rpq, t, rp1);
+        check("replace refused without delete permission, original intact", post(rpq + "&over=1", t, rp2).code == 403 && new File(tree, "rp.bin").length() == 3000);
+        c.allowDelete = true;
+        Res rr = post(rpq + "&over=1", t, rp2);
+        check("replace keeps the name and swaps the bytes", rr.code == 200 && rr.text().contains("\"replaced\":true") && Arrays.equals(Files.readAllBytes(new File(tree, "rp.bin").toPath()), rp2));
+        check("replace leaves no side file", !new File(tree, "rp.bin.part").exists());
+        check("replace of a missing name just uploads", post("/api/upload?path=Extra%20Files%2Ftree&name=rp2.bin&over=1", t, rnd(10)).text().contains("\"name\":\"rp2.bin\""));
+        c.allowDelete = false;
+        new File(tree, "rp.bin").delete();
+        new File(tree, "rp2.bin").delete();
         check("upload to the folder chooser (root) refused", post("/api/upload?path=&name=x.txt", t, rnd(5)).code == 400);
         check("name with ../ rejected", post("/api/upload?path=Extra%20Files%2Ftree&name=..%2fevil.txt", t, rnd(5)).code == 400);
         check("dotfile name rejected", post("/api/upload?path=Extra%20Files%2Ftree&name=.bad", t, rnd(5)).code == 400);
