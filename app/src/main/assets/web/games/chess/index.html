@@ -23,7 +23,8 @@ small{color:var(--mut);font-size:11px;line-height:1.4}
 .mk-last{box-shadow:inset 0 0 0 100px rgba(245,196,0,.38)}.mk-sel{box-shadow:inset 0 0 0 100px rgba(80,160,255,.45)}.mk-chk{box-shadow:inset 0 0 0 100px rgba(235,60,60,.6)}
 .mk-dot::after,.mk-cap::after{content:"";position:absolute;pointer-events:none;inset:36%;border-radius:50%;background:rgba(0,0,0,.28)}.mk-cap::after{inset:4%;background:none;border:5px solid rgba(0,0,0,.28)}
 #pr{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;gap:10px;z-index:9}#pr.on{display:flex}#pr button{width:72px;height:72px;border-radius:14px;background:#fff;padding:0}#pr img{width:60px;height:60px}
-@media (max-width:700px) and (orientation:portrait){body{grid-template-columns:1fr;height:auto;min-height:100dvh;align-items:start}#bd,.pp{width:min(100%,calc(100dvh - 300px))}#side{max-height:none}#mv{max-height:110px}}
+@media (max-aspect-ratio:1/1){body{grid-template-columns:1fr;height:auto;min-height:100dvh;align-items:start;gap:8px}#bd,.pp{width:min(100%,calc(100dvh - 330px))}#main{align-items:center}#side{max-height:none}#mv{max-height:96px;min-height:44px}.row button{min-height:40px;padding:0 10px;font-size:14px}}
+.mp body{padding-top:52px}.mp #side{max-height:calc(100dvh - 62px)}
 @media (max-height:420px) and (orientation:landscape){body{grid-template-columns:minmax(0,1fr) 220px;padding:6px;gap:8px}#bd,.pp{width:min(100%,calc(100dvh - 84px))}small{display:none}}
 </style></head><body>
 <div id="main"><div class="pp" id="top"><b></b><span class="cap"></span><span class="adv"></span></div><div id="bd"></div><div class="pp" id="bot"><b></b><span class="cap"></span><span class="adv"></span></div></div>
@@ -35,6 +36,7 @@ small{color:var(--mut);font-size:11px;line-height:1.4}
 <script>
 "use strict";
 /* Room glue only: the host holds the game, checks every move with chess.js and tells everyone the new position. */
+if(/[?&]mp=1/.test(location.search))document.documentElement.classList.add('mp');
 var AI={on:false,lvl:2},SV=null,inRoom=/[?&]mp=1/.test(location.search),me="",host="",ps=[],G=new Chess(),S={fen:G.fen(),w:"",b:"",res:"",last:null,mv:[]},board,sel=null;
 var isHost=function(){return me&&me===host};
 var send=function(d,toHost){if(!AI.on)parent.postMessage({mp:"send",toHost:!!toHost,d:d},"*")};

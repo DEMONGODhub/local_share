@@ -95,8 +95,9 @@ body.sbp #scr,body.sbp #viewer,body.sbp #game{left:280px}body.sbp.sbm #scr,body.
 #arc .gf .rot{display:none;position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font:600 14px system-ui;text-shadow:0 1px 4px #000;pointer-events:none;z-index:3}
 #arc .gf .pad{display:none;position:absolute;left:0;right:0;bottom:10px;justify-content:space-between;padding:0 14px;pointer-events:none;z-index:3}
 #arc .gf .pad div{display:flex;gap:10px;pointer-events:auto}
-#arc .gf .pad button{min-width:62px;height:62px;min-height:0;padding:0 8px;border-radius:50%;background:#ffffff2e;border:2px solid #ffffff59;color:#fff;font:800 16px system-ui;touch-action:none;user-select:none;-webkit-user-select:none}
-#arc .gf .pad button.dn{background:#f5c400cc;color:#111}
+#arc .gf .pad button{min-width:60px;height:60px;min-height:0;padding:0 10px;border-radius:18px;background:linear-gradient(#ffffff3a,#ffffff1c);border:1.5px solid #ffffff66;box-shadow:0 3px 0 #0008,0 6px 14px #0006;color:#fff;font:800 15px system-ui;letter-spacing:.3px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .06s,background .1s}
+#arc .gf .pad button.dn{background:#f5c400;color:#111;transform:translateY(3px) scale(.96);box-shadow:0 0 0 #0008,0 0 18px #f5c40099}
+#arc .gf .pad button.big{min-width:84px;background:linear-gradient(#f5c400cc,#c79a00cc);color:#111;border-color:#ffe27a}
 @media (pointer:coarse){#arc .gf .pad{display:flex}}
 @media (pointer:coarse) and (orientation:portrait){#arc .gf:not(.tall) .rot{display:block}#arc .gf:not(.tall) .pad{bottom:34px}}
 #arc .gf .bk{display:none;position:absolute;top:8px;left:8px;z-index:4;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#0009;color:#fff;border:1px solid #fff5;font-size:20px}
@@ -123,3 +124,10 @@ body{zoom:var(--z,1)}
 .pop{animation:lsPop .16s cubic-bezier(.2,.8,.2,1) both}
 @media(hover:hover){#main .card{transition:opacity .2s,transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s}#main .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}}
 header #setb{margin-left:auto;margin-right:68px}
+
+/* phone portrait: pad sits in its own bar under the game, nothing overlaps; buttons are smaller and sit clear of HUD */
+@media (pointer:coarse) and (orientation:portrait){#arc .gf:not(.tall):not(.max){display:flex;flex-direction:column;height:calc(100dvh - 232px);min-height:320px}#arc .gf:not(.tall):not(.max) iframe{flex:1;min-height:0}#arc .gf:not(.tall):not(.max) .pad{position:static;flex:none;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0c0c0e;border-top:1px solid #ffffff1f;gap:8px}#arc .gf:not(.tall):not(.max) .rot{position:static;flex:none;padding:6px 0 0;background:#0c0c0e;text-shadow:none;color:#9a9aa3;font-size:12px}#arc .gf:not(.tall):not(.max) .ov{padding-bottom:8px}#arc .gf .pad div{gap:8px}#arc .gf .pad button{min-width:52px;height:56px;font-size:14px}#arc .gf .pad button.big{min-width:72px}}
+#arc .gf .fs,#arc .gf .bk{width:36px;height:36px;font-size:18px;backdrop-filter:blur(6px);background:#000a}
+#arc .gf .fs:active,#arc .gf .bk:active{transform:scale(.92)}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){#arc .gf .pad{bottom:6px;padding:0 10px}#arc .gf .pad div{gap:6px}#arc .gf .pad button{min-width:46px;height:46px;font-size:13px;border-radius:14px;opacity:.78}#arc .gf .pad button.big{min-width:64px}}
+@media (pointer:coarse) and (orientation:portrait){#arc .gf:not(.tall):not(.max) .ov{position:static;order:1;flex:none;max-height:none;background:#0c0c0e;padding:8px 8px 2px}#arc .gf:not(.tall):not(.max) .rot{order:2}#arc .gf:not(.tall):not(.max) .pad{order:3;gap:6px;padding-left:8px;padding-right:8px}#arc .gf:not(.tall):not(.max) .pad div{flex:1 1 0;min-width:0;gap:6px}#arc .gf:not(.tall):not(.max) .pad div:last-child{flex:0 1 auto}#arc .gf:not(.tall):not(.max) .pad button{flex:1 1 0;min-width:0;padding:0 4px;font-size:13px}#arc .gf:not(.tall):not(.max) .pad button.big{flex:1.4 1 0;min-width:0}}

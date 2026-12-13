@@ -27,8 +27,8 @@ function frame(g){
  if(L){const pad=el("div","pad");
   const key=(k,d)=>{try{const w=f.contentWindow,e=new w.KeyboardEvent(d?"keydown":"keyup",{key:k,bubbles:true,cancelable:true}),c=KC[k];
    Object.defineProperty(e,"keyCode",{get:()=>c});Object.defineProperty(e,"which",{get:()=>c});f.contentDocument.dispatchEvent(e)}catch(x){}};
-  L.forEach(side=>{const d=el("div");side.forEach(([t,k])=>{const b=el("button","",t);b.setAttribute("aria-label",t);
-   b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add("dn");key(k,1)};
+  L.forEach(side=>{const d=el("div");side.forEach(([t,k])=>{const b=el("button",/^(GAS|JUMP)$/.test(t)?"big":"",t);b.setAttribute("aria-label",t);
+   b.onpointerdown=e=>{e.preventDefault();try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}b.setPointerCapture(e.pointerId);b.classList.add("dn");key(k,1)};
    const up=()=>{b.classList.remove("dn");key(k,0)};b.onpointerup=up;b.onpointercancel=up;b.oncontextmenu=e=>e.preventDefault();d.append(b)});pad.append(d)});
   box.append(pad)}
  return{box,f};

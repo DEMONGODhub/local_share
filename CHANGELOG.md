@@ -2,6 +2,12 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.77.0** - Games fit phone screens, new pad buttons, twinkling Orb Arena stars (versionCode 143, web only).
+  - `arena.js` (~l.453): the 60 drifting ember dots now twinkle per dot: alpha `.18+.6*(.5+.5*sin(t*(1.5+s*2.5)+p))`, radius scaled `.75+.35*sin(..)`; static when `html[data-rm]` (Reduce motion).
+  - `ux.css` (v20): in touch portrait the `.gf` box is a flex column (`100dvh-232px`, min 320): iframe `flex:1`, then `.ov` (Start button), `.rot` hint, `.pad` bar as normal-flow children, so nothing overlaps the game or HUD. Pad buttons flex to fit (6 buttons fit 390px, JUMP no longer clipped).
+  - Pad restyle: rounded-square 3D keys with press-down + glow, `.big` (GAS/JUMP) accent keys, `navigator.vibrate(8)` on press (`games.js`). Landscape short screens: 46px translucent keys. Fullscreen/back buttons 36px, blurred.
+  - `games/chess/index.html`: portrait rule now `max-aspect-ratio:1/1` (was width<=700), so the board goes full width above the panel in any host browser; in-room (`?mp=1`) adds top padding so the fullscreen/back buttons never cover the player label.
+  - Tests: Harness 421/421; Playwright 390x800 and 800x390 screenshots of Chess, Retro Racer, Platformer 3D. Not checked on a real phone. HexGL not re-shot.
 - **v2.76.0** - Replace or rename on a name clash (versionCode 142).
   - Protocol: `POST /api/upload` takes `over=1`. Server stats `dir/name`; if it exists and `over=1`, it needs `canDelete(session)` (403 otherwise) and refuses a folder (409). The body is streamed to `name.part[N]` and only then `fs.delete(old)` + `fs.rename(part, name)`, so a dropped connection never costs the original. Response gains `"replaced":bool`; the activity log notes "(replaced)". Without `over`, the old `name (1).ext` behaviour is unchanged.
   - Web (`app.js`): `uploadFiles` is now async. It lists the folder, and on a clash opens `clashDialog` (Replace only if `INFO.canDelete`, Keep both, Upload with new name for a single file, Skip). Dismissing the dialog = Skip (MutationObserver). The queue item carries `name` and `over`; `uploadOne` sends them.

@@ -450,7 +450,7 @@ function frame(now){
   // pumpkins instead of plain orbs
   for(const o of G.os){const v=Math.round(o[2]/90)%4,im=pump[v],s=22+Math.sin(t*3+o[0]*.07)*1.6;if(im.complete&&im.naturalWidth){ctx.drawImage(im,o[0]-s/2,o[1]-s/2,s,s)}else{ctx.fillStyle="#FF8A1F";ctx.beginPath();ctx.arc(o[0],o[1],8,0,TAU);ctx.fill()}}
   // embers drifting up
-  ctx.fillStyle="rgba(255,150,60,.55)";for(const e of embers){const ex=x0+((e.x*cw/k+t*6*e.s)%(hw*2)),ey=y1-((e.y*ch/k+t*18*e.s)%(hh*2));ctx.beginPath();ctx.arc(ex,ey,1.4+e.s,0,TAU);ctx.fill()}
+  const rm=document.documentElement.hasAttribute("data-rm");for(const e of embers){ctx.fillStyle=`rgba(255,${150+e.s*40|0},60,${rm?.55:.18+.6*(.5+.5*Math.sin(t*(1.5+e.s*2.5)+e.p))})`;const ex=x0+((e.x*cw/k+t*6*e.s)%(hw*2)),ey=y1-((e.y*ch/k+t*18*e.s)%(hh*2));ctx.beginPath();ctx.arc(ex,ey,(1.4+e.s)*(rm?1:.75+.35*Math.sin(t*(2+e.s*3)+e.p*2)),0,TAU);ctx.fill()}
   const ps=[...G.pl.values()].sort((p,q)=>p.r-q.r);
   drawSmoke(dt);
   for(const p of ps)drawPlayer(p,k,t,now);
