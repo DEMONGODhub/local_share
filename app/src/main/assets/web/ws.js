@@ -107,6 +107,11 @@ const css=`
 .vnext label{margin:0;padding:10px 16px;border-bottom:1px solid var(--outline)}.vnext .vl{overflow:auto;padding:6px;flex:1;min-height:0;position:relative}
 .vit .num{flex:none;width:22px;align-self:center;text-align:center;color:var(--muted);font-size:12px;font-style:normal}.vit.on .num{color:var(--primary)}
 @media(max-width:1000px){.vnext{position:static;max-height:60vh;margin:0 14px}}
+.vw{grid-template-columns:minmax(0,1fr) clamp(320px,28vw,380px)}
+.vw:not(.th) .vp{width:min(100%,calc((100dvh - 110px)*16/9));max-width:100%}
+@media(max-width:1000px){.vw{grid-template-columns:minmax(0,1fr)}.vw:not(.th) .vp{width:100%}}
+@media(max-height:520px) and (orientation:landscape){.vw,.vw.th{grid-template-columns:minmax(0,1fr);padding:0 0 20px;gap:0}.vw .vp,.vw.th .vp{width:100%;height:calc(100dvh - 60px);aspect-ratio:auto;max-height:none;border-radius:0}.vw .vinfo,.vw .vnext{padding:0 14px}}
+@media(pointer:coarse){.viewer-toolbar>ul>li{width:40px!important;height:40px!important;margin:0 2px!important}.viewer-toolbar>ul>li::before{margin:10px!important}.viewer-button{width:48px!important;height:48px!important}}
 .win{position:absolute;top:0;right:0;bottom:0;left:0;display:none;flex-direction:column;background:var(--bg);min-width:0;min-height:0}.win.on{display:flex}
 .win>.wp{position:relative;top:auto;right:auto;bottom:auto;left:auto;flex:1;min-height:0}
 .fv{position:fixed;right:16px;bottom:96px;width:min(420px,calc(100vw - 24px));z-index:80;background:#000;border:1px solid var(--outline);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
