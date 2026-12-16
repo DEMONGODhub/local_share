@@ -8,7 +8,28 @@
 body{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;height:100dvh;padding:10px;align-items:center;justify-content:center;max-width:960px;margin:0 auto}
 #main{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0}
 #bd{width:min(100%,calc(100dvh - 112px));touch-action:none;border-radius:6px;overflow:hidden;box-shadow:0 6px 24px #000a}
-.white-1e1d7{background:#ebecd0!important;color:#779556!important}.black-3c85d{background:#779556!important;color:#ebecd0!important}
+:root{--lt:#ebecd0;--dk:#779556;--fr:#000a}
+.white-1e1d7{background:var(--lt)!important;color:var(--dk)!important}.black-3c85d{background:var(--dk)!important;color:var(--lt)!important}
+#bd{box-shadow:0 6px 24px var(--fr),0 0 0 3px var(--dk);animation:bin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes bin{from{opacity:0;transform:scale(.92) rotateX(12deg)}to{opacity:1;transform:none}}
+.mk-last{animation:lm .45s ease-out}@keyframes lm{from{box-shadow:inset 0 0 0 100px rgba(245,196,0,.9)}to{box-shadow:inset 0 0 0 100px rgba(245,196,0,.38)}}
+.mk-chk{animation:ck .9s ease-in-out infinite}@keyframes ck{50%{box-shadow:inset 0 0 0 100px rgba(235,60,60,.95),0 0 14px #f33}}
+.mk-dot::after,.mk-cap::after{animation:pp .18s ease-out}@keyframes pp{from{transform:scale(0)}}
+.mk-sel{animation:sl .25s ease-out}@keyframes sl{from{box-shadow:inset 0 0 0 100px rgba(80,160,255,.9)}}
+.land img{animation:ld .38s cubic-bezier(.3,1.6,.5,1)}@keyframes ld{0%{transform:scale(1.3) translateY(-6%)}100%{transform:none}}
+.burst::before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid #ffd44a;pointer-events:none;z-index:5;animation:bu .55s ease-out forwards}@keyframes bu{from{transform:scale(.3);opacity:1}to{transform:scale(2.2);opacity:0}}
+#bd img[data-piece]{transition:filter .25s}
+.ps-neon img[data-piece^=w]{filter:brightness(1.3) sepia(1) hue-rotate(150deg) saturate(6) drop-shadow(0 0 5px #0ff)}.ps-neon img[data-piece^=b]{filter:sepia(1) hue-rotate(260deg) saturate(8) brightness(.9) drop-shadow(0 0 5px #f0f)}
+.ps-gold img[data-piece^=w]{filter:sepia(1) saturate(3.5) brightness(1.15) drop-shadow(0 1px 2px #0008)}.ps-gold img[data-piece^=b]{filter:brightness(.55) contrast(1.2) drop-shadow(0 1px 2px #fff6)}
+.ps-ice img[data-piece^=w]{filter:brightness(1.2) sepia(.6) hue-rotate(170deg) saturate(2)}.ps-ice img[data-piece^=b]{filter:sepia(1) hue-rotate(190deg) saturate(3) brightness(.6)}
+.ps-fire img[data-piece^=w]{filter:sepia(1) hue-rotate(-20deg) saturate(5) brightness(1.1) drop-shadow(0 0 4px #f80)}.ps-fire img[data-piece^=b]{filter:brightness(.5) sepia(1) hue-rotate(-50deg) saturate(6) drop-shadow(0 0 4px #f30)}
+#st{transition:background .3s,transform .3s}#st.end{animation:sp .5s cubic-bezier(.3,1.6,.5,1)}@keyframes sp{from{transform:scale(.9)}}
+#mv span:nth-last-of-type(-n+2){animation:mi .3s ease-out}@keyframes mi{from{opacity:0;transform:translateX(-8px)}}
+#sty{background:var(--card);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;animation:mi .25s ease-out}#sty[hidden]{display:none}
+#sty b{font-size:12px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+#sty .sw{display:flex;gap:7px;flex-wrap:wrap}#sty .sw button{min-height:0;height:34px;min-width:34px;padding:0 10px;border-radius:10px;background:#26262b;color:#eee;font-size:12px;border:2px solid transparent;transition:transform .12s,border-color .12s}#sty .sw button.on{border-color:var(--ac);transform:scale(1.06)}#sty .sw button:active{transform:scale(.92)}
+#sty .sw button.bt{width:34px;padding:0;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
 .pp{width:min(100%,calc(100dvh - 112px));display:flex;align-items:center;gap:8px;min-height:30px}
 .pp b{font-size:14px}.pp .cap{flex:1;font-size:17px;letter-spacing:-3px;color:#cfcfd6;white-space:nowrap;overflow:hidden}.pp .adv{font-size:12px;color:var(--mut)}
 .pp.turn b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ac);margin-right:6px}
@@ -29,7 +50,8 @@ small{color:var(--mut);font-size:11px;line-height:1.4}
 </style></head><body>
 <div id="main"><div class="pp" id="top"><b></b><span class="cap"></span><span class="adv"></span></div><div id="bd"></div><div class="pp" id="bot"><b></b><span class="cap"></span><span class="adv"></span></div></div>
 <div id="side"><div id="st">Connecting…</div><div id="mv"></div><div class="row" id="aib"><select id="lv" aria-label="Computer level"><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option></select><button id="ai" class="s">Play the computer</button></div>
-<div class="row"><button id="rs" class="s">Resign</button><button id="ng" class="s" hidden>New game</button></div>
+<div id="sty" hidden></div>
+<div class="row"><button id="sb" class="s" aria-label="Style">🎨 Style</button><button id="rs" class="s">Resign</button><button id="ng" class="s" hidden>New game</button></div>
 <small>Tap a piece, then a dot — or drag it. Rules: chess.js (BSD), board: chessboard.js (MIT), pieces: Colin M.L. Burnett (CC BY-SA 3.0). The first two players in the room play, others watch. Playing alone? Pick a level and press "Play the computer".</small></div>
 <div id="pr"></div>
 <script src="jquery.min.js"></script><script src="chess.js"></script><script src="chessboard-1.0.0.min.js"></script>
@@ -68,16 +90,19 @@ function strip(el,col,turn){ // col: whose strip this is
   el.find(".cap").text((col==="w"?lost.b:lost.w).map(function(k){return GL[k]}).join(""));
   el.find(".adv").text(mine>other?"+"+(mine-other):"");
 }
+var lastKey="";
 function paint(){
   $("#bd [data-square]").removeClass("mk-last mk-sel mk-chk mk-dot mk-cap");
-  if(S.last)S.last.forEach(function(q){$("#bd [data-square="+q+"]").addClass("mk-last")});
+  $("#bd .land,#bd .burst").removeClass("land burst");
+  if(S.last){S.last.forEach(function(q){$("#bd [data-square="+q+"]").addClass("mk-last")});
+    if(S.last.length>1&&lastKey!==S.fen){lastKey=S.fen;var dq=$("#bd [data-square="+S.last[1]+"]"),cap=/x/.test(S.mv[S.mv.length-1]||"");setTimeout(function(){dq.addClass("land"+(cap?" burst":""))},prefs.sp?Math.min(prefs.sp,250):0)}}
   if(G.in_check()){var t=G.turn(),b=G.board();for(var r=0;r<8;r++)for(var f=0;f<8;f++){var p=b[r][f];if(p&&p.type==="k"&&p.color===t)$("#bd [data-square="+"abcdefgh"[f]+(8-r)+"]").addClass("mk-chk")}}
   if(sel){$("#bd [data-square="+sel+"]").addClass("mk-sel");
     G.moves({square:sel,verbose:true}).forEach(function(m){$("#bd [data-square="+m.to+"]").addClass(m.captured||m.flags.indexOf("e")>=0?"mk-cap":"mk-dot")})}
 }
 function draw(){
   G.load(S.fen);var c=myColor(),turn=G.turn();
-  if(board){board.position(S.fen,false);board.orientation(c==="b"?"black":"white")}
+  if(board){board.position(S.fen,true);board.orientation(c==="b"?"black":"white")}
   var bottom=c==="b"?"b":"w";strip($("#bot"),bottom,turn);strip($("#top"),bottom==="w"?"b":"w",turn);
   var t="";
   if(S.res)t=S.res;else if(!S.w||!S.b)t="Waiting for a second player to join this room…";
@@ -115,15 +140,28 @@ function tap(sq){
   if(sel&&sel!==sq&&attempt(sel,sq))return paint();
   sel=(p&&p.color===c&&sel!==sq)?sq:null;paint();
 }
+var BT=[["Green","#ebecd0","#779556"],["Wood","#f0d9b5","#b58863"],["Ocean","#dce9f2","#5b86a8"],["Slate","#cfd3da","#6b7280"],["Royal","#e6dcf5","#7b5ea7"],["Rose","#f7e1e6","#c4647a"],["Night","#4a4e63","#23263a"]],
+PS=[["Classic",""],["Neon","ps-neon"],["Gold & Ink","ps-gold"],["Ice","ps-ice"],["Fire","ps-fire"]],SP=[["Off",0],["Fast",120],["Normal",260],["Slow",500]],
+prefs={bt:0,ps:0,sp:260};try{Object.assign(prefs,JSON.parse(localStorage.getItem("cs_pref")||"{}"))}catch(e){}
+function applyPrefs(){var b=BT[prefs.bt]||BT[0],r=document.documentElement.style;r.setProperty("--lt",b[1]);r.setProperty("--dk",b[2]);
+  PS.forEach(function(p){if(p[1])document.body.classList.toggle(p[1],PS[prefs.ps]===p)});try{localStorage.setItem("cs_pref",JSON.stringify(prefs))}catch(e){}}
+function sty(){var h="<b>Board</b><div class='sw'>";BT.forEach(function(b,i){h+="<button class='bt"+(i===prefs.bt?" on":"")+"' data-g='bt' data-i='"+i+"' title='"+b[0]+"' style='--a:"+b[1]+";--b:"+b[2]+"'></button>"});
+  h+="</div><b>Pieces</b><div class='sw'>";PS.forEach(function(p,i){h+="<button class='"+(i===prefs.ps?"on":"")+"' data-g='ps' data-i='"+i+"'>"+p[0]+"</button>"});
+  h+="</div><b>Move animation</b><div class='sw'>";SP.forEach(function(p,i){h+="<button class='"+(p[1]===prefs.sp?"on":"")+"' data-g='sp' data-i='"+i+"'>"+p[0]+"</button>"});$("#sty").html(h+"</div>")}
+$("#sb").on("click",function(){var o=$("#sty").prop("hidden");$("#sty").prop("hidden",!o);if(o)sty()});
+$("#sty").on("click","button",function(){var g=$(this).data("g"),i=+$(this).data("i");if(g==="sp"){prefs.sp=SP[i][1];var p=board.position();board.destroy();mkBoard(p);board.orientation(myColor()==="b"?"black":"white");paint()}else prefs[g]=i;applyPrefs();sty()});
+applyPrefs();
+function mkBoard(pos){
 board=Chessboard("bd",{
-  draggable:true,position:"start",pieceTheme:"img/chesspieces/wikipedia/{piece}.png",
+  draggable:true,position:pos||"start",moveSpeed:prefs.sp,snapSpeed:Math.min(prefs.sp,100),snapbackSpeed:prefs.sp?250:0,appearSpeed:prefs.sp,pieceTheme:"img/chesspieces/wikipedia/{piece}.png",
   onDragStart:function(src,piece){if(!canPlay()||piece.charAt(0)!==myColor())return false;sel=src;paint()},
   onDrop:function(src,dst){
     if(dst==="offboard")return "snapback";
     if(src===dst){sel=src;paint();return}
     var r=attempt(src,dst);if(r!==1)return "snapback";paint();
   }
-});
+});}
+mkBoard();
 $("#bd").on("click","[data-square]",function(){tap($(this).attr("data-square"))});
 addEventListener("resize",function(){board.resize();paint()});addEventListener("orientationchange",function(){setTimeout(function(){board.resize();paint()},250)});
 $("#rs").on("click",function(){if(!confirm("Resign this game?"))return;if(isHost())resign(me);else send({t:"rs"},true)});

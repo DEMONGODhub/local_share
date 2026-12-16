@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.78.0** - Chess animations and customisation (versionCode 144, web only).
+  - `games/chess/index.html`: `draw()` now calls `board.position(fen,true)` (it was `false`, so opponent/host moves jumped); `Chessboard` rebuilt through `mkBoard(pos)` with `moveSpeed/snapSpeed/snapbackSpeed/appearSpeed` from the animation pref (Off/Fast 120/Normal 260/Slow 500 ms), position kept on rebuild.
+  - Style panel (`#sty`, button "Style"): 7 board themes via CSS vars `--lt/--dk` (Green, Wood, Ocean, Slate, Royal, Rose, Night) and 5 piece styles (Classic, Neon, Gold & Ink, Ice, Fire) done as CSS `filter` on `img[data-piece^=w|b]` (no new image assets). Saved in `localStorage` key `cs_pref` (try/catch).
+  - CSS animations: board entrance, last-move flash, pulsing check square, pop-in move dots/capture rings, selected-square flash, landing bounce on the moved piece, expanding ring burst on captures (SAN contains `x`), result card pop, move-list slide-in. All disabled under `prefers-reduced-motion`.
+  - Tests: Harness 421/421; Playwright 390x800 (themes, piece styles, speed change keeps position, no JS errors). Not checked on a real phone.
 - **v2.77.0** - Games fit phone screens, new pad buttons, twinkling Orb Arena stars (versionCode 143, web only).
   - `arena.js` (~l.453): the 60 drifting ember dots now twinkle per dot: alpha `.18+.6*(.5+.5*sin(t*(1.5+s*2.5)+p))`, radius scaled `.75+.35*sin(..)`; static when `html[data-rm]` (Reduce motion).
   - `ux.css` (v20): in touch portrait the `.gf` box is a flex column (`100dvh-232px`, min 320): iframe `flex:1`, then `.ov` (Start button), `.rot` hint, `.pad` bar as normal-flow children, so nothing overlaps the game or HUD. Pad buttons flex to fit (6 buttons fit 390px, JUMP no longer clipped).
