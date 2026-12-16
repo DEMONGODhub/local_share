@@ -22,8 +22,13 @@ function frame(g){
   if(box.requestFullscreen)box.requestFullscreen().then(done,()=>box.classList.add("max"));else box.classList.add("max");
   setTimeout(()=>{try{f.contentWindow.focus()}catch(e){}},300)};
  const bk=el("button","bk","←");bk.setAttribute("aria-label","Back");
- bk.onclick=()=>{box.classList.remove("max");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}const b=document.querySelector("#arc button");b&&b.click()};
- box.append(f,fs,bk,el("div","rot","↻ Turn your phone sideways for a bigger view"));
+ bk.onclick=()=>{box.classList.remove("max","r90");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}const b=document.querySelector("#arc button");b&&b.click()};
+ const rot=el("button","rot","↻ Play landscape");rot.setAttribute("aria-label","Play in landscape");
+ const sync=()=>box.classList.toggle("r90",box.classList.contains("max")&&matchMedia("(orientation:portrait)").matches);
+ addEventListener("resize",sync);
+ rot.onclick=()=>{box.classList.add("max");sync();setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.dispatchEvent(new Event("resize"))}catch(e){}},200)};
+ if(g.pad)box.classList.add("padg");
+ box.append(f,fs,bk,rot);
  const L=PADS[g.pad];
  if(L&&glk(3)){const pad=el("div","pad");
   const key=(k,d)=>{try{const w=f.contentWindow,e=new w.KeyboardEvent(d?"keydown":"keyup",{key:k,bubbles:true,cancelable:true}),c=KC[k];

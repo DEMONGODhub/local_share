@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.80.0** - Rotate-to-play for HexGL, Retro Racer and Platformer 3D (versionCode 146, web only).
+  - `games.js` `frame()`: pad games get class `padg`; on touch the fullscreen button is hidden and the portrait hint becomes a yellow "Play landscape" button (`.rot`). It adds `.max`; `sync()` (on `resize`) adds `.r90` while `.max` and the screen is portrait.
+  - `ux.css` (v22): `.gf.max.r90` = `position:fixed; width:100dvh; height:100vw; transform:translateX(100vw) rotate(90deg)` (origin 0 0), so the stage fills any phone resolution turned sideways with no letterbox. Turning the phone physically landscape drops `.r90` and uses the normal landscape layout. Back arrow (`.bk`) leaves. Pad and Start overlay are re-anchored inside the rotated stage. Desktop keeps the fullscreen button.
+  - No Fullscreen API / orientation lock used on touch (unsupported on many Android browsers), so there is no permission prompt; browser bars stay but `dvh` handles them.
+  - Tests: Harness 421/421; Playwright 390x800 touch: rotated stage for Platformer 3D, Retro Racer and HexGL, and 800x390 switch. Not checked on a real phone.
 - **v2.79.0** - Game "Look" settings tab in the phone app (versionCode 145). Kotlin and Java server changes are uncompiled in Kotlin.
   - `GameScreen.kt`: new tab Play / Setup / **Look** / Scores. Controls: chess board theme (7), piece style (5), move animation (Off/120/260/500 ms), on-screen touch pad on/off, button vibration on/off.
   - Storage: `Prefs.gameLook` (`"board,pieces,animMs,pad,vib"`, default `0,0,260,1,1`) -> `ServerConfig.gameLook` -> `UiState.gameLook`; `ShareController.setLook(index, value)`.

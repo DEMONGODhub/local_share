@@ -131,3 +131,13 @@ header #setb{margin-left:auto;margin-right:68px}
 #arc .gf .fs:active,#arc .gf .bk:active{transform:scale(.92)}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:520px){#arc .gf .pad{bottom:6px;padding:0 10px}#arc .gf .pad div{gap:6px}#arc .gf .pad button{min-width:46px;height:46px;font-size:13px;border-radius:14px;opacity:.78}#arc .gf .pad button.big{min-width:64px}}
 @media (pointer:coarse) and (orientation:portrait){#arc .gf:not(.tall):not(.max) .ov{position:static;order:1;flex:none;max-height:none;background:#0c0c0e;padding:8px 8px 2px}#arc .gf:not(.tall):not(.max) .rot{order:2}#arc .gf:not(.tall):not(.max) .pad{order:3;gap:6px;padding-left:8px;padding-right:8px}#arc .gf:not(.tall):not(.max) .pad div{flex:1 1 0;min-width:0;gap:6px}#arc .gf:not(.tall):not(.max) .pad div:last-child{flex:0 1 auto}#arc .gf:not(.tall):not(.max) .pad button{flex:1 1 0;min-width:0;padding:0 4px;font-size:13px}#arc .gf:not(.tall):not(.max) .pad button.big{flex:1.4 1 0;min-width:0}}
+
+/* rotate-to-play: the game stage turns landscape on a portrait phone (no fullscreen button on touch for pad games) */
+#arc .gf .rot{pointer-events:auto;border:0;cursor:pointer;margin:6px auto;padding:0 18px;min-height:40px;border-radius:20px;background:linear-gradient(#f5c400,#c79a00);color:#111;font:800 14px system-ui;text-shadow:none;box-shadow:0 3px 0 #0008;transition:transform .1s}#arc .gf .rot:active{transform:translateY(2px)}
+@media (pointer:coarse){#arc .gf.padg .fs{display:none}}
+#arc .gf.max.r90{position:fixed;inset:auto;top:0;left:0;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg);z-index:99999;border-radius:0;margin:0;display:block}
+#arc .gf.max.r90 .rot{display:none}#arc .gf.max .rot{display:none}
+#arc .gf.max.r90 .pad{display:flex;position:absolute;bottom:8px;padding:0 14px}#arc .gf.max.r90 .pad button{min-width:56px;height:56px;opacity:.85}
+#arc .gf.max.r90 .ov{position:absolute;padding-bottom:8px}
+#arc .gf.max .bk{display:block;top:max(8px,env(safe-area-inset-top))}
+#arc .gf:not(.tall):not(.max) button.rot{background:linear-gradient(#f5c400,#c79a00);color:#111;font-size:14px;padding:0 18px;margin:6px auto 4px}
