@@ -85,6 +85,7 @@ data class UiState(
     val gameEnabled: Boolean = true,
     val gamesOff: String = "",
     val gamesSolo: String = "",
+    val gameLook: String = "0,0,260,1,1",
     val allowUploads: Boolean = false,
     val remoteOn: Boolean = false,
     val allowDelete: Boolean = false,
@@ -141,6 +142,7 @@ object ShareController {
         cfg.gameEnabled = prefs.gameEnabled
         cfg.gamesOff = prefs.gamesOff
         cfg.gamesSolo = prefs.gamesSolo
+        cfg.gameLook = prefs.gameLook
         cfg.allowUploads = prefs.allowUploads
         cfg.remote = prefs.remoteOn
         try { com.localshare.app.ui.Accent.argb = android.graphics.Color.parseColor(prefs.accent) } catch (e: Exception) { }
@@ -175,6 +177,11 @@ object ShareController {
         prefs.gamesOff = upd(prefs.gamesOff, !on); cfg.gamesOff = prefs.gamesOff
         prefs.gamesSolo = upd(prefs.gamesSolo, !multi); cfg.gamesSolo = prefs.gamesSolo
         refresh()
+    }
+    /** [i] 0 board theme, 1 piece style, 2 animation ms, 3 touch pad, 4 vibration. */
+    fun setLook(i: Int, v: Int) {
+        val p = prefs.gameLook.split(",").map { it.toIntOrNull() ?: 0 }.toMutableList().also { while (it.size < 5) it.add(0) }
+        p[i] = v; prefs.gameLook = p.joinToString(","); cfg.gameLook = prefs.gameLook; refresh()
     }
     fun setGameMode(m: Int) { cfg.setGameMode(m) }
     fun setRule(k: String, v: Int) { cfg.setRule(k, v) }
@@ -560,6 +567,7 @@ object ShareController {
             gameEnabled = cfg.gameEnabled,
             gamesOff = cfg.gamesOff,
             gamesSolo = cfg.gamesSolo,
+            gameLook = cfg.gameLook,
             allowUploads = cfg.allowUploads,
             remoteOn = cfg.remote,
             allowDelete = cfg.allowDelete,

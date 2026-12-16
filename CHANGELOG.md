@@ -2,6 +2,12 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.79.0** - Game "Look" settings tab in the phone app (versionCode 145). Kotlin and Java server changes are uncompiled in Kotlin.
+  - `GameScreen.kt`: new tab Play / Setup / **Look** / Scores. Controls: chess board theme (7), piece style (5), move animation (Off/120/260/500 ms), on-screen touch pad on/off, button vibration on/off.
+  - Storage: `Prefs.gameLook` (`"board,pieces,animMs,pad,vib"`, default `0,0,260,1,1`) -> `ServerConfig.gameLook` -> `UiState.gameLook`; `ShareController.setLook(index, value)`.
+  - Protocol: `GET /api/info` adds `"gl"`. `games.js` reads it (`glk(i)`): pad hidden when `gl[3]=0`, vibrate only when `gl[4]=1`. Chess fetches `/api/info` on load and uses `gl[0..2]` as defaults only when the guest has no saved `cs_pref`; a guest's own choice always wins.
+  - Fix (from 2.78.0): after changing move animation the chess board stopped accepting tap-to-move (delegated click handler was bound once, board is rebuilt). Handler is now bound inside `mkBoard()`.
+  - Tests: Harness 421/421; Playwright chess tap-to-move after style change, `/api/info` returns `gl`. Kotlin not compiled here.
 - **v2.78.0** - Chess animations and customisation (versionCode 144, web only).
   - `games/chess/index.html`: `draw()` now calls `board.position(fen,true)` (it was `false`, so opponent/host moves jumped); `Chessboard` rebuilt through `mkBoard(pos)` with `moveSpeed/snapSpeed/snapbackSpeed/appearSpeed` from the animation pref (Off/Fast 120/Normal 260/Slow 500 ms), position kept on rebuild.
   - Style panel (`#sty`, button "Style"): 7 board themes via CSS vars `--lt/--dk` (Green, Wood, Ocean, Slate, Royal, Rose, Night) and 5 piece styles (Classic, Neon, Gold & Ink, Ice, Fire) done as CSS `filter` on `img[data-piece^=w|b]` (no new image assets). Saved in `localStorage` key `cs_pref` (try/catch).

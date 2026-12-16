@@ -149,8 +149,10 @@ function sty(){var h="<b>Board</b><div class='sw'>";BT.forEach(function(b,i){h+=
   h+="</div><b>Pieces</b><div class='sw'>";PS.forEach(function(p,i){h+="<button class='"+(i===prefs.ps?"on":"")+"' data-g='ps' data-i='"+i+"'>"+p[0]+"</button>"});
   h+="</div><b>Move animation</b><div class='sw'>";SP.forEach(function(p,i){h+="<button class='"+(p[1]===prefs.sp?"on":"")+"' data-g='sp' data-i='"+i+"'>"+p[0]+"</button>"});$("#sty").html(h+"</div>")}
 $("#sb").on("click",function(){var o=$("#sty").prop("hidden");$("#sty").prop("hidden",!o);if(o)sty()});
-$("#sty").on("click","button",function(){var g=$(this).data("g"),i=+$(this).data("i");if(g==="sp"){prefs.sp=SP[i][1];var p=board.position();board.destroy();mkBoard(p);board.orientation(myColor()==="b"?"black":"white");paint()}else prefs[g]=i;applyPrefs();sty()});
+$("#sty").on("click","button",function(){prefTouched=true;var g=$(this).data("g"),i=+$(this).data("i");if(g==="sp"){prefs.sp=SP[i][1];var p=board.position();board.destroy();mkBoard(p);board.orientation(myColor()==="b"?"black":"white");paint()}else prefs[g]=i;applyPrefs();sty()});
+var hadPref=false,prefTouched=false;try{hadPref=!!localStorage.getItem("cs_pref")}catch(e){}
 applyPrefs();
+if(!hadPref)fetch("/api/info").then(function(r){return r.json()}).then(function(d){var g=(d.gl||"").split(",");if(g.length<3||prefTouched)return;prefs.bt=Math.min(+g[0]||0,BT.length-1);prefs.ps=Math.min(+g[1]||0,PS.length-1);prefs.sp=+g[2];applyPrefs();try{localStorage.removeItem("cs_pref")}catch(e){}var p=board.position();board.destroy();mkBoard(p);board.orientation(myColor()==="b"?"black":"white");paint()}).catch(function(){});
 function mkBoard(pos){
 board=Chessboard("bd",{
   draggable:true,position:pos||"start",moveSpeed:prefs.sp,snapSpeed:Math.min(prefs.sp,100),snapbackSpeed:prefs.sp?250:0,appearSpeed:prefs.sp,pieceTheme:"img/chesspieces/wikipedia/{piece}.png",
@@ -160,9 +162,10 @@ board=Chessboard("bd",{
     if(src===dst){sel=src;paint();return}
     var r=attempt(src,dst);if(r!==1)return "snapback";paint();
   }
-});}
+});
+$("#bd").off("click").on("click","[data-square]",function(){tap($(this).attr("data-square"))});}
 mkBoard();
-$("#bd").on("click","[data-square]",function(){tap($(this).attr("data-square"))});
+
 addEventListener("resize",function(){board.resize();paint()});addEventListener("orientationchange",function(){setTimeout(function(){board.resize();paint()},250)});
 $("#rs").on("click",function(){if(!confirm("Resign this game?"))return;if(isHost())resign(me);else send({t:"rs"},true)});
 $("#ng").on("click",function(){if(!isHost())return;var w=S.w;S.w=S.b;S.b=w;S.res="";S.last=null;S.mv=[];G=new Chess();publish()});

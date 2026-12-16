@@ -44,6 +44,8 @@ public final class ServerConfig {
     public volatile boolean gameEnabled = true;
     /** Games-hub control: comma lists of game ids the host turned off, and ones kept single-player (no rooms). */
     public volatile String gamesOff = "", gamesSolo = "";
+    /** Host defaults for guests' games: "board,pieces,animMs,touchPad,vibrate" (guest choices in their browser win). */
+    public volatile String gameLook = "0,0,260,1,1";
     private static boolean in(String list, String id) {
         return ("," + list + ",").contains("," + id + ",");
     }

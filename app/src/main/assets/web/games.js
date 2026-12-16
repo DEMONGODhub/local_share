@@ -10,6 +10,7 @@ const KC={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,w:87,a:65,s:83,d:68
 const PADS={ // [left cluster],[right cluster] as [label,key]
  racer:[[["◀","ArrowLeft"],["▶","ArrowRight"]],[["BRAKE","ArrowDown"],["GAS","ArrowUp"]]],
  plat3d:[[["A","a"],["W","w"],["S","s"],["D","d"]],[["BOOST","e"],["JUMP"," "]]]};
+const glk=i=>{try{return +((INFO&&INFO.gl)||"0,0,260,1,1").split(",")[i]}catch(e){return 1}}; // host defaults from the phone app
 function frame(g){
  const box=el("div","gf"),f=el("iframe");f.src=g.src||g.u;f.allow="fullscreen; autoplay; gamepad";
  f.onload=()=>{try{f.contentWindow.focus()}catch(e){}};
@@ -24,11 +25,11 @@ function frame(g){
  bk.onclick=()=>{box.classList.remove("max");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}const b=document.querySelector("#arc button");b&&b.click()};
  box.append(f,fs,bk,el("div","rot","↻ Turn your phone sideways for a bigger view"));
  const L=PADS[g.pad];
- if(L){const pad=el("div","pad");
+ if(L&&glk(3)){const pad=el("div","pad");
   const key=(k,d)=>{try{const w=f.contentWindow,e=new w.KeyboardEvent(d?"keydown":"keyup",{key:k,bubbles:true,cancelable:true}),c=KC[k];
    Object.defineProperty(e,"keyCode",{get:()=>c});Object.defineProperty(e,"which",{get:()=>c});f.contentDocument.dispatchEvent(e)}catch(x){}};
   L.forEach(side=>{const d=el("div");side.forEach(([t,k])=>{const b=el("button",/^(GAS|JUMP)$/.test(t)?"big":"",t);b.setAttribute("aria-label",t);
-   b.onpointerdown=e=>{e.preventDefault();try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}b.setPointerCapture(e.pointerId);b.classList.add("dn");key(k,1)};
+   b.onpointerdown=e=>{e.preventDefault();try{glk(4)&&navigator.vibrate&&navigator.vibrate(8)}catch(x){}b.setPointerCapture(e.pointerId);b.classList.add("dn");key(k,1)};
    const up=()=>{b.classList.remove("dn");key(k,0)};b.onpointerup=up;b.onpointercancel=up;b.oncontextmenu=e=>e.preventDefault();d.append(b)});pad.append(d)});
   box.append(pad)}
  return{box,f};

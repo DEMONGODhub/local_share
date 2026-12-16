@@ -76,7 +76,7 @@ fun GameScreen(st: UiState, onOpen: (String) -> Unit) {
         }
         item {
             TabRow(tab, containerColor = Color.Transparent) {
-                listOf("Play", "Setup", "Scores").forEachIndexed { i, l -> Tab(tab == i, { tab = i }, Modifier.heightIn(min = 48.dp), text = { Text(l) }) }
+                listOf("Play", "Setup", "Look", "Scores").forEachIndexed { i, l -> Tab(tab == i, { tab = i }, Modifier.heightIn(min = 48.dp), text = { Text(l) }) }
             }
         }
         when (tab) {
@@ -157,6 +157,19 @@ fun GameScreen(st: UiState, onOpen: (String) -> Unit) {
                         Choice("Health", listOf("Low", "Normal", "Tough"), ru.health) { ShareController.setRule("health", it) }
                         Choice("Zone shrinks (Battle Royale)", listOf("Fast", "Normal", "Slow"), ru.zone) { ShareController.setRule("zone", it) }
                     }
+                }
+            }
+            2 -> item {
+                val lk = st.gameLook.split(",").map { it.toIntOrNull() ?: 0 } + List(5) { 0 }
+                val anim = listOf(0, 120, 260, 500)
+                SectionCard {
+                    Head("Look and controls")
+                    Text("Defaults for guests. A guest who picks their own look in the browser keeps it.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                    Choice("Chess board", listOf("Green", "Wood", "Ocean", "Slate", "Royal", "Rose", "Night"), lk[0]) { ShareController.setLook(0, it) }
+                    Choice("Chess pieces", listOf("Classic", "Neon", "Gold", "Ice", "Fire"), lk[1]) { ShareController.setLook(1, it) }
+                    Choice("Move animation", listOf("Off", "Fast", "Normal", "Slow"), anim.indexOf(lk[2]).coerceAtLeast(0)) { ShareController.setLook(2, anim[it]) }
+                    Toggle("On-screen touch pad", "Arrow and jump buttons on phones in racing and platform games", lk[3] != 0) { ShareController.setLook(3, if (it) 1 else 0) }
+                    Toggle("Button vibration", "A short buzz when a pad key is pressed", lk[4] != 0) { ShareController.setLook(4, if (it) 1 else 0) }
                 }
             }
             else -> item {

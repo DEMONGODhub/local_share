@@ -993,7 +993,7 @@ public final class MiniServer {
         if (get && path.equals("/api/info")) {
             Session s = sessionOf(r);
             if (s != null && s.pending) s.lastSeen = System.currentTimeMillis();
-            json(out, isHead, 200, "{\"ac\":" + Util.q(cfg.accent) + ",\"th\":" + Util.q(cfg.theme) + ",\"needPassword\":" + (cfg.password.length() > 0) + ",\"gameMode\":" + cfg.gameMode + ",\"gamesOff\":" + Util.q(cfg.gamesOff) + ",\"gamesSolo\":" + Util.q(cfg.gamesSolo)
+            json(out, isHead, 200, "{\"ac\":" + Util.q(cfg.accent) + ",\"th\":" + Util.q(cfg.theme) + ",\"needPassword\":" + (cfg.password.length() > 0) + ",\"gameMode\":" + cfg.gameMode + ",\"gamesOff\":" + Util.q(cfg.gamesOff) + ",\"gamesSolo\":" + Util.q(cfg.gamesSolo) + ",\"gl\":" + Util.q(cfg.gameLook)
                     + ",\"gameEnabled\":" + (cfg.gameEnabled || gameOnly(s))
                     + ",\"tv\":" + (canRemote(s) && tvHere())+ ",\"max\":" + cfg.maxClients + ",\"active\":" + activeCount(null) + ",\"authed\":" + (s != null) + ",\"pending\":" + (s != null && s.pending) + ",\"manager\":" + (mgr(s) && !s.host) + ",\"live\":" + (stream.isLive() && s != null && !s.pending && !gameOnly(s))
                     + ",\"name\":" + Util.q(s == null ? "" : s.name) + ",\"host\":" + (s != null && s.host)
