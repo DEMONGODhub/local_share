@@ -114,11 +114,12 @@ internal fun HomeRail(st: UiState, sec: Int, chatDot: Boolean, onSec: (Int) -> U
     ) {
         RailTile("Share", sec == 0, onShare, active = st.running) { fg -> LogoMark(28.dp, fg, st.running) }
         HorizontalDivider(Modifier.width(36.dp), color = c.outlineVariant)
-        RailTile("Shared", sec == 1, { onSec(1) }) { fg -> Icon(Icons.Filled.Share, null, tint = fg) }
-        RailTile("Connect", sec == 3, { onSec(3) }) { fg -> Icon(Icons.Filled.Lock, null, tint = fg) }
+        RailTile("Folders", sec == 1, { onSec(1) }) { fg -> Icon(Icons.Filled.Share, null, tint = fg) }
+        RailTile("Invite", sec == 3, { onSec(3) }) { fg -> Icon(Icons.Filled.Lock, null, tint = fg) }
         HorizontalDivider(Modifier.width(36.dp), color = c.outlineVariant)
         RailTile("Chat", sec == 5, { onSec(5) }, dot = chatDot) { fg -> Icon(Icons.Filled.Email, null, tint = fg) }
         RailTile("Browser", false, onBrowser, active = st.running) { fg -> Icon(Icons.Filled.Search, null, tint = fg) }
+        RailTile("Received", sec == 9, { onSec(9) }) { fg -> Icon(painterResource(com.localshare.app.R.drawable.ic_receive), null, tint = fg) }
         HorizontalDivider(Modifier.width(36.dp), color = c.outlineVariant)
         RailTile("Join", sec == 7, { onSec(7) }) { fg -> Icon(Icons.Filled.Add, null, tint = fg) }
         RailTile("TV", sec == 8, { onSec(8) }) { fg ->
@@ -128,7 +129,7 @@ internal fun HomeRail(st: UiState, sec: Int, chatDot: Boolean, onSec: (Int) -> U
             }
         }
         HorizontalDivider(Modifier.width(36.dp), color = c.outlineVariant)
-        RailTile("Look", sec == 6, { onSec(6) }) { fg -> Icon(Icons.Filled.Edit, null, tint = fg) }
+        RailTile("Theme", sec == 6, { onSec(6) }) { fg -> Icon(Icons.Filled.Edit, null, tint = fg) }
         RailTile("More", sec == 4, { onSec(4) }) { fg -> Icon(Icons.Filled.MoreVert, null, tint = fg) }
     }
 }
@@ -136,13 +137,13 @@ internal fun HomeRail(st: UiState, sec: Int, chatDot: Boolean, onSec: (Int) -> U
 @Composable
 internal fun SectionHeader(sec: Int, st: UiState) {
     val (title, sub) = when (sec) {
-        1 -> "Shared" to (if (st.running) "On · ${st.devices.size} connected · ${st.folders.size} folders" + (if (st.wifiBand.isNotEmpty()) " · Wi-Fi ${st.wifiBand}" else "") else "Off · ${st.folders.size} folders")
-        3 -> "Connect" to "Invite links and Wi-Fi sharing"
-        7 -> "Join" to "Open another phone's share, or find one nearby"
-        8 -> "TV" to "Show this share on LocalShare TV"
-        5 -> "Live chat" to (if (st.running) "Everyone who joined can see this" else "Start sharing to chat")
-        6 -> "Look" to "Accent colour and home-screen icon"
-        4 -> "More" to "Keep it running and say thanks"
+        1 -> "Folders" to (if (st.running) "On · ${st.devices.size} connected · ${st.folders.size} folders" + (if (st.wifiBand.isNotEmpty()) " · Wi-Fi ${st.wifiBand}" else "") else "Off · ${st.folders.size} folders")
+        3 -> "Invite" to "Links and Wi-Fi QR"
+        7 -> "Join" to "Open a friend's share"
+        8 -> "TV" to "Cast to LocalShare TV"
+        5 -> "Chat" to (if (st.running) "Visible to everyone on this share" else "Start sharing to chat")
+        6 -> "Theme" to "Accent colour and app icon"
+        4 -> "More" to "Background and support"
         else -> "LocalShare" to "Everything in one place"
     }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp)) {

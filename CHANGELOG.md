@@ -2,6 +2,12 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.81.0** - Received tab in the Home rail, picture viewer actions, shorter labels (versionCode 147). Kotlin edits are uncompiled.
+  - `HomeRail.kt` / `HomeScreen.kt`: new rail tile "Received" (`sec == 9`, `ic_receive`) that hosts `ReceiveScreen(st)` full height (the section header is skipped for it). Rail labels follow common app wording: Shared -> Folders, Connect -> Invite, Look -> Theme; section subtitles shortened.
+  - `ws.js` `imageTab`: right-side action buttons Info (`i`: name, size, pixel dimensions, type, position), Slideshow (play/pause, shares the `s` key timer), Share (Web Share API, only when the browser has it) and Copy picture (Clipboard API `ClipboardItem`, only when supported). `.imi` info card sits above the Viewer.js toolbar.
+  - `pdfview.html`: double-tap on touch toggles zoom 1x / 2x (`setZoom`). Search, thumbnails, rotate, print, fit and resume-last-page were already there.
+  - Compared against Viewer.js, PhotoSwipe, PDF.js and Google Drive viewers; remaining gaps not done: PDF outline/bookmarks, pinch-zoom in PDF, image EXIF (camera, date taken).
+  - Tests: Harness 421/421; Playwright 390x800 image viewer (info, slideshow, no JS errors). Kotlin not compiled here.
 - **v2.80.0** - Rotate-to-play for HexGL, Retro Racer and Platformer 3D (versionCode 146, web only).
   - `games.js` `frame()`: pad games get class `padg`; on touch the fullscreen button is hidden and the portrait hint becomes a yellow "Play landscape" button (`.rot`). It adds `.max`; `sync()` (on `resize`) adds `.r90` while `.max` and the screen is portrait.
   - `ux.css` (v22): `.gf.max.r90` = `position:fixed; width:100dvh; height:100vw; transform:translateX(100vw) rotate(90deg)` (origin 0 0), so the stage fills any phone resolution turned sideways with no letterbox. Turning the phone physically landscape drops `.r90` and uses the normal landscape layout. Back arrow (`.bk`) leaves. Pad and Start overlay are re-anchored inside the rotated stage. Desktop keeps the fullscreen button.

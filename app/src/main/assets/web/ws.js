@@ -45,7 +45,7 @@ const css=`
 @media(min-width:900px){#mp{top:calc(max(8px,env(safe-area-inset-top)) + 7px)}body:has(#ws:not(.hide)) #mp{right:112px}#mpan{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important}}
 #mpan{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 110px);right:10px;z-index:61;width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - 130px);overflow:auto;border-radius:16px;background:var(--surface);border:1px solid var(--outline);box-shadow:var(--shadow)}#mpan.hide{display:none}
 #mpan .win{position:relative;top:auto;right:auto;bottom:auto;left:auto;display:flex}#mpan .wp.on.mu{display:flex;flex-direction:column;height:auto;overflow:visible}#mpan .mu .now{padding:16px;gap:12px}#mpan .mu .cover{width:min(160px,40vw)}#mpan .mu .meta h2{font-size:18px}#mpan .mu .q{border:0;border-top:1px solid var(--outline);max-height:220px}
-.vj{background:#050505;position:relative}.vj .vjl{display:none}.vj .viewer-container{position:absolute;top:0;right:0;bottom:0;left:0}.imd{position:absolute;top:10px;left:10px;z-index:2020;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
+.vj{background:#050505;position:relative}.vj .vjl{display:none}.vj .viewer-container{position:absolute;top:0;right:0;bottom:0;left:0}.imi{position:absolute;left:10px;bottom:84px;z-index:2020;background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:10px 14px;font-size:13px;max-width:min(320px,80%);display:grid;gap:4px}.imi[hidden]{display:none}.imi div{display:flex;gap:10px;justify-content:space-between}.imi b{opacity:.6;font-weight:600}.imi span{text-align:right;word-break:break-all}.imd{position:absolute;top:10px;left:10px;z-index:2020;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
 #wsb{flex:1;min-height:0;position:relative}.wp{position:absolute;top:0;right:0;bottom:0;left:0;overflow:auto;overscroll-behavior:contain}.wp:not(.on){display:none!important}.wp.on{display:flex;flex-direction:column}.wp.on.mu{display:grid}
 #prt{display:none}
 /* mini player (like Spotify's bottom bar) */
@@ -735,12 +735,20 @@ function imageTab(e,p,C){
   const list=siblings(["image"],C),i0=Math.max(0,list.findIndex(x=>x.p===p));
   const ul=mk("ul","vjl");list.forEach(x=>{const li=mk("li"),im=new Image();im.src="/api/thumb?path="+encodeURIComponent(x.p)+"&w=160";im.alt=x.n;im.dataset.original=fu(x.p);li.appendChild(im);ul.appendChild(li)});
   const dl=mk("a","imd",ic(I.dl,20));dl.title="Download";dl.setAttribute("aria-label","Download");dl.href=fu(p,1);dl.setAttribute("download",e.n);
-  pane.append(ul,dl);let vw=null;
+  pane.append(ul,dl);let vw=null,sl=0;
+  const I2={info:"M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z",play:"M8 5v14l11-7z",pause:"M6 5h4v14H6zm8 0h4v14h-4z",share:"M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z",copy:"M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"};
+  const cur=()=>list[vw?vw.index:i0]||list[i0];
+  const act=(k,label,fn)=>{const b=mk("button","imd",ic(I2[k],20));b.title=label;b.setAttribute("aria-label",label);b.style.cssText="left:auto;right:10px;top:"+(10+46*pane.querySelectorAll("button.imd").length)+"px;border:0;cursor:pointer";b.onclick=fn;pane.appendChild(b);return b};
+  const card=mk("div","imi");card.hidden=true;pane.appendChild(card);
+  const showInfo=()=>{const it=cur(),im=vw&&vw.image;card.hidden=!card.hidden;if(card.hidden)return;card.innerHTML="";[["Name",it.n],["Size",it.s?fmtSize(it.s):"-"],["Dimensions",im&&im.naturalWidth?im.naturalWidth+" × "+im.naturalHeight:"-"],["Type",ext(it.n).toUpperCase()],["Position",(vw.index+1)+" of "+list.length]].forEach(r=>{const d=mk("div");d.innerHTML="<b></b><span></span>";d.firstChild.textContent=r[0];d.lastChild.textContent=r[1];card.appendChild(d)})};
+  const play=()=>{if(sl){clearInterval(sl);sl=0;pb.innerHTML=ic(I2.play,20)}else{sl=setInterval(()=>vw.next(true),3000);pb.innerHTML=ic(I2.pause,20)}};
+  act("info","Info (i)",showInfo);const pb=act("play","Slideshow (s)",play);
+  if(navigator.share)act("share","Share",()=>{const it=cur();navigator.share({title:it.n,url:location.origin+fu(it.p)}).catch(()=>{})});
+  if(navigator.clipboard&&window.ClipboardItem)act("copy","Copy picture",async()=>{try{const it=cur(),r=await fetch(fu(it.p)),bl=await r.blob();await navigator.clipboard.write([new ClipboardItem({[bl.type==="image/png"?"image/png":bl.type]:bl})]);warn("Copied")}catch(x){warn("Could not copy")}});
   Promise.all([css1("/static/viewer.min.css"),lazy("/static/viewer.min.js",()=>window.Viewer)]).then(()=>{
     vw=new Viewer(ul,{inline:true,container:pane,url:"data-original",navbar:false,title:[1,(im)=>im.alt],initialViewIndex:i0,zoomRatio:.25,maxZoomRatio:8,transition:false,keyboard:false,
       viewed(ev){const it=list[ev.detail.index];if(it){t.title=it.n;dl.href=fu(it.p,1);dl.setAttribute("download",it.n);renderTabs()}}});
   }).catch(()=>{pane.textContent="The picture viewer could not load."});
-  let sl=0; // slideshow timer
   t.key2=ev=>{
     if(active!==t||ws.classList.contains("hide")||!vw||/INPUT|TEXTAREA/.test(ev.target.tagName||""))return;
     const k=ev.key;let used=true;
@@ -752,7 +760,7 @@ function imageTab(e,p,C){
       else if(k==="f"||k==="F"){if(D.fullscreenElement)D.exitFullscreen();else if(pane.requestFullscreen)pane.requestFullscreen().catch(()=>{})}
       else if(k==="ArrowLeft")vw.prev(true);else if(k==="ArrowRight")vw.next(true);else if(k==="ArrowUp")vw.zoom(.1,true);else if(k==="ArrowDown")vw.zoom(-.1,true);
       else if(k==="Home")vw.view(0);else if(k==="End")vw.view(list.length-1);
-      else if(k==="s"||k==="S"){if(sl){clearInterval(sl);sl=0}else sl=setInterval(()=>vw.next(true),3000)}
+      else if(k==="s"||k==="S")play();else if(k==="i"||k==="I")showInfo()
       else used=false;
     }catch(x){used=false}
     if(used){ev.preventDefault();ev.stopPropagation()}

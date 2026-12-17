@@ -146,8 +146,8 @@ fun HomeScreen(st: UiState, openBrowser: () -> Unit, onCast: () -> Unit, onJoin:
             { if (st.running) openBrowser() else android.widget.Toast.makeText(ctx, "Start sharing first", android.widget.Toast.LENGTH_SHORT).show() },
         )
         Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(topStart = 24.dp)).background(MaterialTheme.colorScheme.background)) {
-            SectionHeader(sec, st)
-            if (sec == 5 && st.running) ChatScreen(st, Modifier.weight(1f).fillMaxWidth()) else LazyColumn(
+            if (sec != 9) SectionHeader(sec, st)
+            if (sec == 9) Box(Modifier.weight(1f).fillMaxWidth()) { ReceiveScreen(st) } else if (sec == 5 && st.running) ChatScreen(st, Modifier.weight(1f).fillMaxWidth()) else LazyColumn(
                 Modifier.weight(1f), state = ls,
                 contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),

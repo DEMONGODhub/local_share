@@ -132,6 +132,7 @@ function showPage(){
 function go(n,smooth){n=Math.max(1,Math.min(pages.length,n|0||1));const p=pages[n-1];if(!p)return;box.scrollTo({top:p.el.offsetTop-box.offsetTop-8,behavior:smooth?"smooth":"auto"});curPage=n;showPage()}
 function setZoom(z){const keep=box.scrollTop/Math.max(1,box.scrollHeight);zoom=Math.max(.4,Math.min(4,z));layout();box.scrollTop=keep*box.scrollHeight}
 $("#zi").onclick=()=>setZoom(zoom+.25);$("#zo").onclick=()=>setZoom(zoom-.25);
+let lastTap=0;box.addEventListener("touchend",e=>{if(e.touches.length||e.changedTouches.length!==1)return;const n=Date.now();if(n-lastTap<300){setZoom(zoom>1.2?1:2);e.preventDefault()}lastTap=n});
 $("#fit").onclick=()=>{fitMode=fitMode==="width"?"page":"width";zoom=1;layout();go(curPage)};
 $("#rot").onclick=()=>{rotation=(rotation+90)%360;layout();go(curPage);buildThumbs()};
 $("#pp").onclick=()=>go(curPage-1,true);$("#pnx").onclick=()=>go(curPage+1,true);
