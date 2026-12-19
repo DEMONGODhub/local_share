@@ -8,6 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ServerConfig {
     /** Small phone (about 3 GB of RAM or less): fewer threads, a smaller thumbnail cache, one photo decoded at a time. */
     public volatile boolean lowRam;
+    /** Longest answer to one open-ended Range request (video seeking). The browser asks for the next piece, so no connection sits blocked for minutes. */
+    public volatile long rangeCap = 16L << 20;
     /** Host chose "Reduce load": small caches and thread limits, and guest pages skip animations. */
     public volatile boolean reduceLoad;
 

@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.83.1** - Long videos stalling: open-ended Range requests are answered in 16 MB pieces (versionCode 150, Java server only).
+  - Cause (probable, not reproduced on a device): `bytes=N-` made the server stream the rest of the file (2.7 GB) on one connection. When the browser stopped reading, the write blocked for minutes; Chrome allows 6 connections per host, so seeks plus these stuck streams starved `/api/ping` and the "Connection lost" bar appeared.
+  - `MiniServer` file route: for a Range without an end (and not `dl=1`) `end = min(end, start + cfg.rangeCap - 1)`; `ServerConfig.rangeCap` = 16 MB. Explicit ranges, suffix ranges, full GET and downloads are unchanged.
+  - Tests: Harness 424/424 (new: open-ended range returns exactly the cap with the right Content-Range). No Kotlin changed.
 - **v2.83.0** - "Reduce load" switch in Settings for low-end phones (versionCode 149). Kotlin edits are uncompiled.
   - `Prefs.reduceLoad` -> `ServerConfig.reduceLoad`; `ShareController.setReduceLoad`, `UiState.reduceLoad`; `SettingsScreen.kt` SwitchRow above "Ask before anyone joins".
   - Effect: forces the existing `lowRam` profile (4 MB thumbnail cache, 1 decode slot, max 48 worker threads) even on phones with 3.5 GB+ RAM. Applies when sharing next starts.

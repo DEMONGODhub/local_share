@@ -1687,6 +1687,7 @@ public final class MiniServer {
                 } else if (dash > 0) {
                     start = Long.parseLong(spec.substring(0, dash));
                     if (dash < spec.length() - 1) end = Math.min(end, Long.parseLong(spec.substring(dash + 1)));
+                    else if (!"1".equals(r.q.get("dl"))) end = Math.min(end, start + cfg.rangeCap - 1); // open-ended: answer in pieces
                 }
                 partial = true;
             } catch (NumberFormatException ex) {

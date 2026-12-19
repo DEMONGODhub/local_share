@@ -262,7 +262,7 @@ public class Harness {
     }
 
     static void checks(File main, File extra) throws Exception {
-        ServerConfig cfg = new ServerConfig();
+        ServerConfig cfg = new ServerConfig(); cfg.rangeCap = 1000000;
         cfg.password = "pw123";
         cfg.maxClients = 2;
         MiniServer s = start(cfg, composite(main, extra, false, null));
@@ -311,6 +311,7 @@ public class Harness {
         check("range 206 + exact bytes", p.code == 206 && Arrays.equals(p.body, Arrays.copyOfRange(orig, 1000, 2000)));
         check("Content-Range header", p.head("Content-Range").equals("bytes 1000-1999/" + orig.length));
         check("open-ended range", Arrays.equals(req("GET", "/api/file?path=Main%2Fmovie.mp4", t1, null, "Range", "bytes=" + (orig.length - 500) + "-").body, Arrays.copyOfRange(orig, orig.length - 500, orig.length)));
+        { Res q = req("GET", "/api/file?path=Main%2Fmovie.mp4", t1, null, "Range", "bytes=100-"); check("open-ended range is answered in pieces", q.code == 206 && q.body.length == 1000000 && q.head("Content-Range").equals("bytes 100-1000099/" + orig.length)); }
         check("suffix range", Arrays.equals(req("GET", "/api/file?path=Main%2Fmovie.mp4", t1, null, "Range", "bytes=-100").body, Arrays.copyOfRange(orig, orig.length - 100, orig.length)));
         check("unsatisfiable range 416", req("GET", "/api/file?path=Main%2Fmovie.mp4", t1, null, "Range", "bytes=" + (orig.length + 10) + "-").code == 416);
         check("HEAD has no body", req("HEAD", "/api/file?path=Main%2Fmovie.mp4", t1, null).body.length == 0);
