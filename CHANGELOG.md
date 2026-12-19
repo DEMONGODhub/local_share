@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.84.0** - Video player keyboard parity with YouTube (versionCode 152, web only).
+  - `ws.js` `videoTab` `key2`: Shift+P previous video, `?` / `H` shortcut list (overlay `.vkeys`, click or press again to close), volume and mute now show a % / mute flash, ArrowUp unmutes. Already there: Space/K, J/L ±10 s, arrows ±5 s, 0-9, Home/End, `,` `.` frame step, `<` `>` speed, F, T, I, C, Shift+N, R, S, `[` `]` repeat.
+  - Focus fixes: a focused slider keeps its own arrow keys (no double seek); Space after clicking a player button no longer toggles twice (button blurred, keyup default prevented).
+  - `ws.js?v=12`, `ux.css?v=24`.
+  - Tests: Playwright (Chromium, 60 s webm): click pause, Space resumes once, `l` + `5` seek to 30 s, ArrowDown/`m` change volume/mute, `?` opens the list; no JS errors. Harness unchanged (424/424 at 2.83.2).
 - **v2.83.2** - Fewer false "Connection lost" bars, clearer upload progress (versionCode 151, web + Java server only).
   - Probable cause of the drops (not reproduced on a device): each browser tab holds several idle keep-alive sockets for up to 20 s, each on its own server thread. With the 48-thread low-RAM cap (160 otherwise) the pool filled up and `acceptLoop` closed new sockets silently, so `/api/ping` failed with a network error.
   - `MiniServer`: thread cap 96 (low RAM) / 200; when the pool is still full the socket gets `503 Busy` + `Retry-After: 2` instead of a silent close (the page treats a 503 as "alive").

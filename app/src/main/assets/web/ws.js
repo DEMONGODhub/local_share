@@ -481,7 +481,7 @@ function videoTab(e,p,C){
   v.volume=A.vol;vin.value=Math.round(v.volume*100);volIcon();
   vin.oninput=()=>{v.volume=vin.value/100;v.muted=v.volume===0;volIcon()};mu.onclick=ev=>{ev.stopPropagation();v.muted=!v.muted;volIcon()};v.addEventListener("volumechange",()=>{vin.value=v.muted?0:Math.round(v.volume*100);volIcon()});
   // next
-  const idx=list.findIndex(x=>x.p===p),nextV=()=>{const n2=list[idx+1];if(n2)open({n:n2.n,k:"video",s:n2.s,d:false},C,{replace:t})};
+  const idx=list.findIndex(x=>x.p===p),nextV=()=>{const n2=list[idx+1];if(n2)open({n:n2.n,k:"video",s:n2.s,d:false},C,{replace:t})},prevV=()=>{const n2=list[idx-1];if(n2)open({n:n2.n,k:"video",s:n2.s,d:false},C,{replace:t})};
   const nb=$(".nx");nb.onclick=ev=>{ev.stopPropagation();nextV()};nb.hidden=!list[idx+1];
   // resume
   const key="ls_pos:"+p+":"+(e.s||0),saved=parseFloat(getStore(key)||"0")||0;
@@ -583,15 +583,22 @@ function videoTab(e,p,C){
     const now=Date.now();if(now-ct<280){clearTimeout(vp._t);ct=0;const r=vp.getBoundingClientRect(),f=(ev.clientX-r.left)/r.width;
       if(f<.33){v.currentTime=Math.max(0,v.currentTime-10);flash("−10")}else if(f>.66){v.currentTime=Math.min(v.duration||1e9,v.currentTime+10);flash("+10")}else full();return}
     ct=now;vp._t=setTimeout(toggle,260)});
+  const help=()=>{let h=vp.querySelector(".vkeys");if(h){h.remove();return}
+    h=mk("div","vkeys");h.innerHTML="<b>Keyboard shortcuts</b><div>"+[["Space / K","Play, pause"],["J / L","Back, forward 10 s"],["← / →","Back, forward 5 s"],["↑ / ↓","Volume"],["M","Mute"],["0–9","Jump to 0–90%"],["Home / End","Start, end"],[", / .","Frame back, forward"],["&lt; / &gt;","Speed"],["F","Fullscreen"],["T","Theater"],["I","Mini player"],["C","Captions"],["Shift+N / P","Next, previous video"],["R","Rotate"],["S","Snapshot"],["[ / ]","Repeat from, to"],["?","This list"]].map(r=>"<p><kbd>"+r[0]+"</kbd><span>"+r[1]+"</span></p>").join("")+"</div>";
+    h.onclick=()=>h.remove();vp.appendChild(h)};
+  addEventListener("keyup",ev=>{if(ev.key===" "&&active===t&&!ws.classList.contains("hide")&&ev.target&&ev.target.tagName==="BUTTON"&&vp.contains(ev.target))ev.preventDefault()},true);
   // keyboard (only while this tab is showing and nothing is being typed)
   t.key2=ev=>{
     if(active!==t||ws.classList.contains("hide"))return;const tg=ev.target;if(tg&&(tg.tagName==="INPUT"&&tg.type!=="range"||tg.tagName==="TEXTAREA"))return;
     const k=ev.key;let used=true;
+    if(tg&&tg.type==="range"&&/^Arrow/.test(k))return; // a focused slider keeps its own arrow keys
+    if(tg&&/^(BUTTON|A)$/.test(tg.tagName)&&k===" "&&vp.contains(tg))tg.blur(); // Space must not also click the focused button
+    const vf=()=>flash(v.muted||!v.volume?"🔇":Math.round(v.volume*100)+"%");
     if(k===" "||k==="k"||k==="K")toggle();else if(k==="ArrowLeft"||k==="j"||k==="J"){v.currentTime=Math.max(0,v.currentTime-(k==="ArrowLeft"?5:10));flash("−"+(k==="ArrowLeft"?5:10))}
     else if(k==="ArrowRight"||k==="l"||k==="L"){v.currentTime=Math.min(v.duration||1e9,v.currentTime+(k==="ArrowRight"?5:10));flash("+"+(k==="ArrowRight"?5:10))}
-    else if(k==="ArrowUp"){v.volume=Math.min(1,v.volume+.05)}else if(k==="ArrowDown"){v.volume=Math.max(0,v.volume-.05)}
-    else if(k==="m"||k==="M"){v.muted=!v.muted}else if(k==="f"||k==="F")full();else if(k==="t"||k==="T")theatre();else if(k==="i"||k==="I")pip();
-    else if(k==="N"&&ev.shiftKey)nextV();else if(k==="s"||k==="S")snap();else if(k==="c"||k==="C")ccb.click();else if(k==="["){abA=v.currentTime;warn("Start set at "+mm(abA))}else if(k==="]"){if(abA==null)abA=0;abB=v.currentTime;warn("Repeating "+mm(abA)+" to "+mm(abB))}else if(k===","){v.pause();v.currentTime=Math.max(0,v.currentTime-1/24)}else if(k==="."){v.pause();v.currentTime=Math.min(v.duration||0,v.currentTime+1/24)}else if(k===">"){v.playbackRate=Math.min(2,v.playbackRate+.25);flash(v.playbackRate+"×")}else if(k==="<"){v.playbackRate=Math.max(.25,v.playbackRate-.25);flash(v.playbackRate+"×")}
+    else if(k==="ArrowUp"){v.muted=false;v.volume=Math.min(1,v.volume+.05);vf()}else if(k==="ArrowDown"){v.volume=Math.max(0,v.volume-.05);vf()}
+    else if(k==="m"||k==="M"){v.muted=!v.muted;vf()}else if(k==="f"||k==="F")full();else if(k==="t"||k==="T")theatre();else if(k==="i"||k==="I")pip();
+    else if(k==="N"&&ev.shiftKey)nextV();else if(k==="P"&&ev.shiftKey)prevV();else if(k==="?"||k==="h"||k==="H")help();else if(k==="s"||k==="S")snap();else if(k==="c"||k==="C")ccb.click();else if(k==="["){abA=v.currentTime;warn("Start set at "+mm(abA))}else if(k==="]"){if(abA==null)abA=0;abB=v.currentTime;warn("Repeating "+mm(abA)+" to "+mm(abB))}else if(k===","){v.pause();v.currentTime=Math.max(0,v.currentTime-1/24)}else if(k==="."){v.pause();v.currentTime=Math.min(v.duration||0,v.currentTime+1/24)}else if(k===">"){v.playbackRate=Math.min(2,v.playbackRate+.25);flash(v.playbackRate+"×")}else if(k==="<"){v.playbackRate=Math.max(.25,v.playbackRate-.25);flash(v.playbackRate+"×")}
     else if(k==="r"||k==="R"){rot=(rot+(ev.shiftKey?270:90))%360;applyXf();flash("↻ "+rot+"°")}
     else if(k==="w"||k==="W"){fit=fit==="contain"?"cover":fit==="cover"?"fill":"contain";applyXf();flash(fit==="contain"?"Fit":fit==="cover"?"Fill":"Stretch")}
     else if(k==="Home"&&v.duration)v.currentTime=0;else if(k==="End"&&v.duration)v.currentTime=Math.max(0,v.duration-.5);
