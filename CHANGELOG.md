@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.83.2** - Fewer false "Connection lost" bars, clearer upload progress (versionCode 151, web + Java server only).
+  - Probable cause of the drops (not reproduced on a device): each browser tab holds several idle keep-alive sockets for up to 20 s, each on its own server thread. With the 48-thread low-RAM cap (160 otherwise) the pool filled up and `acceptLoop` closed new sockets silently, so `/api/ping` failed with a network error.
+  - `MiniServer`: thread cap 96 (low RAM) / 200; when the pool is still full the socket gets `503 Busy` + `Retry-After: 2` instead of a silent close (the page treats a 503 as "alive").
+  - `app.js` v20: the lost bar needs 3 failed pings in a row (about 12 s) instead of 2; upload row shows "Saving…" once all bytes are sent (the bar hits 100% when data is handed to the network, but the phone is still writing the file), instead of a stuck "100%".
+  - Tests: Harness 424/424; no Kotlin changed.
 - **v2.83.1** - Long videos stalling: open-ended Range requests are answered in 16 MB pieces (versionCode 150, Java server only).
   - Cause (probable, not reproduced on a device): `bytes=N-` made the server stream the rest of the file (2.7 GB) on one connection. When the browser stopped reading, the write blocked for minutes; Chrome allows 6 connections per host, so seeks plus these stuck streams starved `/api/ping` and the "Connection lost" bar appeared.
   - `MiniServer` file route: for a Range without an end (and not `dl=1`) `end = min(end, start + cfg.rangeCap - 1)`; `ServerConfig.rangeCap` = 16 MB. Explicit ranges, suffix ranges, full GET and downloads are unchanged.

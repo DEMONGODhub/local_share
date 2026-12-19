@@ -426,7 +426,7 @@ public final class MiniServer {
             thumbs = new ThumbCache(4L * 1024 * 1024);
             thumbSlots = new Semaphore(1);
         }
-        pool = new ThreadPoolExecutor(4, cfg.lowRam ? 48 : 160, 30, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
+        pool = new ThreadPoolExecutor(4, cfg.lowRam ? 96 : 200, 30, TimeUnit.SECONDS, new SynchronousQueue<Runnable>());
         game = new GameHub(cfg, pool, true);
         party = new PartyHub(cfg, pool);
         running = true;
@@ -539,8 +539,9 @@ public final class MiniServer {
                             }
                         }
                     });
-                } catch (RejectedExecutionException e) {
+                } catch (RejectedExecutionException e) { // busy: say so, so the page retries instead of showing "connection lost"
                     cnt.decrementAndGet();
+                    try { s.getOutputStream().write("HTTP/1.1 503 Busy\r\nRetry-After: 2\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".getBytes("US-ASCII")); } catch (IOException ignored) { }
                     s.close();
                 }
             } catch (IOException e) {

@@ -395,7 +395,7 @@ function lostBar(on){let b=$("#lostbar");if(!on){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="lostbar";b.setAttribute("role","status");b.textContent="Connection lost. Trying to reconnect…";document.body.appendChild(b)}}
 async function ping(){
   const r=await J("/api/ping");
-  if(r.status===0){if(++pingFail>=2){lostBar(true);hop()}return}
+  if(r.status===0){if(++pingFail>=3){lostBar(true);hop()}return}
   if(pingFail){pingFail=0;lostBar(false)}
   if(r.ok&&Array.isArray(r.d.alts))ALT=r.d.alts;
   if(r.status===429)return showLogin("The room is full right now. Try again soon.");
@@ -775,7 +775,7 @@ function uploadOne(it){
     const f=it.f,x=new XMLHttpRequest();it.x=x;x.open("POST","/api/upload?path="+enc(it.dir)+"&name="+enc(it.name||f.name)+(it.over?"&over=1":""));
     x.upload.onprogress=e=>{
       if(!e.lengthComputable)return;
-      it.loaded=e.loaded;it.bar.style.width=(e.loaded/e.total*100)+"%";it.st.textContent=Math.round(e.loaded/e.total*100)+"%";
+      it.loaded=e.loaded;it.bar.style.width=(e.loaded/e.total*100)+"%";it.st.textContent=e.loaded>=e.total?"Saving…":Math.round(e.loaded/e.total*100)+"%"; // 100% only means sent; the phone is still writing it
       const now=Date.now(),got=U.list.reduce((s,i)=>s+(i.state==="ok"?i.f.size:i.loaded),0);
       if(now-U.lt>=1000){U.sp=Math.max(0,(got-U.lb)/((now-U.lt)/1000));U.lt=now;U.lb=got}
       upDraw();
