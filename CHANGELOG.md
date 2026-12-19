@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.84.1** - Garbled song titles in the music player (versionCode 153, web only).
+  - `ws.js` `parseID3`: UTF-16 text now honours its byte-order mark (FE FF = big-endian; it was always read as little-endian, which turns Latin text into CJK-looking noise); "Latin-1" text is tried as UTF-8 first; multi-value fields keep the first value, trailing NULs trimmed.
+  - `getMeta`: tags containing U+FFFD or control characters are ignored (the file name is used), and a title identical to the previous track's tag is treated as a ripper watermark and ignored.
+  - `ws.js?v=13`. Tests: Node check on a hand-built ID3v2.3 tag (UTF-16BE with BOM, UTF-8 in the Latin-1 slot, UTF-16LE) returns the right strings. Not tried on your Telegram files.
 - **v2.84.0** - Video player keyboard parity with YouTube (versionCode 152, web only).
   - `ws.js` `videoTab` `key2`: Shift+P previous video, `?` / `H` shortcut list (overlay `.vkeys`, click or press again to close), volume and mute now show a % / mute flash, ArrowUp unmutes. Already there: Space/K, J/L ±10 s, arrows ±5 s, 0-9, Home/End, `,` `.` frame step, `<` `>` speed, F, T, I, C, Shift+N, R, S, `[` `]` repeat.
   - Focus fixes: a focused slider keeps its own arrow keys (no double seek); Space after clicking a player button no longer toggles twice (button blurred, keyup default prevented).

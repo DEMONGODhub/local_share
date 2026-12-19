@@ -331,7 +331,11 @@ A.addEventListener("play",()=>{if(EQ.ctx&&EQ.ctx.state==="suspended")EQ.ctx.resu
 function parseID3(buf){
   const v=new DataView(buf),u=new Uint8Array(buf);if(u[0]!==73||u[1]!==68||u[2]!==51)return{};
   const ver=u[3],size=((u[6]&127)<<21)|((u[7]&127)<<14)|((u[8]&127)<<7)|(u[9]&127),out={};let o=10;const end=Math.min(buf.byteLength,10+size);
-  const text=(a,b)=>{const enc=u[a];let s=a+1,bytes=u.subarray(s,b);try{return new TextDecoder(enc===1?"utf-16":enc===2?"utf-16be":enc===3?"utf-8":"iso-8859-1").decode(bytes).replace(/\0+$/,"").replace(/^\uFEFF/,"")}catch(e){return""}};
+  const text=(a,b)=>{const enc=u[a];let s=a+1,bytes=u.subarray(s,b);try{
+    let lab=enc===3?"utf-8":enc===2?"utf-16be":"iso-8859-1";
+    if(enc===1){lab="utf-16le";if(bytes[0]===254&&bytes[1]===255)lab="utf-16be"} // the BOM says the byte order; reading big-endian text as little-endian gives CJK-looking noise
+    else if(enc===0){try{return new TextDecoder("utf-8",{fatal:true}).decode(bytes).split("\0")[0].trim()}catch(e){}} // many tools write UTF-8 into the "Latin-1" slot
+    return new TextDecoder(lab).decode(bytes).replace(/^\uFEFF/,"").split("\0")[0].trim()}catch(e){return""}};
   while(o+10<=end){
     const id=String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]);if(!/^[A-Z0-9]{4}$/.test(id))break;
     const sz=ver===4?((u[o+4]&127)<<21)|((u[o+5]&127)<<14)|((u[o+6]&127)<<7)|(u[o+7]&127):v.getUint32(o+4),a=o+10,b=a+sz;if(sz<=0||b>end)break;
@@ -350,7 +354,10 @@ async function getMeta(it){
   try{
     const r=await fetch(fu(it.p),{headers:{Range:"bytes=0-1999999"}});if(!r.ok&&r.status!==206)return;
     const m=parseID3(await r.arrayBuffer());if(A.q[A.i]!==it)return;
-    if(m.title)A.meta.title=m.title;if(m.artist)A.meta.artist=m.artist;if(m.album)A.meta.album=m.album;
+    const junk=x=>!x||/[\uFFFD\u0000-\u0008]/.test(x);
+    if(m.title&&A.lastTag===m.title)m.title=m.artist=m.album=""; // the same title on every file is a ripper watermark, not the song name
+    A.lastTag=m.title||A.lastTag;
+    if(m.title&&!junk(m.title))A.meta.title=m.title;if(m.artist&&!junk(m.artist))A.meta.artist=m.artist;if(m.album&&!junk(m.album))A.meta.album=m.album;
     if(m.pic){if(A.meta.cover)URL.revokeObjectURL(A.meta.cover);A.meta.cover=URL.createObjectURL(m.pic)}
     refreshAudio();mediaSession();
   }catch(e){}
