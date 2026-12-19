@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.85.0** - Audio track switching and track info in the video player (versionCode 154, web only).
+  - Browsers cannot switch the audio of an MKV/MP4 (Chrome hides `audioTracks` behind a flag), so extra audio is read from files next to the video: `<video>.<label>.m4a|mp3|aac|ogg|opus|wav|flac|mka`. Settings > Audio track lists "Original" plus each file; the chosen one plays in a hidden `Audio` element in step with the video (play/pause/seek/rate/volume/mute mirrored, drift fixed above 0.4 s; the original is silenced with a Web Audio gain node, created on first use). Native `audioTracks` still shown when the browser has them.
+  - `ws.js` reads the first 512 KB of `.mkv/.webm/.mka` (EBML Tracks) and, if the browser cannot switch or show them, tells the user how many audio tracks / built-in subtitles the file has and what to do. Captions already loaded `.srt/.vtt` files next to the video.
+  - Not possible without re-encoding on the phone: switching a track that is inside the file in Chrome, or showing built-in (embedded) subtitles. MP4 headers are not read.
+  - `ws.js?v=14`. Tests: Playwright (Chromium, 20 s mkv with two audio tracks + `two.Hindi.m4a`): audio page lists Original and Hindi, notes the 2 built-in tracks, selecting Hindi keeps the video playing, no JS errors. Audible sync was not measured.
 - **v2.84.1** - Garbled song titles in the music player (versionCode 153, web only).
   - `ws.js` `parseID3`: UTF-16 text now honours its byte-order mark (FE FF = big-endian; it was always read as little-endian, which turns Latin text into CJK-looking noise); "Latin-1" text is tried as UTF-8 first; multi-value fields keep the first value, trailing NULs trimmed.
   - `getMeta`: tags containing U+FFFD or control characters are ignored (the file name is used), and a title identical to the previous track's tag is treated as a ripper watermark and ignored.

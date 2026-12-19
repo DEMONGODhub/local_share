@@ -543,6 +543,26 @@ function videoTab(e,p,C){
   const curCap=()=>[...v.textTracks].find(x=>x.mode==="showing")||null;
   const setCap=tt=>{[...v.textTracks].forEach(x=>{x.mode=x===tt?"showing":"disabled"});ccb.classList.toggle("on",!!tt)};
   function addSub(tx,label,show){const tr=D.createElement("track");tr.kind="subtitles";tr.label=label;tr.src=URL.createObjectURL(new Blob([toVtt(tx)],{type:"text/vtt"}));v.appendChild(tr);tracks.push(tr);ccb.hidden=false;if(show)setCap(tr.track);else tr.track.mode="disabled"}
+  // ----- other audio: files next to the video named "<video>.<label>.m4a|mp3|aac|ogg|opus|wav|flac|mka", played in step with it -----
+  const altList=[];for(const x of (C&&C.entries||[])){const n=x.n,m=/\.(m4a|mp3|aac|ogg|opus|wav|flac|mka)$/i.exec(n);if(!x.d&&m&&n.toLowerCase().startsWith(base(e.n).toLowerCase()+"."))altList.push({n,label:n.slice(base(e.n).length+1,-m[0].length)||"Audio"})}
+  let alt=null,altName="",actx=null,gain=null;
+  const altSync=()=>{if(!alt)return;alt.playbackRate=v.playbackRate;alt.volume=v.volume;alt.muted=v.muted;if(Math.abs(alt.currentTime-v.currentTime)>.3)alt.currentTime=v.currentTime;if(v.paused||v.seeking||v.readyState<3)alt.pause();else alt.play().catch(()=>{})};
+  ["play","pause","seeking","seeked","ratechange","volumechange","waiting","playing"].forEach(ev=>v.addEventListener(ev,altSync));v.addEventListener("timeupdate",()=>{if(alt&&Math.abs(alt.currentTime-v.currentTime)>.4)altSync()});
+  const setAlt=it=>{
+    if(alt){alt.pause();alt.removeAttribute("src");alt.load();alt=null}altName=it?it.label:"";
+    if(!actx&&it){try{actx=new(window.AudioContext||window.webkitAudioContext)();gain=actx.createGain();actx.createMediaElementSource(v).connect(gain);gain.connect(actx.destination)}catch(x){warn("This browser cannot switch audio");return}}
+    if(gain)gain.gain.value=it?0:1;if(actx&&actx.state==="suspended")actx.resume();
+    if(it){alt=new Audio(fu(join(C.cur,it.n)));alt.preload="auto";alt.currentTime=v.currentTime;altSync()}};
+  // ----- what the file itself carries (Matroska/WebM header), shown when the browser cannot switch it -----
+  let emb={a:[],s:[]};
+  (async()=>{if(!/^(mkv|webm|mka)$/i.test(ext(e.n)))return;try{
+    const r=await fetch(fu(p),{headers:{Range:"bytes=0-524287"}});if(!r.ok&&r.status!==206)return;const u=new Uint8Array(await r.arrayBuffer());
+    const rd=(o,keep)=>{let b=u[o];if(!b)return null;let n=1;while(n<=8&&!(b&(256>>n)))n++;if(n>8||o+n>u.length)return null;let v2=keep?b:b&((256>>n)-1);for(let i=1;i<n;i++)v2=v2*256+u[o+i];return[v2,n]};
+    const kids=(o,end,f)=>{while(o<end){const a=rd(o,1),s=a&&rd(o+a[1]);if(!a||!s)return;const id=a[0],h=a[1]+s[1],len=s[0]>=Math.pow(2,7*s[1])-1?end-o-h:s[0];f(id,o+h,Math.min(end,o+h+len));o+=h+len}};
+    const str=(a,b)=>new TextDecoder().decode(u.subarray(a,b)).replace(/\0+$/,"");
+    kids(0,u.length,(id,a,b)=>{if(id===0x18538067)kids(a,b,(id2,a2,b2)=>{if(id2===0x1654AE6B)kids(a2,b2,(id3,a3,b3)=>{if(id3===0xAE){let ty=0,lg="eng",nm="";kids(a3,b3,(i4,a4,b4)=>{if(i4===0x83)ty=u[b4-1];else if(i4===0x22B59C)lg=str(a4,b4);else if(i4===0x536E)nm=str(a4,b4)});
+      const lab=(nm||lg).trim()+(nm&&lg&&nm!==lg?" ("+lg+")":"");if(ty===2)emb.a.push(lab);else if(ty===17)emb.s.push(lab)}})})});
+  }catch(x){}})();
   const shiftCues=(tt,d)=>{if(!tt||!tt.cues)return;for(const c of tt.cues){c.startTime=Math.max(0,c.startTime+d);c.endTime=Math.max(.05,c.endTime+d)}tt._off=(tt._off||0)+d};
   (async()=>{const b0=base(e.n).toLowerCase();let first=true;
     for(const x of (C&&C.entries||[])){const n=x.n.toLowerCase();
@@ -564,6 +584,7 @@ function videoTab(e,p,C){
     else if(page==="pic"){add(H("Picture adjust","root"),S("Brightness",50,150,pic.b,"%",x=>{pic.b=x;applyPic()}),S("Contrast",50,150,pic.c,"%",x=>{pic.c=x;applyPic()}),S("Colour",0,200,pic.s,"%",x=>{pic.s=x;applyPic()}),S("Tint",-90,90,pic.h,"°",x=>{pic.h=x;applyPic()}),R("Reset picture","",()=>{Object.assign(pic,{b:100,c:100,s:100,h:0});applyPic();showMenu("pic")}))}
     else if(page==="fit"){add(H("Fit and turn","root"));[["contain","Fit (keep shape)"],["cover","Fill screen (crop)"],["fill","Stretch"]].forEach(([k,l])=>add(R(l,"",()=>{fit=k;applyXf();showMenu("fit")},fit===k)));add(R("Rotate 90°",rot?rot+"°":"",()=>{rot=(rot+90)%360;applyXf();showMenu("fit")}),R("Mirror",flip?"On":"",()=>{flip=!flip;applyXf();showMenu("fit")}),R("Reset","",()=>{fit="contain";rot=0;flip=false;applyXf();showMenu("fit")}))}
     else if(page==="subs"){const all=[...v.textTracks],c=curCap();add(H("Captions","root"),R("Off","",()=>{setCap(null);showMenu("subs")},!c));all.forEach(tt=>add(R(capName(tt),tt.language||"",()=>{setCap(tt);showMenu("subs")},tt===c)));
+      if(emb.s.length&&!all.length)add(note2("This file has built-in subtitles ("+emb.s.join(", ")+") that this browser cannot show. Put an .srt next to the video, or load one below."));
       add(R("Load a file (.srt or .vtt)","",()=>{const f=mk("input");f.type="file";f.accept=".srt,.vtt,text/vtt";f.onchange=async()=>{const fl=f.files[0];if(!fl)return;addSub(await fl.text(),fl.name.replace(/\.(srt|vtt)$/i,""),true);showMenu("subs")};f.click()}));
       if(c){const d=mk("div","vsl","<span>Timing</span><span class=\"vd\"><button>−0.5 s</button><button>+0.5 s</button></span><b></b>");const bs=d.querySelectorAll("button");d.lastChild.textContent=((c._off||0)>0?"+":"")+(c._off||0).toFixed(1)+" s";bs[0].onclick=ev=>{ev.stopPropagation();shiftCues(c,-.5);d.lastChild.textContent=((c._off||0)>0?"+":"")+(c._off||0).toFixed(1)+" s"};bs[1].onclick=ev=>{ev.stopPropagation();shiftCues(c,.5);d.lastChild.textContent=((c._off||0)>0?"+":"")+(c._off||0).toFixed(1)+" s"};add(d)}
       add(R("Caption style","",()=>showMenu("cap")));if(!all.length)add(note2("No captions in this file. Put a .srt or .vtt with the same name next to the video, or load one."))}
@@ -571,8 +592,10 @@ function videoTab(e,p,C){
       [["#ffffff","White"],["#ffd60a","Yellow"],["#22d3ee","Cyan"],["#86efac","Green"]].forEach(([k,l])=>add(R("Text: "+l,"",()=>{capCfg.c=k;applyCap();showMenu("cap")},capCfg.c===k)));
       [["rgba(0,0,0,0)","None"],["rgba(0,0,0,.7)","Soft black"],["rgb(0,0,0)","Solid black"]].forEach(([k,l])=>add(R("Background: "+l,"",()=>{capCfg.b=k;applyCap();showMenu("cap")},capCfg.b===k)))}
     else if(page==="audio"){add(H("Audio track","root"));const at=v.audioTracks;
+      if(altList.length)add(R("Original","",()=>{setAlt(null);showMenu("audio")},!alt),...altList.map(it=>R(it.label,"File",()=>{setAlt(it);showMenu("audio")},alt&&altName===it.label)));
       if(at&&at.length>1){for(let i=0;i<at.length;i++){const k=i;add(R(at[k].label||at[k].language||"Track "+(k+1),at[k].language||"",()=>{for(let j=0;j<at.length;j++)at[j].enabled=j===k;showMenu("audio")},at[k].enabled))}}
-      else add(note2("This video has one audio track, or this browser cannot switch tracks. Safari and Edge can; Chrome needs the flag chrome://flags/#enable-experimental-web-platform-features."))}
+      else if(emb.a.length>1)add(note2("This file has "+emb.a.length+" audio tracks ("+emb.a.join(", ")+"), but this browser cannot switch them. Put a separate audio file next to the video named like \""+base(e.n)+".English.m4a\" and it appears here, or use Safari/Edge."))
+      else if(!altList.length)add(note2("This video has one audio track. To add another language, put an audio file next to it named like \""+base(e.n)+".Hindi.m4a\"."))}
     else if(page==="tools"){add(H("Tools","root"),R("Save this frame as a picture","S",()=>{snap();closeMenu()}),
       R("Repeat a part: start here","[",()=>{abA=v.currentTime;if(abB!=null&&abB<=abA)abB=null;warn("Start set at "+mm(abA));showMenu("tools")},abA!=null),
       R("Repeat a part: end here","]",()=>{if(abA==null)abA=0;abB=v.currentTime;warn("Repeating "+mm(abA)+" to "+mm(abB));showMenu("tools")},abB!=null),
@@ -613,7 +636,7 @@ function videoTab(e,p,C){
     if(used){ev.preventDefault();ev.stopPropagation()}
   };
   t.onhide=()=>{};
-  t.onclose=()=>{unfloat(false);save();v.pause();v.removeAttribute("src");v.load();tracks.forEach(x=>URL.revokeObjectURL(x.src))};
+  t.onclose=()=>{setAlt(null);unfloat(false);save();v.pause();v.removeAttribute("src");v.load();tracks.forEach(x=>URL.revokeObjectURL(x.src))};
   t.onshow=()=>{unfloat(false)};
   return t;
 }
