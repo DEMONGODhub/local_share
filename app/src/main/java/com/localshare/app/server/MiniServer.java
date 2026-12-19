@@ -1190,6 +1190,12 @@ public final class MiniServer {
             if (auth(r, out, isHead) == null) return true;
             return avatar(r, out, isHead);
         }
+        if (get && path.equals("/api/rooms")) {
+            Session s = auth(r, out, isHead);
+            if (s == null) return true;
+            json(out, isHead, 200, party == null ? "[]" : party.liveJson());
+            return true;
+        }
         if (get && path.equals("/api/players")) {
             Session s = auth(r, out, isHead);
             if (s == null) return true;

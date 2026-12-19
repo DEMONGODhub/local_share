@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.82.0** - Live game settings, chess slide animation fix, "Live now" in Games (versionCode 148, web + Java server only; no Kotlin changed).
+  - Live look: `games.js` re-reads `/api/info` every 3 s while a pad game is open and shows/hides the touch pad (`pad.hidden`, `.pad[hidden]` in `ux.css` v23); vibration already read `glk(4)` per press. Chess polls `/api/info` every 3 s (`hostLook`) and re-applies the host's theme/pieces/speed unless the guest picked their own.
+  - Chess animation: after-image came from `board.orientation()` + `board.position()` being called on every `draw()`, which rebuilds all piece images (and chessboard.js clone animation). Now both are called only when they change; `moveSpeed:0` and one piece slides from its old square with a CSS transform (`slide()`, skipped for the player's own drag-drop). Removed the landing bounce; capture ring kept.
+  - `PartyHub.liveJson()` (synchronized, ids validated) + authenticated `GET /api/rooms` -> `[{"g":game,"c":code,"n":players}]`. `party.js` arcade menu shows a "Live now" list (tap to join, refreshed every 4 s, hides games the host turned off).
+  - Tests: Harness 422/422 (new: `/api/rooms` needs login, returns JSON); Playwright: slide animates one element with no clones, host look change applies without reload, pad toggles live, Live now renders.
 - **v2.81.0** - Received tab in the Home rail, picture viewer actions, shorter labels (versionCode 147). Kotlin edits are uncompiled.
   - `HomeRail.kt` / `HomeScreen.kt`: new rail tile "Received" (`sec == 9`, `ic_receive`) that hosts `ReceiveScreen(st)` full height (the section header is skipped for it). Rail labels follow common app wording: Shared -> Folders, Connect -> Invite, Look -> Theme; section subtitles shortened.
   - `ws.js` `imageTab`: right-side action buttons Info (`i`: name, size, pixel dimensions, type, position), Slideshow (play/pause, shares the `s` key timer), Share (Web Share API, only when the browser has it) and Copy picture (Clipboard API `ClipboardItem`, only when supported). `.imi` info card sits above the Viewer.js toolbar.

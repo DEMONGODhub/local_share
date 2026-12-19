@@ -93,6 +93,7 @@ body.sbp #scr,body.sbp #viewer,body.sbp #game{left:280px}body.sbp.sbm #scr,body.
 #arc .gf.max{position:fixed;inset:0;z-index:99999}
 #arc .gf .fs{position:absolute;top:8px;right:8px;z-index:4;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#0009;color:#fff;border:1px solid #fff5;font-size:20px}
 #arc .gf .rot{display:none;position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font:600 14px system-ui;text-shadow:0 1px 4px #000;pointer-events:none;z-index:3}
+#arc .gf .pad[hidden]{display:none!important}#arc .gc.lv{border-color:#B6EB3C}#arc .live .sec{color:#B6EB3C}#arc .gc.lv small{color:#B6EB3C}#arc .live{width:min(720px,100%)}
 #arc .gf .pad{display:none;position:absolute;left:0;right:0;bottom:10px;justify-content:space-between;padding:0 14px;pointer-events:none;z-index:3}
 #arc .gf .pad div{display:flex;gap:10px;pointer-events:auto}
 #arc .gf .pad button{min-width:60px;height:60px;min-height:0;padding:0 10px;border-radius:18px;background:linear-gradient(#ffffff3a,#ffffff1c);border:1.5px solid #ffffff66;box-shadow:0 3px 0 #0008,0 6px 14px #0006;color:#fff;font:800 15px system-ui;letter-spacing:.3px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .06s,background .1s}

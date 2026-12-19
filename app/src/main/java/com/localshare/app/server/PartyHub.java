@@ -50,6 +50,20 @@ final class PartyHub {
         this.pool = pool;
     }
 
+    /** Live rooms as [{"g":game,"c":code,"n":players}] for the web arcade's "Live now" list. */
+    synchronized String liveJson() {
+        StringBuilder b = new StringBuilder("[");
+        for (Map.Entry<String, List<Member>> e : rooms.entrySet()) {
+            String k = e.getKey();
+            int h = k.indexOf('#');
+            String g = h < 0 ? k : k.substring(0, h), c = h < 0 ? "" : k.substring(h + 1);
+            if (!g.matches("[A-Za-z0-9_-]{1,20}") || !c.matches("[A-Za-z0-9]{0,8}") || e.getValue().isEmpty()) continue;
+            if (b.length() > 1) b.append(',');
+            b.append("{\"g\":\"").append(g).append("\",\"c\":\"").append(c).append("\",\"n\":").append(e.getValue().size()).append('}');
+        }
+        return b.append(']').toString();
+    }
+
     synchronized void shutdown() {
         for (List<Member> l : rooms.values()) for (Member m : l) m.c.close();
         rooms.clear();

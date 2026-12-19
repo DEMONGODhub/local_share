@@ -57,6 +57,10 @@ function menu(){
  if(typeof window.gameOpen==="function"&&INFO&&INFO.gameEnabled){
   const h=el("button","hero",'<span>🔮</span><div><b>Orb Arena</b><small>The main game · everyone on this Wi-Fi in one big arena</small></div>');
   h.onclick=()=>{if(window.WS&&WS.panel&&WS.panel("game"))return;close();window.gameOpen()};body.append(h)}
+ const live=el("div","live");body.append(live);
+ const paintLive=async()=>{if(!body.contains(live))return;try{const r=await fetch("/api/rooms");const l=r.ok?await r.json():[];live.innerHTML="";if(!l.length)return;live.append(el("h4","sec","● Live now"));const row=el("div","gg");live.append(row);
+  l.forEach(x=>{const g=GAMES.find(y=>y.id===x.g);if(!g||lst("gamesOff").includes(g.id))return;const b=el("button","gc lv",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${x.n} playing${x.c?" · room "+esc(x.c):""} · Join</small></div>`);b.onclick=()=>{try{localStorage.setItem("ls_room",x.c)}catch(e){}play(g.id,x.c)};row.append(b)})}catch(e){}};
+ paintLive();const lt=setInterval(()=>{if(!body.contains(live))clearInterval(lt);else paintLive()},4000);
  body.append(code,el("div","msg","Pick a game. Everyone who picks the same game and room code plays together."));
  const sect=(t,c)=>{const l=GAMES.filter(g=>g.c===c&&!lst("gamesOff").includes(g.id));if(!l.length)return;body.append(el("h4","sec",t));const grid=el("div","gg");body.append(grid);
   l.forEach(g=>{const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.u&&lst("gamesSolo").includes(g.id)?"Single-player (host turned multiplayer off)":g.d)}</small></div>`);

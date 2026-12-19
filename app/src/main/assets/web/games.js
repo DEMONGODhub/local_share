@@ -30,13 +30,13 @@ function frame(g){
  if(g.pad)box.classList.add("padg");
  box.append(f,fs,bk,rot);
  const L=PADS[g.pad];
- if(L&&glk(3)){const pad=el("div","pad");
+ if(L){const pad=el("div","pad");
   const key=(k,d)=>{try{const w=f.contentWindow,e=new w.KeyboardEvent(d?"keydown":"keyup",{key:k,bubbles:true,cancelable:true}),c=KC[k];
    Object.defineProperty(e,"keyCode",{get:()=>c});Object.defineProperty(e,"which",{get:()=>c});f.contentDocument.dispatchEvent(e)}catch(x){}};
   L.forEach(side=>{const d=el("div");side.forEach(([t,k])=>{const b=el("button",/^(GAS|JUMP)$/.test(t)?"big":"",t);b.setAttribute("aria-label",t);
    b.onpointerdown=e=>{e.preventDefault();try{glk(4)&&navigator.vibrate&&navigator.vibrate(8)}catch(x){}b.setPointerCapture(e.pointerId);b.classList.add("dn");key(k,1)};
    const up=()=>{b.classList.remove("dn");key(k,0)};b.onpointerup=up;b.onpointercancel=up;b.oncontextmenu=e=>e.preventDefault();d.append(b)});pad.append(d)});
-  box.append(pad)}
+  box.append(pad);const vis=()=>{pad.hidden=!glk(3)};vis();const t=setInterval(()=>{if(!box.isConnected){clearInterval(t);return}fetch("/api/info").then(r=>r.json()).then(d=>{if(d&&d.gl){INFO.gl=d.gl;vis()}}).catch(()=>{})},3000)}
  return{box,f};
 }
 A.frame=frame;

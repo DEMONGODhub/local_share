@@ -545,6 +545,7 @@ public class Harness {
         check("only the host clears the hall", req("POST", "/api/hall", m, "x=1", "Origin", O).code == 403 && req("POST", "/api/hall", host, "x=1", "Origin", O).code == 200 && req("GET", "/api/hall", m, null).text().equals("[]"));
         check("manager runs the game but is not the host", req("GET", "/api/ping", m, null).text().contains("\"mgr\":true") && req("GET", "/api/ping", m, null).text().contains("\"adm\":false") && req("GET", "/api/ping", m, null).text().contains("\"del\":false"));
         check("manager cannot let people in or stop the screen", req("GET", "/api/requests", m, null).code == 403 && req("POST", "/api/approve", m, "id=x", "Origin", O).code == 403 && req("POST", "/api/screen/stop", m, "", "Origin", O).code == 403);
+        check("live rooms list needs login and returns JSON", req("GET", "/api/rooms", m, null).code == 200 && req("GET", "/api/rooms", m, null).text().startsWith("[") && req("GET", "/api/rooms", null, null).code == 401);
         check("manager can list players and give powers", req("GET", "/api/players", m, null).code == 200);
         s.setPerms(sid(s, "Mia"), ServerConfig.P_RENAME | ServerConfig.P_MANAGER | ServerConfig.P_TRUSTED); // what the Devices screen sends: the other bits are kept
         check("changing another right keeps the manager role", req("POST", "/api/gamemode", m, "mode=0", "Origin", O).code == 200);
