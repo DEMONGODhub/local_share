@@ -55,6 +55,7 @@ data class UiState(
     /** Devices waiting for the host to let them in. */
     val waiting: List<Device> = emptyList(),
     val askToJoin: Boolean = false,
+    val reduceLoad: Boolean = false,
     val casting: Boolean = false,
     val viewers: Int = 0,
     val castSince: Long = 0,
@@ -154,6 +155,7 @@ object ShareController {
         cfg.allowDelete = prefs.allowDelete
         cfg.gameOnly = prefs.gameOnly
         cfg.askToJoin = prefs.askToJoin
+        cfg.reduceLoad = prefs.reduceLoad
         cfg.gameMode = prefs.gameMode
         cfg.loadRules(prefs.gameRules)
         cfg.loadRecords(prefs.hall)
@@ -190,6 +192,7 @@ object ShareController {
         val a = org.json.JSONArray(cfg.hallJson(10))
         (0 until a.length()).map { val r = a.getJSONArray(it); HallRow(r.getString(0), r.getInt(1), r.getInt(2), r.getInt(3)) }
     } catch (e: Exception) { emptyList() }
+    fun setReduceLoad(v: Boolean) { prefs.reduceLoad = v; cfg.reduceLoad = v; refresh() } // server limits apply when sharing next starts
     fun setAskToJoin(v: Boolean) { prefs.askToJoin = v; cfg.askToJoin = v; refresh() }
     /** The host (or a manager) lets a waiting device in, or turns it away. */
     fun approve(id: String, allow: Boolean): Boolean { val ok = server?.approve(id, allow) ?: true; refresh(); return ok }
@@ -466,7 +469,7 @@ object ShareController {
         cfg.lowRam = try {
             val am = app.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
             val mi = android.app.ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }
-            am.isLowRamDevice || mi.totalMem < 3500L * 1024 * 1024
+            cfg.reduceLoad || am.isLowRamDevice || mi.totalMem < 3500L * 1024 * 1024
         } catch (_: Exception) { false }
         cfg.tls = null
         cfg.caCert = null
@@ -540,6 +543,7 @@ object ShareController {
             devices = s?.sessions()?.filter { !it.pending }?.map { Device(it.id, it.name, it.ip, it.since, it.perms) } ?: emptyList(),
             waiting = s?.sessions()?.filter { it.pending }?.map { Device(it.id, it.name, it.ip, it.since, it.perms) } ?: emptyList(),
             askToJoin = cfg.askToJoin,
+            reduceLoad = cfg.reduceLoad,
             casting = CastService.active && s != null,
             viewers = s?.stream()?.viewers() ?: 0,
             castSilent = CastService.active && CastService.silent,

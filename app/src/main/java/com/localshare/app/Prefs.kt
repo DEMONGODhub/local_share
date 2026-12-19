@@ -103,6 +103,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("cast_compat", false)
         set(v) = sp.edit().putBoolean("cast_compat", v).apply()
 
+    /** Low-end phone mode: lighter server and guest pages. */
+    var reduceLoad: Boolean
+        get() = sp.getBoolean("reduce_load", false)
+        set(v) = sp.edit().putBoolean("reduce_load", v).apply()
+
     /** Ask me before a new device is let in. */
     var askToJoin: Boolean
         get() = sp.getBoolean("ask_join", false)

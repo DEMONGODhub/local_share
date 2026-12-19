@@ -8,6 +8,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class ServerConfig {
     /** Small phone (about 3 GB of RAM or less): fewer threads, a smaller thumbnail cache, one photo decoded at a time. */
     public volatile boolean lowRam;
+    /** Host chose "Reduce load": small caches and thread limits, and guest pages skip animations. */
+    public volatile boolean reduceLoad;
 
     /** Development builds: every signed-in device may edit text files (no per-device permission needed). */
     public volatile boolean devEdit;

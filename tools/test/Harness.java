@@ -273,6 +273,7 @@ public class Harness {
         Res pv = req("GET", "/static/pdfview.html", null, null);
         check("PDF page served as html", pv.code == 200 && pv.head("Content-Type").startsWith("text/html"));
         check("asset traversal blocked", req("GET", "/static/..%2f..%2fetc%2fpasswd", null, null).code == 404);
+        check("info reports reduce-load flag", req("GET", "/api/info", null, null).text().contains("\"lo\":false"));
         check("info reports needPassword", req("GET", "/api/info", null, null).text().contains("\"needPassword\":true"));
 
         System.out.println("== auth");

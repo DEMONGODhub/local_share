@@ -102,7 +102,7 @@ async function boot(){
     await J("/api/login",{method:"POST",body:new URLSearchParams({hostToken:t,name:"Host",device:"host"})});
   }
   const r=await J("/api/info");if(!r.ok){$("#boot").textContent="Could not reach the host. Check your Wi-Fi and reload.";return}
-  INFO=r.d;accent(INFO.ac);theme(INFO.th);
+  INFO=r.d;accent(INFO.ac);theme(INFO.th);if(INFO.lo&&!document.documentElement.dataset.rm)document.documentElement.dataset.rm="1";
   if(!INFO.authed){if(INV){const v=await J("/api/invite?t="+encodeURIComponent(INV));INFO.invOk=!!(v.ok&&v.d.valid)}return showLogin()}
   ME={name:INFO.name,host:INFO.host,mgr:!!INFO.manager};
   if(INFO.pending)return waitIn();

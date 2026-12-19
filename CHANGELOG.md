@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.83.0** - "Reduce load" switch in Settings for low-end phones (versionCode 149). Kotlin edits are uncompiled.
+  - `Prefs.reduceLoad` -> `ServerConfig.reduceLoad`; `ShareController.setReduceLoad`, `UiState.reduceLoad`; `SettingsScreen.kt` SwitchRow above "Ask before anyone joins".
+  - Effect: forces the existing `lowRam` profile (4 MB thumbnail cache, 1 decode slot, max 48 worker threads) even on phones with 3.5 GB+ RAM. Applies when sharing next starts.
+  - `/api/info` adds `"lo"`; `app.js` (v19) sets `html[data-rm]` for guests, which already disables animations/transitions.
+  - Tests: Harness 423/423 (new: info reports the flag). Not tested on a device; Kotlin not compiled here.
 - **v2.82.0** - Live game settings, chess slide animation fix, "Live now" in Games (versionCode 148, web + Java server only; no Kotlin changed).
   - Live look: `games.js` re-reads `/api/info` every 3 s while a pad game is open and shows/hides the touch pad (`pad.hidden`, `.pad[hidden]` in `ux.css` v23); vibration already read `glk(4)` per press. Chess polls `/api/info` every 3 s (`hostLook`) and re-applies the host's theme/pieces/speed unless the guest picked their own.
   - Chess animation: after-image came from `board.orientation()` + `board.position()` being called on every `draw()`, which rebuilds all piece images (and chessboard.js clone animation). Now both are called only when they change; `moveSpeed:0` and one piece slides from its old square with a CSS transform (`slide()`, skipped for the player's own drag-drop). Removed the landing bounce; capture ring kept.
