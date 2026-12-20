@@ -270,6 +270,9 @@ function panelTab(name,P){
 }
 function openPanel(name){
   const P=PANELS[name];if(locked||!P)return false;
+  const ex=slots.findIndex(s=>s&&s.key==="panel:"+name);
+  if(ex>=0){if(ex===wsi){active=slots[ex];showWs()}else switchTo(ex);return true}   // already open somewhere: just go there
+  if(slots[wsi]&&slots[wsi].k!=="panel"){for(let k=1;k<NS;k++){const j=(wsi+k)%NS;if(!slots[j]){switchTo(j);break}}}   // a file is open here: keep it, use the next empty workspace
   const to=wsi;let t=slots[to];
   if(t&&t.key==="panel:"+name){active=t;showWs();return true}
   if(t&&t.dirty&&!confirm("Close "+t.title+" without saving your changes?"))return false;
@@ -840,6 +843,6 @@ function openNext(h,e,C){
   if(e)open(e,C);
   return i+1;
 }
-window.WS={lock,open,openNew,openNext,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:""),paths:Array.from({length:NS},(_,i)=>pathOf(i))})};
+window.WS={hide:()=>hideWs(),lock,open,openNew,openNext,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:""),paths:Array.from({length:NS},(_,i)=>pathOf(i))})};
 renderTabs();syncMini();
 })();

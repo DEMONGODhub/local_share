@@ -35,7 +35,7 @@ function drawNav(){
   NAV.forEach(([g,t,i,sel])=>{const tg=on(sel);if(!tg)return;
     if(g!==last){last=g;n.insertAdjacentHTML("beforeend",'<div class="sbt">'+g+"</div>")}
     const b=D.createElement("button");b.className="sbi";b.title=t;b.innerHTML=ic(i)+"<span>"+t+"</span>";const bd=tg.querySelector("b");if(bd)b.insertAdjacentHTML("beforeend","<em>"+bd.textContent+"</em>");
-    b.onclick=()=>{tg.click();if(!pinned)show(false)};n.appendChild(b)});
+    b.onclick=()=>{if(sel==="#brand"&&window.WS&&WS.visible&&WS.visible()){WS.hide()}else tg.click();if(!pinned)show(false)};n.appendChild(b)});
 }
 function drawWs(){
   const w=Q("#sbw"),S=window.WS&&WS.state?WS.state():null;w.innerHTML="";

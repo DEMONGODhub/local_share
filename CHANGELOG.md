@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.86.0** - Easier switching between Files, Chat, Control Room, Games and Help while a file is open (versionCode 156, web only).
+  - Problem: Chat / Control Room / Games / Help opened inside the current workspace and replaced the open file (a playing video was closed), and "Files" in the side panel did nothing while a file covered the folder view.
+  - `ws.js` `openPanel`: if the panel is already open in some workspace, go to that workspace; if the current workspace holds a file, open the panel in the next empty workspace (the file keeps playing/stays open); otherwise old behaviour. `WS.hide` exported.
+  - `side.js` (v5): "Files" closes the workspace view and shows the folder when a file is open.
+  - `ws.js?v=16`. Tests: Playwright (1280x760): video in workspace 1; Chat opens in workspace 2 with the video untouched; Files shows the folder; Help replaces Chat in workspace 2; Chat again; Files; clicking the video's workspace returns to it. No JS errors.
 - **v2.85.1** - Video settings popup is see-through (versionCode 155, web only). `.vmenu` in `ws.js`: background alpha .96 to .72 plus a 12 px backdrop blur so text stays readable. `ws.js?v=15`. Not visually checked.
 - **v2.85.0** - Audio track switching and track info in the video player (versionCode 154, web only).
   - Browsers cannot switch the audio of an MKV/MP4 (Chrome hides `audioTracks` behind a flag), so extra audio is read from files next to the video: `<video>.<label>.m4a|mp3|aac|ogg|opus|wav|flac|mka`. Settings > Audio track lists "Original" plus each file; the chosen one plays in a hidden `Audio` element in step with the video (play/pause/seek/rate/volume/mute mirrored, drift fixed above 0.4 s; the original is silenced with a Web Audio gain node, created on first use). Native `audioTracks` still shown when the browser has them.
