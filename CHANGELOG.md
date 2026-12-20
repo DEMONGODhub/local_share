@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.0** - Music panel features from the design concepts (versionCode 159, web only).
+  - `musicTab` in `ws.js` (v22): "PLAYING FROM · folder" label; favourite heart (`localStorage ls_fav`, list of file paths); Lyrics chip that reads `<song>.lrc` (timed, line highlighted and scrolled with `A.currentTime`) or `<song>.txt` (plain) from the same folder, with a hint when none exists; queue header "Queue · N" with Shuffle (reshuffles the order, current track first) and Clear (keeps current); drag handles to reorder the queue (HTML5 drag and drop, current index re-found); animated bars on the playing row (static under `html[data-rm]`).
+  - Not done: ID3-embedded lyrics, a favourites playlist view, queue row durations, touch drag (reorder needs a mouse; tap-to-jump works everywhere).
+  - Tests: Playwright 1366x900 with a WAV and a `.lrc`: label, heart saved, queue count, drag reorder (tone|two.Hindi -> two.Hindi|tone), lyrics highlight moves to line 3 at ~6 s, Clear leaves 1; screenshot checked; no JS errors.
 - **v2.87.1** - Music side panel is a plain rectangle like the left side panel (versionCode 158, web only). `ws.js` (v20): `#mpan` on 900 px+ screens is full height, 340 px wide, `var(--surface)` background with a left border, no bezel, notch or rounded corners; page shifts 340 px; cover 260 px with 16 px corners. Hide/show and docking behaviour unchanged. Playwright 1366x800 re-run, screenshot checked.
 - **v2.87.0** - Music player docks as a phone-style side panel on wide screens (versionCode 157, web only).
   - `ws.js`: at 900 px and wider, `#mpan` becomes a 372 x (up to 800) px phone frame (rounded bezel, camera pill, big square cover, lime play button, queue below) fixed to the right edge. While it is open `body.mpd` shifts `#app` and `#ws` left by 404 px so nothing is covered; the floating pill, language button and toast move out of its way.
