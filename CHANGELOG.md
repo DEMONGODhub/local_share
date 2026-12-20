@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.87.1** - Music side panel is a plain rectangle like the left side panel (versionCode 158, web only). `ws.js` (v20): `#mpan` on 900 px+ screens is full height, 340 px wide, `var(--surface)` background with a left border, no bezel, notch or rounded corners; page shifts 340 px; cover 260 px with 16 px corners. Hide/show and docking behaviour unchanged. Playwright 1366x800 re-run, screenshot checked.
 - **v2.87.0** - Music player docks as a phone-style side panel on wide screens (versionCode 157, web only).
   - `ws.js`: at 900 px and wider, `#mpan` becomes a 372 x (up to 800) px phone frame (rounded bezel, camera pill, big square cover, lime play button, queue below) fixed to the right edge. While it is open `body.mpd` shifts `#app` and `#ws` left by 404 px so nothing is covered; the floating pill, language button and toast move out of its way.
   - It opens by itself when music starts (unless hidden before), a chevron button in the frame hides it, and the header pill brings it back; the choice is saved in `localStorage` (`ls_mpan`). Outside clicks no longer close it on wide screens; below 900 px nothing changes.
