@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.87.0** - Music player docks as a phone-style side panel on wide screens (versionCode 157, web only).
+  - `ws.js`: at 900 px and wider, `#mpan` becomes a 372 x (up to 800) px phone frame (rounded bezel, camera pill, big square cover, lime play button, queue below) fixed to the right edge. While it is open `body.mpd` shifts `#app` and `#ws` left by 404 px so nothing is covered; the floating pill, language button and toast move out of its way.
+  - It opens by itself when music starts (unless hidden before), a chevron button in the frame hides it, and the header pill brings it back; the choice is saved in `localStorage` (`ls_mpan`). Outside clicks no longer close it on wide screens; below 900 px nothing changes.
+  - `togglePan(force)` replaces the inline toggle; `ws.js?v=19`.
+  - Tests: Playwright 1366x800 (WAV in the folder): panel opens on play, body shifts, hide and show via pill work, screenshot checked, no JS errors. Not checked on a real phone or tablet width.
 - **v2.86.0** - Easier switching between Files, Chat, Control Room, Games and Help while a file is open (versionCode 156, web only).
   - Problem: Chat / Control Room / Games / Help opened inside the current workspace and replaced the open file (a playing video was closed), and "Files" in the side panel did nothing while a file covered the folder view.
   - `ws.js` `openPanel`: if the panel is already open in some workspace, go to that workspace; if the current workspace holds a file, open the panel in the next empty workspace (the file keeps playing/stays open); otherwise old behaviour. `WS.hide` exported.

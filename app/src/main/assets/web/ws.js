@@ -43,6 +43,12 @@ const css=`
 #mp button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer}#mp .pp{background:var(--text);color:var(--bg)}
 #mp .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--outline)}#mp .bar i{display:block;height:100%;width:0;background:var(--primary)}
 @media(min-width:900px){#mp{top:calc(max(8px,env(safe-area-inset-top)) + 7px)}body:has(#ws:not(.hide)) #mp{right:112px}#mpan{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important}}
+@media(min-width:900px){body.mpd #app{margin-right:404px}body.mpd #ws{right:404px}body.mpd #mp{display:none}body.mpd #lng{right:418px!important}body.mpd #toast{left:calc(50% - 202px)}
+body #mpan{top:50%!important;transform:translateY(-50%);right:16px;bottom:auto;width:372px;height:min(800px,calc(100dvh - 32px));max-height:none;border-radius:42px;border:9px solid #18181b;background:#0E0E10;box-shadow:0 0 0 1px #3a3a42,0 24px 70px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;padding-top:26px}body #mpan.hide{display:none}
+#mpan::before{content:"";position:absolute;top:7px;left:50%;width:84px;height:18px;margin-left:-42px;border-radius:10px;background:#000;z-index:3}
+#mpan .mph{position:absolute;top:32px;right:12px;z-index:4;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer}
+#mpan .win{flex:1;min-height:0}#mpan .wp.on.mu{height:100%!important;overflow:auto!important}#mpan .mu .cover{width:min(300px,80%)!important;height:auto!important;aspect-ratio:1;border-radius:24px;margin:8px auto 0}#mpan .mu .q{max-height:none!important}}
+@media(max-width:899px){#mpan .mph{display:none}}
 #mpan{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 110px);right:10px;z-index:61;width:min(380px,calc(100vw - 20px));max-height:calc(100dvh - 130px);overflow:auto;border-radius:16px;background:var(--surface);border:1px solid var(--outline);box-shadow:var(--shadow)}#mpan.hide{display:none}
 #mpan .win{position:relative;top:auto;right:auto;bottom:auto;left:auto;display:flex}#mpan .wp.on.mu{display:flex;flex-direction:column;height:auto;overflow:visible}#mpan .mu .now{padding:16px;gap:12px}#mpan .mu .cover{width:min(160px,40vw)}#mpan .mu .meta h2{font-size:18px}#mpan .mu .q{border:0;border-top:1px solid var(--outline);max-height:220px}
 .vj{background:#050505;position:relative}.vj .vjl{display:none}.vj .viewer-container{position:absolute;top:0;right:0;bottom:0;left:0}.imi{position:absolute;left:10px;bottom:84px;z-index:2020;background:rgba(0,0,0,.72);color:#fff;border-radius:14px;padding:10px 14px;font-size:13px;max-width:min(320px,80%);display:grid;gap:4px}.imi[hidden]{display:none}.imi div{display:flex;gap:10px;justify-content:space-between}.imi b{opacity:.6;font-weight:600}.imi span{text-align:right;word-break:break-all}.imd{position:absolute;top:10px;left:10px;z-index:2020;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:grid;place-items:center}
@@ -161,6 +167,11 @@ const isOpen=()=>!ws.classList.contains("hide");
 const slotOf=t=>slots.indexOf(t);
 const css1=h=>new Promise(ok=>{if(D.querySelector('link[href="'+h+'"]')){ok();return}const l=D.createElement("link");l.rel="stylesheet";l.href=h;l.onload=l.onerror=ok;D.head.appendChild(l)});
 const mpan=Q("#mpan");
+mpan.insertAdjacentHTML("afterbegin",'<button class="mph" aria-label="Hide player" title="Hide player">'+ic('M8.6 5.6 7.2 7l5 5-5 5 1.4 1.4L15 12z',22)+'</button>');
+mpan.querySelector(".mph").onclick=()=>togglePan(false);
+const mpSync=()=>D.body.classList.toggle("mpd",innerWidth>=900&&!mpan.classList.contains("hide"));
+new MutationObserver(mpSync).observe(mpan,{attributes:true,attributeFilter:["class"]});addEventListener("resize",mpSync);
+function togglePan(force){if(!MT){MT=musicTab();mpan.appendChild(MT.fr);vis(MT,true)}MT.paint();const open=force==null?mpan.classList.contains("hide"):force;mpan.classList.toggle("hide",!open);setStore("ls_mpan",open?"1":"0")}
 const pathOf=i=>{let h=(i===wsi?location.hash:homes[i])||"";try{h=decodeURIComponent(h.replace(/^#\/?/,""))}catch(e){h=""}if(/^ht=/.test(h))h="";return h.split("/").filter(Boolean).join(" / ")};
 const where=i=>{let h=(i===wsi?location.hash:homes[i])||"";try{h=decodeURIComponent(h.replace(/^#\/?/,""))}catch(e){h=""}if(/^ht=/.test(h))h="";return h.split("/").filter(Boolean).pop()||"Home"};
 function renderTabs(){
@@ -385,7 +396,8 @@ function paintMini(){
   const m=A.meta||{};
   if(!mp.firstChild){
     mp.innerHTML='<div class="art" role="button" aria-label="Music tools"></div><div class="tx" role="button" aria-label="Music tools"><b></b></div><button class="pp" aria-label="Play or pause"></button><button class="nx" aria-label="Next">'+ic(I.next,20)+'</button><button class="cl" aria-label="Stop and close">'+ic(I.x,16)+'</button><div class="bar"><i></i></div>';
-    const go=()=>{if(!MT){MT=musicTab();mpan.appendChild(MT.fr);vis(MT,true)}MT.paint();mpan.classList.toggle("hide")};
+    const go=()=>togglePan();
+    if(innerWidth>=900&&getStore("ls_mpan")!=="0")setTimeout(()=>togglePan(true),0);   // wide screens: the player docks at the side like a phone
     mp.querySelector(".art").onclick=go;mp.querySelector(".tx").onclick=go;
     mp.querySelector(".nx").onclick=()=>nextTrack(false);
     mp.querySelector(".pp").onclick=()=>A.playing?A.pause():A.play();
@@ -820,7 +832,7 @@ addEventListener("keydown",ev=>{
   if(active&&active.key2&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey)active.key2(ev); // browser shortcuts (Ctrl+R, Ctrl+0, Ctrl++ ...) must reach the browser
   if((ev.ctrlKey||ev.metaKey)&&ev.key==="w"&&active){ev.preventDefault();closeTab(active)}
 },true);
-D.addEventListener("pointerdown",ev=>{if(!mpan.classList.contains("hide")&&!ev.target.closest("#mpan,#mp"))mpan.classList.add("hide")});
+D.addEventListener("pointerdown",ev=>{if(innerWidth<900&&!mpan.classList.contains("hide")&&!ev.target.closest("#mpan,#mp"))mpan.classList.add("hide")});
 function emit(){try{dispatchEvent(new Event("wschange"))}catch(e){}}
 /* "Open in new workspace": the next empty workspace, showing hash h (a folder), plus the file e when given. */
 function openNew(h,e,C){
