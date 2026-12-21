@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.1** - Music side panel: long titles were clipped (versionCode 160, web only).
+  - Cause: the docked panel still used the two-column player grid (`.mu` = 1fr + 380 px queue), so the cover/title column was squeezed and its text cut on both sides.
+  - `ws.js` v23: in `#mpan` the player is one column; title wraps up to 3 lines, queue rows wrap to 2 lines at 15 px, panel is 380 px wide (was 340).
+  - `ux.css` v25: left sidebar rows larger on desktop (50 px, 15.5 px text), workspace names wrap.
+  - Tests: Playwright 1366x800 with a very long file name: full title readable. Harness not re-run (no server change).
 - **v2.88.0** - Music panel features from the design concepts (versionCode 159, web only).
   - `musicTab` in `ws.js` (v22): "PLAYING FROM · folder" label; favourite heart (`localStorage ls_fav`, list of file paths); Lyrics chip that reads `<song>.lrc` (timed, line highlighted and scrolled with `A.currentTime`) or `<song>.txt` (plain) from the same folder, with a hint when none exists; queue header "Queue · N" with Shuffle (reshuffles the order, current track first) and Clear (keeps current); drag handles to reorder the queue (HTML5 drag and drop, current index re-found); animated bars on the playing row (static under `html[data-rm]`).
   - Not done: ID3-embedded lyrics, a favourites playlist view, queue row durations, touch drag (reorder needs a mouse; tap-to-jump works everywhere).

@@ -144,3 +144,4 @@ header #setb{margin-left:auto;margin-right:68px}
 #arc .gf:not(.tall):not(.max) button.rot{background:linear-gradient(#f5c400,#c79a00);color:#111;font-size:14px;padding:0 18px;margin:6px auto 4px}
 
 .vkeys{position:absolute;inset:0;z-index:6;background:#000d;color:#fff;padding:10px 14px;overflow:auto;font-size:13px;cursor:pointer}.vkeys b{display:block;font-size:15px;margin-bottom:8px}.vkeys div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 18px}.vkeys p{display:flex;gap:8px;align-items:center;margin:3px 0}.vkeys kbd{min-width:70px;font:600 11px/1 inherit;background:#2a2a2e;border:1px solid #444;border-radius:6px;padding:5px 7px;text-align:center}.vkeys span{color:#ccc}
+@media(min-width:900px){.sbi{min-height:50px;font-size:15.5px}.sbt{font-size:13px}.sbl{font-size:20px}.sbi span:last-child{white-space:normal;line-height:1.25}}

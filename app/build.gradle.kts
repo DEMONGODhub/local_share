@@ -15,7 +15,7 @@ android {
         minSdk = 21            // Android 5.0+ (covers ~99% of devices)
         targetSdk = 35
         versionCode = 159
-        versionName = "2.88.0"
+        versionName = "2.88.1"
     }
 
     // Release signing: your own keystore via keystore.properties (kept out of git), or GitHub-secret env vars. Neither set = unsigned.
