@@ -14,7 +14,7 @@ android {
         applicationId = "com.localshare.app"
         minSdk = 21            // Android 5.0+ (covers ~99% of devices)
         targetSdk = 35
-        versionCode = 159
+        versionCode = 160
         versionName = "2.88.1"
     }
 
