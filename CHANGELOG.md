@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.2** - Long audio/video stalls: self-heal on the page, stuck-send cleanup on the server (versionCode 161).
+  - Checked first: 2 h WAV/MP3 served through the server to Chromium, played at 16x with seeks to 1 h/1.5 h/1h56 - no stall, Range answers correct (so the file route itself is fine on a PC).
+  - `ws.js` v24: `heal()` watches the video and the music player; if playing time does not move for 10 s (dropped Wi-Fi, aborted request) the stream is reopened at the same second, up to 6 times in a row. Test: all `/api/file` requests aborted after a seek to 4000 s, then allowed again - playback resumed by itself within ~15 s.
+  - `MiniServer.java`: file sends are tracked; a watchdog closes a send with no progress for 90 s, so threads held by vanished clients are freed (before, a dead client could hold one until TCP gave up, which fills the pool and shows as Busy/stuck). Browsers re-ask with Range on resume.
+  - Tests: Harness 424 passed, 0 failed. Not tested on a real phone/Wi-Fi: the root cause of stalls there is still a probable cause only.
 - **v2.88.1** - Music side panel: long titles were clipped (versionCode 160, web only).
   - Cause: the docked panel still used the two-column player grid (`.mu` = 1fr + 380 px queue), so the cover/title column was squeezed and its text cut on both sides.
   - `ws.js` v23: in `#mpan` the player is one column; title wraps up to 3 lines, queue rows wrap to 2 lines at 15 px, panel is 380 px wide (was 340).

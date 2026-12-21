@@ -307,6 +307,13 @@ document.addEventListener("click",e=>{if(bypass||locked)return;const b=e.target.
 
 /* ---------- music engine ---------- */
 const A=new Audio();A.preload="metadata";
+// self-heal: a stream that has not moved for 10 s (dropped Wi-Fi, busy phone) is reopened at the same spot, up to 6 times in a row
+function heal(m,own){let last=-1,t0=Date.now(),n=0;const id=setInterval(()=>{if(own&&!own.isConnected){clearInterval(id);return}
+  if(!m.src||m.paused||m.ended||m.seeking){last=m.currentTime;t0=Date.now();return}
+  if(m.currentTime!==last){last=m.currentTime;t0=Date.now();n=0;return}
+  if(Date.now()-t0<10000*(n+1)||n>=6)return;
+  n++;t0=Date.now();const t=m.currentTime,u=m.currentSrc||m.src;m.addEventListener("loadedmetadata",()=>{try{m.currentTime=t}catch(e){}m.play().catch(()=>{})},{once:true});m.src=u;m.load()},2000)}
+heal(A);
 Object.assign(A,{q:[],i:-1,shuf:false,rep:0,vol:+(getStore("ls_vol")||1),meta:{}});
 Object.defineProperty(A,"playing",{get(){return !A.paused&&!A.ended}});
 A.volume=A.vol;
@@ -483,7 +490,7 @@ function musicTab(){
 function videoTab(e,p,C){
   const pane=mk("div"),t=addTab(p,"video",e.n,pane);
   const list=siblings(["video"],C);
-  const v=mk("video");v.playsInline=true;v.preload="auto";v.autoplay=true;v.src=fu(p);
+  const v=mk("video");v.playsInline=true;v.preload="auto";v.autoplay=true;v.src=fu(p);heal(v,v);
   const w=mk("div","vw");
   const vp=mk("div","vp");
   vp.innerHTML='<div class="vbig"><i></i></div><div class="vc"><div class="vprog" aria-label="Seek"><div class="tr"><div class="bf"></div><div class="pl"></div><div class="kn"></div></div><div class="tp">0:00</div></div><div class="vrow"><button class="pp" aria-label="Play or pause"></button><button class="nx" aria-label="Next video">'+ic(I.next)+'</button><span class="vv"><button class="mu2" aria-label="Mute"></button><input type="range" min="0" max="100" aria-label="Volume"></span><span class="tm">0:00 / 0:00</span><span class="sp"></span><button class="cc" aria-label="Subtitles" hidden>'+ic(I.cc)+'</button><button class="gr" aria-label="Settings">'+ic(I.gear)+'</button><button class="th" aria-label="Theatre mode" title="Theatre mode (t)">'+ic(I.theatre)+'</button><button class="pi" aria-label="Picture in picture" title="Picture in picture (i)">'+ic(I.pip)+'</button><button class="fs" aria-label="Fullscreen" title="Fullscreen (f)">'+ic(I.full)+"</button></div></div>";

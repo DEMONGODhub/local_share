@@ -79,6 +79,7 @@ public final class MiniServer {
 
     private static final class Req {
         String method, path, ip;
+        Socket sock;
         long bodyLen = -1; // set instead of reading the body, for streamed uploads
         final Map<String, String> q = new HashMap<String, String>();
         final Map<String, String> h = new HashMap<String, String>();
@@ -127,6 +128,7 @@ public final class MiniServer {
     private final AssetProvider assets;
     private final ConcurrentHashMap<String, Session> sessions = new ConcurrentHashMap<String, Session>();
     private final ConcurrentHashMap<String, long[]> fails = new ConcurrentHashMap<String, long[]>();
+    private final Map<Socket, long[]> live = new ConcurrentHashMap<Socket, long[]>(); // sockets in the middle of a file send -> {last progress}
     private final java.util.concurrent.atomic.AtomicInteger streams = new java.util.concurrent.atomic.AtomicInteger();
     private volatile ThumbCache thumbs = new ThumbCache(12L * 1024 * 1024);
     private volatile Semaphore thumbSlots = new Semaphore(3); // decoding photos is memory-hungry on low-end phones
@@ -430,6 +432,19 @@ public final class MiniServer {
         game = new GameHub(cfg, pool, true);
         party = new PartyHub(cfg, pool);
         running = true;
+        Thread wd = new Thread(new Runnable() { // a write to a vanished client blocks for minutes: free that thread after 90 s without progress
+            @Override public void run() {
+                while (running) {
+                    try { Thread.sleep(15000); } catch (InterruptedException e) { return; }
+                    long now = System.currentTimeMillis();
+                    for (Map.Entry<Socket, long[]> en : live.entrySet()) {
+                        if (now - en.getValue()[0] > 90000) { live.remove(en.getKey()); try { en.getKey().close(); } catch (IOException ignored) { } }
+                    }
+                }
+            }
+        }, "stream-watchdog");
+        wd.setDaemon(true);
+        wd.start();
         Thread t = new Thread(new Runnable() {
             @Override public void run() {
                 acceptLoop();
@@ -563,6 +578,7 @@ public final class MiniServer {
             while (running) {
                 Req r = parse(in, ip);
                 if (r == null) break;
+                r.sock = s;
                 long t0 = System.nanoTime();
                 boolean keep = route(r, s, in, out);
                 ServerConfig.Sink ps = cfg.perf;
@@ -1721,15 +1737,19 @@ public final class MiniServer {
             // big reads while few transfers run (fast); smaller ones when many run at once (keeps RAM flat)
             byte[] buf = new byte[streams.incrementAndGet() <= 4 ? 262144 : 65536];
             long left = len;
+            long[] beat = new long[] { System.currentTimeMillis() };
+            live.put(r.sock, beat);
             while (left > 0) {
                 int n = is.read(buf, 0, (int) Math.min(buf.length, left));
                 if (n < 0) break;
                 out.write(buf, 0, n);
+                beat[0] = System.currentTimeMillis();
                 fileOut.addAndGet(n);
                 left -= n;
             }
             return left == 0;
         } finally {
+            live.remove(r.sock);
             streams.decrementAndGet();
             try {
                 is.close();
