@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.8** - Music panel redesign, second pass (versionCode 167, web only).
+  - `ws.js` v28: layout like an Android player: tinted top, left-aligned title with heart, -15 / previous / play / next / +30 row, four equal buttons (Speed, Sleep, Equalizer, Lyrics), and one row with shuffle, volume and repeat; queue is a rounded sheet below.
+  - The skip buttons and the shuffle/repeat position also apply to the full-screen music view; ids and classes of all controls are unchanged, so every handler still works.
+  - Tests: Playwright 1366x800 screenshot with a 5-song queue, hide/show works, no page errors. Harness not re-run (no server change).
 - **v2.88.7** - Music side panel redesigned as a phone screen (versionCode 166, web only).
   - `ws.js` v26: the docked panel is a fixed-height column like a tall phone screen: "PLAYING FROM" app bar, rounded cover, title, seek, transport, new -15 s / +30 s skip buttons (for audiobooks), one row of Speed / Sleep / Equalizer / Lyrics, volume, and the queue as a rounded sheet that scrolls on its own (the whole panel no longer scrolls).
   - Design patterns follow common open-source web players (AmplitudeJS, Shikwasa); no outside code was copied, the panel keeps our own player engine, so Range streaming, EQ, sleep timer, lyrics and favourites are unchanged.
