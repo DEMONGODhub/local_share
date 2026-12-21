@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.7** - Music side panel redesigned as a phone screen (versionCode 166, web only).
+  - `ws.js` v26: the docked panel is a fixed-height column like a tall phone screen: "PLAYING FROM" app bar, rounded cover, title, seek, transport, new -15 s / +30 s skip buttons (for audiobooks), one row of Speed / Sleep / Equalizer / Lyrics, volume, and the queue as a rounded sheet that scrolls on its own (the whole panel no longer scrolls).
+  - Design patterns follow common open-source web players (AmplitudeJS, Shikwasa); no outside code was copied, the panel keeps our own player engine, so Range streaming, EQ, sleep timer, lyrics and favourites are unchanged.
+  - Tests: Playwright 1366x800 screenshot, hide/show still works, no page errors. Harness not re-run (no server change).
 - **v2.88.6** - The web page adapts to the device that opens it (versionCode 165, web only).
   - Already there: `device.js` picks phone / tablet / tv / desktop and loads `dev-<type>.css`.
   - New in `device.js` v5: `html[data-os]` (android, ios, windows, mac, linux), `data-in` (touch or mouse), `data-app` (the phone's own in-app browser), `data-low` (2 GB or less RAM, 2 cores or less, or Data Saver) which also turns on the reduce-motion mode.
