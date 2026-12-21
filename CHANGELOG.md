@@ -2,6 +2,9 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.9** - "More songs" button in the music queue (versionCode 168, web only).
+  - `ws.js` v30: under the queue header a "+ More songs" button swaps the queue for a small folder browser that starts in the playing song's folder: folders open on tap, "Up" goes back, songs add to the end of the queue on tap (tick = already queued), "Add all N songs here" adds the rest; "Back to queue" returns. Uses `/api/list`, so it follows the same permissions as the Files view.
+  - Tests: Playwright - queue of 2 -> Clear -> More songs lists folders and songs with ticks, Add all returns queue to 2; no page errors.
 - **v2.88.8** - Music panel redesign, second pass (versionCode 167, web only).
   - `ws.js` v28: layout like an Android player: tinted top, left-aligned title with heart, -15 / previous / play / next / +30 row, four equal buttons (Speed, Sleep, Equalizer, Lyrics), and one row with shuffle, volume and repeat; queue is a rounded sheet below.
   - The skip buttons and the shuffle/repeat position also apply to the full-screen music view; ids and classes of all controls are unchanged, so every handler still works.
