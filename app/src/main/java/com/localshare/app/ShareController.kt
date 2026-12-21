@@ -412,11 +412,18 @@ object ShareController {
     } catch (e: Exception) { null } ?: "Folder"
 
     /** Visitors see one entry per shared folder and pick which one to open. */
+    private var live: FileSource? = null
+
+    /** Address of a shared file as other apps can open it straight from the phone's storage (null if unknown). */
+    fun viewUri(webPath: String): Uri? = try {
+        live?.viewUri(webPath.split('/').filter { it.isNotEmpty() })?.let { Uri.parse(it) }
+    } catch (e: Exception) { null }
+
     private fun buildSource(): FileSource {
         val used = HashSet<String>()
         val mounts = LinkedHashMap<String, FileSource>()
         for (f in prefs.folders) mounts[CompositeFileSource.mountName(folderName(f), used)] = SafFileSource(app, Uri.parse(f))
-        return CompositeFileSource(mounts)
+        return CompositeFileSource(mounts).also { live = it }
     }
 
     /** Adds up the size of everything shared, off the main thread (stops after 25 s on huge folders and says so). */

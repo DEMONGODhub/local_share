@@ -113,6 +113,8 @@ class SafFileSource(context: Context, private val tree: Uri) : FileSource {
         return s
     }
 
+    override fun viewUri(path: List<String>): String? = resolve(path)?.takeIf { !it.dir }?.let { docUri(it).toString() }
+
     private fun docUri(node: Node) = DocumentsContract.buildDocumentUriUsingTree(tree, node.docId)
 
     override fun create(dir: List<String>, name: String): OutputStream {

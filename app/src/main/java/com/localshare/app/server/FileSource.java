@@ -29,6 +29,9 @@ public interface FileSource {
 
     InputStream open(List<String> path, long offset) throws IOException;
 
+    /** A content:// address other apps can open directly, or null when the files are not on an Android document provider. */
+    default String viewUri(List<String> path) { return null; }
+
     /** Creates a new file in {@code dir}. Fails if the name is taken. */
     OutputStream create(List<String> dir, String name) throws IOException;
 

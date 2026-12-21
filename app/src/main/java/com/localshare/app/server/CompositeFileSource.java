@@ -56,6 +56,11 @@ public final class CompositeFileSource implements FileSource {
         return path.size() == 1 ? new Entry(path.get(0), true, 0, e.mtime) : e;
     }
 
+    @Override public String viewUri(List<String> path) {
+        FileSource m = mount(path);
+        return m == null || path.size() < 2 ? null : m.viewUri(rest(path));
+    }
+
     @Override public InputStream open(List<String> path, long offset) throws IOException {
         FileSource m = mount(path);
         if (m == null || path.size() < 2) throw new IOException("not a file");

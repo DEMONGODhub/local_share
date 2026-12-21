@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.5** - On the host phone, files open straight from storage instead of being downloaded (versionCode 164, Kotlin uncompiled).
+  - `FileSource.viewUri()` (default null), `SafFileSource` returns the document `content://` URI, `CompositeFileSource` forwards by mount, `ShareController.viewUri(path)` uses the live source.
+  - `MainActivity.kt`: the in-app browser's download listener first tries `openLocal()` for loopback `/api/file?path=`: ACTION_VIEW with the file's MIME (apk -> installer) and a read grant; if no app or no URI it falls back to the download + open from v2.88.4.
+  - Tests: Java compiles and Harness 424 passed, 0 failed. Kotlin not compiled or run.
 - **v2.88.4** - Any downloaded file opens in the app the device picks for its type (versionCode 163, Kotlin, uncompiled).
   - `MainActivity.kt`: `installWhenDone()` became `openWhenDone()`: after the DownloadManager finishes, ACTION_VIEW on the file with its MIME type (apk -> installer, pdf/office/images/etc. -> matching app); ZIPs are only saved; toast if no app can open it.
   - Not compiled or run here.

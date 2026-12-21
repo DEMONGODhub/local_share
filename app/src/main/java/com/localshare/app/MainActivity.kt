@@ -409,7 +409,7 @@ private fun HostBrowser(port: Int, token: String, mode: String, url: String? = n
                             return try { chooser.launch(params.createIntent()); true } catch (e: Exception) { pending = null; cb.onReceiveValue(null); false }
                         }
                     }
-                    setDownloadListener { url, agent, disposition, mime, _ -> download(ctx, url, agent, disposition, mime) }
+                    setDownloadListener { url, agent, disposition, mime, _ -> if (!openLocal(ctx, url, mime)) download(ctx, url, agent, disposition, mime) }
                     loadUrl(pageUrl)
                     web = this
                 }
@@ -453,4 +453,19 @@ private fun openWhenDone(app: Context, dm: DownloadManager, id: Long, name: Stri
         }
     }
     androidx.core.content.ContextCompat.registerReceiver(app, rx, android.content.IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
+}
+
+/** This phone hosts the files, so a tapped file opens straight from its storage in the matching app instead of being downloaded. */
+private fun openLocal(ctx: Context, url: String, mime: String?): Boolean {
+    val u = Uri.parse(url)
+    if (u.path != "/api/file" || (u.host != "127.0.0.1" && u.host != "localhost")) return false
+    val uri = ShareController.viewUri(u.getQueryParameter("path") ?: return false) ?: return false
+    val name = uri.lastPathSegment?.substringAfterLast('/') ?: ""
+    val ext = name.substringAfterLast('.', "").lowercase()
+    val type = (if (ext == "apk") "application/vnd.android.package-archive" else null)
+        ?: android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: mime?.takeIf { it != "application/octet-stream" } ?: "*/*"
+    return try {
+        ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        true
+    } catch (e: Exception) { false }
 }
