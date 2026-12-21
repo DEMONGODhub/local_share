@@ -427,9 +427,25 @@ private fun download(ctx: Context, url: String, agent: String?, disposition: Str
             .addRequestHeader("User-Agent", agent ?: "")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, disposition, mime))
-        (ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(req)
-        Toast.makeText(ctx, "Downloading to your Downloads folder", Toast.LENGTH_SHORT).show()
+        val dm = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val id = dm.enqueue(req)
+        val apk = URLUtil.guessFileName(url, disposition, mime).endsWith(".apk", true)
+        if (apk) installWhenDone(ctx.applicationContext, dm, id)
+        Toast.makeText(ctx, if (apk) "Downloading the app, the installer opens when it is done" else "Downloading to your Downloads folder", Toast.LENGTH_SHORT).show()
     } catch (e: Exception) {
         Toast.makeText(ctx, "Could not start the download", Toast.LENGTH_SHORT).show()
     }
+}
+
+/** An .apk is opened in the system installer as soon as its download finishes (Android asks once to allow installs from LocalShare). */
+private fun installWhenDone(app: Context, dm: DownloadManager, id: Long) {
+    val rx = object : android.content.BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return
+            try { app.unregisterReceiver(this) } catch (_: Exception) {}
+            val uri = dm.getUriForDownloadedFile(id) ?: return
+            try { app.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)) } catch (_: Exception) {}
+        }
+    }
+    androidx.core.content.ContextCompat.registerReceiver(app, rx, android.content.IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), androidx.core.content.ContextCompat.RECEIVER_EXPORTED)
 }

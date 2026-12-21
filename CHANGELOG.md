@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.3** - Tapping an .apk in the app's browser installs it (versionCode 162, Kotlin, uncompiled).
+  - `MainActivity.kt`: `download()` notes an `.apk` and `installWhenDone()` waits for the DownloadManager broadcast, then opens the system installer on the downloaded file (content URI, read grant).
+  - `AndroidManifest.xml`: `REQUEST_INSTALL_PACKAGES` added; Android asks once to allow installs from LocalShare.
+  - Not compiled or run here; other browsers (Chrome on another phone) still download first, then show Open in their own download bar.
 - **v2.88.2** - Long audio/video stalls: self-heal on the page, stuck-send cleanup on the server (versionCode 161).
   - Checked first: 2 h WAV/MP3 served through the server to Chromium, played at 16x with seeks to 1 h/1.5 h/1h56 - no stall, Range answers correct (so the file route itself is fine on a PC).
   - `ws.js` v24: `heal()` watches the video and the music player; if playing time does not move for 10 s (dropped Wi-Fi, aborted request) the stream is reopened at the same second, up to 6 times in a row. Test: all `/api/file` requests aborted after a seek to 4000 s, then allowed again - playback resumed by itself within ~15 s.
