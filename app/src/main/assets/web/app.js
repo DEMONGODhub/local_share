@@ -915,6 +915,9 @@ window.helpWire=root=>{
     bar.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));body.innerHTML=HELP[+b.dataset.i][1]();body.scrollTop=0;fine()});
   const fine=()=>{if(matchMedia("(hover:hover) and (pointer:fine)").matches)body.querySelectorAll("details.kd").forEach(d=>d.open=true)}; // keyboard tables open by default only where a keyboard is likely
   fine();
+  const D=document.documentElement.dataset,nm={phone:"Phone",tablet:"Tablet",tv:"TV",desktop:"Computer"},p=document.createElement("p");p.className="dvl";
+  p.textContent="This device: "+(nm[D.dev]||D.dev)+" · "+D.os+" · "+(D.in==="touch"?"touch":"mouse and keyboard")+(D.app?" · LocalShare app":"")+(D.low?" · light mode on":"")+". The layout adjusts to it by itself.";
+  root.appendChild(p);
 };
 window.helpHtml=()=>buildHelp(true);
 function showHelp(){

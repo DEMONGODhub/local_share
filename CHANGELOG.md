@@ -2,6 +2,12 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.6** - The web page adapts to the device that opens it (versionCode 165, web only).
+  - Already there: `device.js` picks phone / tablet / tv / desktop and loads `dev-<type>.css`.
+  - New in `device.js` v5: `html[data-os]` (android, ios, windows, mac, linux), `data-in` (touch or mouse), `data-app` (the phone's own in-app browser), `data-low` (2 GB or less RAM, 2 cores or less, or Data Saver) which also turns on the reduce-motion mode.
+  - `ux.css` v26: on touch the 3-dot button is always visible and hover lift is off; on phones the keyboard tables are hidden; low devices lose blur effects; iOS gets a solid video menu.
+  - Help (app.js v22) ends with "This device: Phone - android - touch ...".
+  - Tests: Playwright with Pixel 7, iPad, a TV user agent and desktop: all four tagged correctly, no page errors. Harness not re-run (no server change).
 - **v2.88.5** - On the host phone, files open straight from storage instead of being downloaded (versionCode 164, Kotlin uncompiled).
   - `FileSource.viewUri()` (default null), `SafFileSource` returns the document `content://` URI, `CompositeFileSource` forwards by mount, `ShareController.viewUri(path)` uses the live source.
   - `MainActivity.kt`: the in-app browser's download listener first tries `openLocal()` for loopback `/api/file?path=`: ACTION_VIEW with the file's MIME (apk -> installer) and a read grant; if no app or no URI it falls back to the download + open from v2.88.4.

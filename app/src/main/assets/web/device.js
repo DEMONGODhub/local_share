@@ -8,11 +8,17 @@ function kind(){
  const s=Math.min(innerWidth,innerHeight);
  if(q("(pointer:coarse)"))return s<600?"phone":"tablet";
  return innerWidth<700?"phone":"desktop"}
+/* extra facts, set once: os, how the person points (touch / mouse), the phone's own in-app browser, weak hardware */
+(function(){const u=navigator.userAgent,o=/Android/i.test(u)?"android":/iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"ios":/Windows/i.test(u)?"windows":/Mac/i.test(u)?"mac":/Linux|CrOS/i.test(u)?"linux":"other";
+ d.dataset.os=o;d.dataset.in=q("(pointer:coarse)")||navigator.maxTouchPoints>0&&!q("(hover:hover)")?"touch":"mouse";
+ if(/; wv\)|\bwv\b/.test(u)&&/^(127\.0\.0\.1|localhost)$/.test(location.hostname))d.dataset.app="1";
+ const low=(navigator.deviceMemory&&navigator.deviceMemory<=2)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=2)||(navigator.connection&&navigator.connection.saveData);
+ if(low){d.dataset.low="1";d.setAttribute("data-rm","")}})();
 function set(){
  const k=kind();d.dataset.ori=innerWidth>innerHeight?"land":"port";
  if(d.dataset.dev===k)return;d.dataset.dev=k;
  if(!link){link=document.createElement("link");link.rel="stylesheet";document.head.appendChild(link)}
- link.href="/static/dev-"+k+".css?v=2"}
+ link.href="/static/dev-"+k+".css?v=3"}
 set();addEventListener("resize",set);
 /* TV remote: arrow keys jump to the nearest button in that direction */
 addEventListener("keydown",e=>{
