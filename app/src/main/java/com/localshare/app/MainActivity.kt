@@ -429,22 +429,27 @@ private fun download(ctx: Context, url: String, agent: String?, disposition: Str
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, disposition, mime))
         val dm = ctx.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val id = dm.enqueue(req)
-        val apk = URLUtil.guessFileName(url, disposition, mime).endsWith(".apk", true)
-        if (apk) installWhenDone(ctx.applicationContext, dm, id)
-        Toast.makeText(ctx, if (apk) "Downloading the app, the installer opens when it is done" else "Downloading to your Downloads folder", Toast.LENGTH_SHORT).show()
+        val name = URLUtil.guessFileName(url, disposition, mime)
+        val open = !name.endsWith(".zip", true) // a ZIP of a selection is only saved
+        if (open) openWhenDone(ctx.applicationContext, dm, id, name)
+        Toast.makeText(ctx, if (open) "Downloading, it opens in a matching app when done" else "Downloading to your Downloads folder", Toast.LENGTH_SHORT).show()
     } catch (e: Exception) {
         Toast.makeText(ctx, "Could not start the download", Toast.LENGTH_SHORT).show()
     }
 }
 
-/** An .apk is opened in the system installer as soon as its download finishes (Android asks once to allow installs from LocalShare). */
-private fun installWhenDone(app: Context, dm: DownloadManager, id: Long) {
+/** A finished download opens in the app the device picks for its type (an .apk goes to the installer; Android asks once to allow installs from LocalShare). */
+private fun openWhenDone(app: Context, dm: DownloadManager, id: Long, name: String) {
     val rx = object : android.content.BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1) != id) return
             try { app.unregisterReceiver(this) } catch (_: Exception) {}
             val uri = dm.getUriForDownloadedFile(id) ?: return
-            try { app.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)) } catch (_: Exception) {}
+            val ext = name.substringAfterLast('.', "").lowercase()
+            val type = (if (ext == "apk") "application/vnd.android.package-archive" else null)
+                ?: android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: dm.getMimeTypeForDownloadedFile(id) ?: "*/*"
+            try { app.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)) }
+            catch (_: Exception) { Toast.makeText(app, "No app on this phone opens this file. It is in Downloads.", Toast.LENGTH_LONG).show() }
         }
     }
     androidx.core.content.ContextCompat.registerReceiver(app, rx, android.content.IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), androidx.core.content.ContextCompat.RECEIVER_EXPORTED)

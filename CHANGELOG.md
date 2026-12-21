@@ -2,6 +2,9 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.88.4** - Any downloaded file opens in the app the device picks for its type (versionCode 163, Kotlin, uncompiled).
+  - `MainActivity.kt`: `installWhenDone()` became `openWhenDone()`: after the DownloadManager finishes, ACTION_VIEW on the file with its MIME type (apk -> installer, pdf/office/images/etc. -> matching app); ZIPs are only saved; toast if no app can open it.
+  - Not compiled or run here.
 - **v2.88.3** - Tapping an .apk in the app's browser installs it (versionCode 162, Kotlin, uncompiled).
   - `MainActivity.kt`: `download()` notes an `.apk` and `installWhenDone()` waits for the DownloadManager broadcast, then opens the system installer on the downloaded file (content URI, read grant).
   - `AndroidManifest.xml`: `REQUEST_INSTALL_PACKAGES` added; Android asks once to allow installs from LocalShare.
