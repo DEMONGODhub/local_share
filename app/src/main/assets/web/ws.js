@@ -37,12 +37,11 @@ const css=`
 #wst>button[hidden]{display:none}
 #wemp{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:var(--muted)}#wemp.hide{display:none}#wemp b{color:var(--text);font-size:20px}#wemp p{margin:0;max-width:340px}#wemp button,#wset .ca{height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--outline);background:var(--surface2);color:var(--text);font:inherit;font-weight:600;cursor:pointer}
 .wl{display:flex;flex-direction:column;gap:6px}.wr{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--outline);background:var(--surface2);color:var(--text);font:inherit;cursor:pointer;text-align:left}.wr i{flex:none;width:24px;height:24px;border-radius:12px;display:grid;place-items:center;background:var(--bg);font-style:normal;font-weight:700;font-size:13px}.wr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wr.on{border-color:var(--primary)}.wr.on i{background:var(--primary);color:var(--onprimary)}
-#mp{position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 60px);right:10px;z-index:60;height:44px;width:min(250px,calc(100vw - 20px));display:flex;align-items:center;gap:4px;padding:0 4px 0 5px;border-radius:22px;background:var(--surface2);border:1px solid var(--outline);box-shadow:var(--shadow);overflow:hidden}#mp.hide{display:none}
-#mp .art{flex:none;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#333);display:grid;place-items:center;color:var(--onprimary);overflow:hidden;cursor:pointer}#mp .art img{width:100%;height:100%;object-fit:cover}
-#mp .tx{flex:1;min-width:0;cursor:pointer;font-size:13px}#mp .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#mp button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer}#mp .pp{background:var(--text);color:var(--bg)}
-#mp .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--outline)}#mp .bar i{display:block;height:100%;width:0;background:var(--primary)}
-@media(min-width:900px){#mp{top:calc(max(8px,env(safe-area-inset-top)) + 7px);right:118px}#mpan{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important}}
+#mp{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;width:60px;height:60px;padding:0;border-radius:50%;border:0;background:var(--primary);color:var(--onprimary);box-shadow:var(--shadow);cursor:pointer;display:grid;place-items:center;transition:transform .15s}#mp.hide{display:none}#mp:active{transform:scale(.94)}
+#mp .eq{display:flex;align-items:flex-end;gap:3px;height:22px}#mp .eq i{display:block;width:4px;height:30%;border-radius:2px;background:currentColor}#mp.pl .eq i{animation:mpeq .9s ease-in-out infinite}#mp.pl .eq i:nth-child(2){animation-delay:-.3s}#mp.pl .eq i:nth-child(3){animation-delay:-.6s}#mp.pl .eq i:nth-child(4){animation-delay:-.15s}@keyframes mpeq{0%,100%{height:25%}50%{height:100%}}
+#mp svg.rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);pointer-events:none}#mp svg.rg circle{fill:none;stroke-width:3}#mp svg.rg .t{stroke:rgba(0,0,0,.15)}#mp svg.rg .f{stroke:currentColor;stroke-linecap:round}
+@media(prefers-reduced-motion:reduce){#mp.pl .eq i{animation:none;height:70%}}
+@media(min-width:900px){#mpan{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important}}
 @media(min-width:900px){body.mpd #app{margin-right:380px}body.mpd #ws{right:380px}body.mpd #mp{display:none}body.mpd #lng{right:392px!important}body.mpd #toast{left:calc(50% - 190px)}
 body #mpan{top:0!important;bottom:0;right:0;transform:none;width:380px;height:auto;max-height:none;border-radius:0;border:0;border-left:1px solid var(--outline);background:var(--surface);box-shadow:none;overflow:hidden;display:flex;flex-direction:column;padding-top:max(0px,env(safe-area-inset-top))}body #mpan.hide{display:none}
 #mpan .mph{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--text);display:grid;place-items:center;cursor:pointer}
@@ -158,7 +157,7 @@ body #mpan{top:0!important;bottom:0;right:0;transform:none;width:380px;height:au
 @media print{body>*:not(#prt){display:none!important}#prt{display:block!important}}
 `;
 const st=D.createElement("style");st.textContent=css;D.head.appendChild(st);
-D.body.insertAdjacentHTML("beforeend",'<div id="ws" class="hide" role="dialog" aria-label="Open file"><div id="wst"><button id="wmin" aria-label="Back to files" title="Back to files (Esc)">'+ic(I.back)+'</button><div id="wtabs"></div><button id="wx" aria-label="Close this file" title="Close this file (Alt+W)" hidden>'+ic(I.x,20)+'</button></div><div id="wsb"></div></div><div id="mp" class="hide" role="region" aria-label="Music player"></div><div id="mpan" class="hide" role="dialog" aria-label="Music tools"></div>');
+D.body.insertAdjacentHTML("beforeend",'<div id="ws" class="hide" role="dialog" aria-label="Open file"><div id="wst"><button id="wmin" aria-label="Back to files" title="Back to files (Esc)">'+ic(I.back)+'</button><div id="wtabs"></div><button id="wx" aria-label="Close this file" title="Close this file (Alt+W)" hidden>'+ic(I.x,20)+'</button></div><div id="wsb"></div></div><div id="mp" class="hide" role="button" tabindex="0" aria-label="Music player"></div><div id="mpan" class="hide" role="dialog" aria-label="Music tools"></div>');
 const ws=Q("#ws"),tabsEl=Q("#wtabs"),body=Q("#wsb"),mp=Q("#mp");
 const kicon={files:I.folder,video:I.film,audio:I.music,text:I.code,docx:I.doc,pdf:I.doc,image:I.img};
 const fu=(p,dl)=>"/api/file?path="+encodeURIComponent(p)+(dl?"&dl=1":"");
@@ -412,20 +411,14 @@ function syncMini(){
   if(show)paintMini();
 }
 function paintMini(){
-  const m=A.meta||{};
   if(!mp.firstChild){
-    mp.innerHTML='<div class="art" role="button" aria-label="Music tools"></div><div class="tx" role="button" aria-label="Music tools"><b></b></div><button class="pp" aria-label="Play or pause"></button><button class="nx" aria-label="Next">'+ic(I.next,20)+'</button><button class="cl" aria-label="Stop and close">'+ic(I.x,16)+'</button><div class="bar"><i></i></div>';
-    const go=()=>togglePan();
+    mp.innerHTML='<svg class="rg" viewBox="0 0 60 60"><circle class="t" cx="30" cy="30" r="27"/><circle class="f" cx="30" cy="30" r="27" stroke-dasharray="169.6" stroke-dashoffset="169.6"/></svg><div class="eq"><i></i><i></i><i></i><i></i></div>';
+    mp.onclick=()=>togglePan();mp.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();togglePan()}};
     if(innerWidth>=900&&getStore("ls_mpan")!=="0"&&A.q.length)setTimeout(()=>togglePan(true),0);   // wide screens: the player docks at the side like a phone
-    mp.querySelector(".art").onclick=go;mp.querySelector(".tx").onclick=go;
-    mp.querySelector(".nx").onclick=()=>nextTrack(false);
-    mp.querySelector(".pp").onclick=()=>A.playing?A.pause():A.play();
-    mp.querySelector(".cl").onclick=()=>{A.pause();A.removeAttribute("src");A.load();A.q=[];A.i=-1;syncMini();mpan.classList.add("hide");setStore("ls_mpan","0")};
   }
-  const art=mp.querySelector(".art");art.innerHTML=m.cover?'<img alt="" src="'+m.cover+'">':ic(I.music,18);
-  mp.querySelector("b").textContent=m.title||"Music";
-  mp.querySelector(".pp").innerHTML=ic(A.playing?I.pause:I.play,20);
-  mp.querySelector(".bar i").style.width=(A.duration?A.currentTime/A.duration*100:0)+"%";
+  mp.classList.toggle("pl",!!A.playing);
+  mp.setAttribute("aria-label",(A.meta&&A.meta.title)||"Music");
+  mp.querySelector(".f").style.strokeDashoffset=169.6*(1-(A.duration?A.currentTime/A.duration:0));
 }
 let MT=null;
 function refreshAudio(light){

@@ -153,3 +153,4 @@ html[data-in=touch] .card:hover{transform:none}
 html[data-low] *{backdrop-filter:none!important}
 html[data-os=ios] .vmenu{background:rgba(24,24,26,.96)}
 #menu{z-index:95}
+#fab{visibility:hidden!important;pointer-events:none}

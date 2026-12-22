@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.3** - Music button replaces the top bar (versionCode 172, web only).
+  - The "Music" pill at the top is now a round button at the bottom-right corner, in the place of the games button. Equalizer bars animate while a song plays, a ring shows progress; tap opens the music panel (`ws.js` v34).
+  - The games button is hidden (`ux.css` v28); Games stay in the sidebar ("Play games").
+  - Tests: Harness 427 passed; Playwright desktop + phone checked.
 - **v2.89.2** - Review fixes (versionCode 171), from a finecomb-style review of the v2.88.2 - v2.89.1 changes.
   - `MiniServer`: `/api/songs?fresh=1` is limited to one rescan per 30 s, so a guest cannot keep the phone scanning storage non-stop.
   - `lib.js` v4: in a library of more than 3000 songs, playing a song past index 3100 built an empty queue (slice end was absolute); fixed. "Play next" on the song that is already playing no longer replaces the queue.
