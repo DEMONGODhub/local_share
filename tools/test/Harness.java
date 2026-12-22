@@ -136,6 +136,9 @@ public class Harness {
         write(new File(main, ".secret"), "secret".getBytes("UTF-8"));
         write(new File(main, "page.html"), "<script>alert(1)</script>".getBytes("UTF-8"));
         write(new File(main, "photo.jpg"), rnd(5000));
+        new File(main, "docs").mkdirs();
+        write(new File(main, "docs/deep song.m4b"), rnd(2000));
+        write(new File(main, "a.mp3"), rnd(2000));
         write(new File(extra, "readme.txt"), "extra".getBytes("UTF-8"));
         write(new File(extra, "tree/a.txt"), "alpha".getBytes("UTF-8"));
         write(new File(extra, "tree/sub/b.bin"), rnd(100000));
@@ -293,6 +296,12 @@ public class Harness {
         check("unknown folder -> 404", req("GET", "/api/list?path=Nope", t1, null).code == 404);
         check("mount names are made safe + unique", mountNames());
 
+        System.out.println("== audio scan");
+        check("songs without login -> 401", req("GET", "/api/songs", null, null).code == 401);
+        Res sg = req("GET", "/api/songs?fresh=1", t1, null);
+        for (int i = 0; i < 40 && !sg.text().contains("\"done\":true"); i++) { Thread.sleep(200); sg = req("GET", "/api/songs", t1, null); }
+        check("scan finds mp3 and m4b inside subfolders", sg.code == 200 && sg.text().contains("\"done\":true") && sg.text().contains("Main/a.mp3") && sg.text().contains("Main/docs/deep song.m4b"));
+        check("scan skips non-audio and dotfiles", !sg.text().contains("movie.mp4") && !sg.text().contains(".secret"));
         System.out.println("== files");
         Res l = req("GET", "/api/list?path=Main", t1, null);
         check("list a folder", l.code == 200 && l.text().contains("movie.mp4") && l.text().contains("docs") && l.text().contains("\"k\":\"video\""));

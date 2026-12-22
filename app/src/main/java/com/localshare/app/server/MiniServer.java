@@ -1046,6 +1046,11 @@ public final class MiniServer {
             if (s == null) return true;
             return list(r, s, out, isHead);
         }
+        if (get && path.equals("/api/songs")) {
+            Session s = authFiles(r, out, isHead);
+            if (s == null) return true;
+            return songs(r, out, isHead);
+        }
         if (get && path.equals("/api/file")) {
             Session s = authFiles(r, out, isHead);
             if (s == null) return true;
@@ -1625,6 +1630,66 @@ public final class MiniServer {
         List<String> p = new ArrayList<String>(dir);
         p.add(name);
         return p;
+    }
+
+    // ---- every audio file under the shared folders, found by a background walk (for the music Library) ----
+    private final java.util.ArrayList<String[]> songList = new java.util.ArrayList<String[]>();
+    private volatile boolean scanning;
+    private volatile long scanAt;
+
+    private void startScan() {
+        synchronized (songList) { if (scanning) return; scanning = true; songList.clear(); }
+        pool.execute(new Runnable() {
+            @Override public void run() {
+                long end = System.currentTimeMillis() + 45000L;
+                int cap = cfg.lowRam ? 4000 : 20000, n = 0;
+                java.util.ArrayDeque<List<String>> todo = new java.util.ArrayDeque<List<String>>();
+                todo.add(new java.util.ArrayList<String>());
+                try {
+                    while (!todo.isEmpty() && running && System.currentTimeMillis() < end && n < cap) {
+                        List<String> d = todo.poll();
+                        List<FileSource.Entry> es;
+                        try { es = fs.list(d); } catch (IOException e) { es = null; }
+                        if (es == null) continue;
+                        for (FileSource.Entry e : es) {
+                            if (e.name.startsWith(".")) continue;
+                            List<String> c = new java.util.ArrayList<String>(d);
+                            c.add(e.name);
+                            if (e.dir) { if (c.size() < 16) todo.add(c); }
+                            else if ("audio".equals(Util.kind(e.name)) && n < cap) {
+                                synchronized (songList) { songList.add(new String[] { pathStr(c), String.valueOf(e.size), String.valueOf(e.mtime) }); }
+                                n++;
+                            }
+                        }
+                    }
+                } finally {
+                    scanAt = System.currentTimeMillis();
+                    scanning = false;
+                }
+            }
+        });
+    }
+
+    private boolean songs(Req r, OutputStream out, boolean isHead) throws IOException {
+        long now = System.currentTimeMillis();
+        if (!scanning && ("1".equals(r.q.get("fresh")) || now - scanAt > 120000L)) startScan();
+        long wait = now + 1500L;
+        while (scanning && System.currentTimeMillis() < wait) {
+            try { Thread.sleep(50); } catch (InterruptedException e) { break; }
+        }
+        StringBuilder sb = new StringBuilder();
+        boolean busy = scanning;
+        synchronized (songList) {
+            sb.append("{\"done\":").append(busy ? "false" : "true").append(",\"count\":").append(songList.size()).append(",\"items\":[");
+            boolean first = true;
+            for (String[] x : songList) {
+                if (!first) sb.append(',');
+                first = false;
+                sb.append("{\"p\":").append(Util.q(x[0])).append(",\"s\":").append(x[1]).append(",\"m\":").append(x[2]).append('}');
+            }
+        }
+        json(out, isHead, 200, sb.append("]}").toString());
+        return true;
     }
 
     private boolean list(Req r, Session s, OutputStream out, boolean isHead) throws IOException {

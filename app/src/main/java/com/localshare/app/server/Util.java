@@ -94,7 +94,11 @@ final class Util {
         m("video", "video/3gpp", "3gp");
         m("video", "video/x-msvideo", "avi");
         m("audio", "audio/mpeg", "mp3");
-        m("audio", "audio/mp4", "m4a");
+        m("audio", "audio/mp4", "m4a m4b");
+        m("audio", "audio/x-matroska", "mka");
+        m("audio", "audio/webm", "weba");
+        m("audio", "audio/aiff", "aiff aif");
+        m("audio", "audio/amr", "amr");
         m("audio", "audio/ogg", "ogg oga opus");
         m("audio", "audio/wav", "wav");
         m("audio", "audio/flac", "flac");

@@ -2,6 +2,12 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.0** - Music Library: the side player scans every shared folder for audio (versionCode 169).
+  - Server: `GET /api/songs` (login needed, same rules as the file list). A background walk (breadth-first, depth 16, hidden names skipped, 45 s and 4000 / 20000 file caps on low-RAM / normal) collects every audio file; the result is cached for 2 minutes, `?fresh=1` rescans, the reply carries `done` so the page can show progress. `Util`: m4b, mka, weba, aif/aiff, amr count as audio.
+  - Web: new `lib.js` + `lib.css`. The side panel is now a phone-style app like the video you sent: Home (recently played, Shuffle all, song and folder counts), Search (songs and folders), Library with Liked / Folders / Songs tabs, Shuffle, sort (A-Z / New / Size), a refresh button, a row menu (Play next, Add to queue, Like), a mini player and a bottom Home / Search / Library bar. Tapping the mini player opens Now Playing (tinted from the cover, pill buttons, a down arrow back to the library). Starting a song from Files still opens Now Playing.
+  - The "Music" pill is now always shown, so the library opens with nothing playing; the panel docks by itself on wide screens the first time songs are found.
+  - Not included: Albums and Artists tabs (they need tags from every file, which the server does not read yet), the kHz / bitrate chip.
+  - Tests: Harness 427 passed, 0 failed (3 new: login required, mp3 and m4b found in sub-folders, non-audio and dotfiles skipped). Playwright 1366x800: library lists songs, Folders tab, tap song -> mini player, mini player -> Now Playing -> back, Search finds a song; no page errors.
 - **v2.88.9** - "More songs" button in the music queue (versionCode 168, web only).
   - `ws.js` v30: under the queue header a "+ More songs" button swaps the queue for a small folder browser that starts in the playing song's folder: folders open on tap, "Up" goes back, songs add to the end of the queue on tap (tick = already queued), "Add all N songs here" adds the rest; "Back to queue" returns. Uses `/api/list`, so it follows the same permissions as the Files view.
   - Tests: Playwright - queue of 2 -> Clear -> More songs lists folders and songs with ticks, Add all returns queue to 2; no page errors.

@@ -252,7 +252,7 @@ function open(e,C,opts){
   if(locked||!e||e.d||!KINDS.includes(e.k))return false;
   C=C||{cur,shown,entries};
   const p=join(C.cur,e.n);
-  if(e.k==="audio"){playAudio(e.n,p,siblings(["audio"],C));syncMini();return true}
+  if(e.k==="audio"){playAudio(e.n,p,siblings(["audio"],C));syncMini();if(window.WS&&WS.mus&&WS.mus.np)WS.mus.np();return true}
   const rep=opts&&opts.replace,to=rep&&slotOf(rep)>=0?slotOf(rep):wsi;   // always the workspace you are in
   let t=slots[to];
   const bg=!!rep&&!(to===wsi&&isOpen());   // e.g. a background video moving on to the next clip: never pull you away from what you are doing
@@ -407,7 +407,7 @@ function mediaSession(){
 /* mini bar */
 function syncMini(){
   const hasTrack=A.q.length>0&&A.i>=0;
-  const show=!locked&&hasTrack;mp.classList.toggle("hide",!show);
+  const show=!locked;mp.classList.toggle("hide",!show); // the pill is always there: it opens the music library even with nothing playing
   if(!show)mpan.classList.add("hide");
   if(show)paintMini();
 }
@@ -416,11 +416,11 @@ function paintMini(){
   if(!mp.firstChild){
     mp.innerHTML='<div class="art" role="button" aria-label="Music tools"></div><div class="tx" role="button" aria-label="Music tools"><b></b></div><button class="pp" aria-label="Play or pause"></button><button class="nx" aria-label="Next">'+ic(I.next,20)+'</button><button class="cl" aria-label="Stop and close">'+ic(I.x,16)+'</button><div class="bar"><i></i></div>';
     const go=()=>togglePan();
-    if(innerWidth>=900&&getStore("ls_mpan")!=="0")setTimeout(()=>togglePan(true),0);   // wide screens: the player docks at the side like a phone
+    if(innerWidth>=900&&getStore("ls_mpan")!=="0"&&A.q.length)setTimeout(()=>togglePan(true),0);   // wide screens: the player docks at the side like a phone
     mp.querySelector(".art").onclick=go;mp.querySelector(".tx").onclick=go;
     mp.querySelector(".nx").onclick=()=>nextTrack(false);
     mp.querySelector(".pp").onclick=()=>A.playing?A.pause():A.play();
-    mp.querySelector(".cl").onclick=()=>{A.pause();A.removeAttribute("src");A.load();A.q=[];A.i=-1;syncMini()};
+    mp.querySelector(".cl").onclick=()=>{A.pause();A.removeAttribute("src");A.load();A.q=[];A.i=-1;syncMini();mpan.classList.add("hide");setStore("ls_mpan","0")};
   }
   const art=mp.querySelector(".art");art.innerHTML=m.cover?'<img alt="" src="'+m.cover+'">':ic(I.music,18);
   mp.querySelector("b").textContent=m.title||"Music";
@@ -907,6 +907,6 @@ function openNext(h,e,C){
   if(e)open(e,C);
   return i+1;
 }
-window.WS={hide:()=>hideWs(),lock,open,openNew,openNext,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:""),paths:Array.from({length:NS},(_,i)=>pathOf(i))})};
+window.WS={hide:()=>hideWs(),mus:{A,toggle:togglePan,play:(l,p)=>{playAudio("",p,l);syncMini()},paint:()=>{if(MT&&MT.paint)MT.paint()},prev:()=>prevTrack(),next:()=>nextTrack(false)},lock,open,openNew,openNext,visible:isOpen,kinds:KINDS,go:switchTo,panel:openPanel,state:()=>({n:NS,cur:wsi,titles:Array.from({length:NS},(_,i)=>slots[i]?slots[i].title:""),paths:Array.from({length:NS},(_,i)=>pathOf(i))})};
 renderTabs();syncMini();
 })();
