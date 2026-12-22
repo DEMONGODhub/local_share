@@ -2,6 +2,12 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.2** - Review fixes (versionCode 171), from a finecomb-style review of the v2.88.2 - v2.89.1 changes.
+  - `MiniServer`: `/api/songs?fresh=1` is limited to one rescan per 30 s, so a guest cannot keep the phone scanning storage non-stop.
+  - `lib.js` v4: in a library of more than 3000 songs, playing a song past index 3100 built an empty queue (slice end was absolute); fixed. "Play next" on the song that is already playing no longer replaces the queue.
+  - Reviewed and found fine: `/api/songs` shows the same files as `/api/list` (no per-user folders exist); names are written with textContent (no HTML injection); `openLocal` resolves paths through the same traversal-safe resolver; the stuck-send watchdog only closes sockets with no progress for 90 s.
+  - Not covered: a full exhaustive pass over every dimension; the Kotlin side was read, not compiled.
+  - Tests: Harness 427 passed, 0 failed.
 - **v2.89.1** - Popups no longer collide (versionCode 170, web only).
   - The "Music" pill sat on top of the language button (A / अ); on wide screens it now stops left of the settings and language buttons (`ws.js` v33).
   - The file 3-dot menu opened underneath the left side panel and was cut off: it now sits above every panel (`z-index` 95, `ux.css` v27) and, when it would run under the side panel, starts to the right of it (`app.js` v23).

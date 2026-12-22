@@ -1672,7 +1672,7 @@ public final class MiniServer {
 
     private boolean songs(Req r, OutputStream out, boolean isHead) throws IOException {
         long now = System.currentTimeMillis();
-        if (!scanning && ("1".equals(r.q.get("fresh")) || now - scanAt > 120000L)) startScan();
+        if (!scanning && ((now - scanAt > 30000L && "1".equals(r.q.get("fresh"))) || now - scanAt > 120000L)) startScan(); // a guest cannot keep the phone scanning
         long wait = now + 1500L;
         while (scanning && System.currentTimeMillis() < wait) {
             try { Thread.sleep(50); } catch (InterruptedException e) { break; }

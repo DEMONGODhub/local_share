@@ -35,10 +35,10 @@ async function scan(fresh){if(scanning)return;scanning=true;done=false;draw(true
 const favs=()=>jget("ls_fav",[]),isFav=p=>favs().includes(p);
 const toggleFav=p=>{const l=favs();put("ls_fav",JSON.stringify(l.includes(p)?l.filter(x=>x!==p):l.concat(p)))};
 const sorted=l=>{const a=l.slice();if(sortBy==="new")a.sort((x,y)=>y.m-x.m);else if(sortBy==="size")a.sort((x,y)=>y.s-x.s);else a.sort((x,y)=>x.n.localeCompare(y.n,undefined,{numeric:true,sensitivity:"base"}));return a};
-function play(list,p){M.play(list.length>3000?list.slice(Math.max(0,list.findIndex(x=>x.p===p)-100),3000):list,p)}
+function play(list,p){if(list.length>3000){const f=Math.max(0,list.findIndex(x=>x.p===p)-100);list=list.slice(f,f+3000)}M.play(list,p)}
 function shufflePlay(list){if(!list.length)return;A.shuf=true;play(list,list[Math.floor(Math.random()*list.length)].p)}
 let menu;function popMenu(btn,x){closeMenu();menu=h("div","lmenu");
- [["Play next",()=>{const c=A.q[A.i];A.q=A.q.filter(y=>y.p!==x.p);A.i=c?A.q.indexOf(c):-1;A.q.splice(A.i+1,0,x);if(A.i<0)play([x],x.p)}],["Add to queue",()=>{if(!A.q.some(y=>y.p===x.p))A.q.push(x);if(A.i<0)play(A.q,x.p)}],[isFav(x.p)?"Remove from liked":"Like",()=>{toggleFav(x.p)}]].forEach(([l,f])=>{const b=h("button","",l);b.onclick=e=>{e.stopPropagation();f();closeMenu();draw(true)};menu.appendChild(b)});
+ [["Play next",()=>{const c=A.q[A.i];if(c&&c.p===x.p)return;A.q=A.q.filter(y=>y.p!==x.p);A.i=c?A.q.indexOf(c):-1;A.q.splice(A.i+1,0,x);if(A.i<0)play([x],x.p)}],["Add to queue",()=>{if(!A.q.some(y=>y.p===x.p))A.q.push(x);if(A.i<0)play(A.q,x.p)}],[isFav(x.p)?"Remove from liked":"Like",()=>{toggleFav(x.p)}]].forEach(([l,f])=>{const b=h("button","",l);b.onclick=e=>{e.stopPropagation();f();closeMenu();draw(true)};menu.appendChild(b)});
  const r=btn.getBoundingClientRect(),m=mp.getBoundingClientRect();menu.style.top=Math.min(r.bottom-m.top,m.height-150)+"px";mp.appendChild(menu)}
 const closeMenu=()=>{if(menu){menu.remove();menu=null}};D.addEventListener("pointerdown",e=>{if(menu&&!e.target.closest(".lmenu,.lm"))closeMenu()},true);
 function row(x,list){const b=h("div","lr"+(A.q[A.i]&&A.q[A.i].p===x.p?" on":""),"<span class='lth'>"+ic(P.note,22)+"</span><span class='lt'><b></b><small></small></span><button class='lm' aria-label='More'>"+ic(P.more,20)+"</button>");
