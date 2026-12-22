@@ -129,6 +129,11 @@ class Prefs(ctx: Context) {
         sp.edit().putString("perms", m.entries.joinToString("\n") { "${it.key}\t${it.value}" }).apply()
     }
 
+    /** Devices that signed in once (id, password hash, name). Stays in the app's private storage. */
+    var knownDevices: String
+        get() = sp.getString("known", "") ?: ""
+        set(v) = sp.edit().putString("known", v).apply()
+
     /** 0 = PvP, 1 = Battle Royale. */
     var gameMode: Int
         get() = sp.getInt("game_mode", 0)

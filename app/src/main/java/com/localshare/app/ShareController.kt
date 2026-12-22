@@ -161,9 +161,10 @@ object ShareController {
         cfg.loadRecords(prefs.hall)
         cfg.gameEnabled = prefs.gameEnabled || prefs.gameOnly
         cfg.loadPerms(prefs.loadPerms())
+        cfg.loadKnown(prefs.knownDevices)
         cfg.sessionMs = prefs.sessionHours * 3600000L
         cfg.setBlocks(prefs.loadBlocks())
-        cfg.onChange = Runnable { prefs.saveBlocks(cfg.blocks()); prefs.savePerms(cfg.permsSnapshot()); prefs.gameMode = cfg.gameMode; prefs.gameRules = cfg.rulesText(); prefs.hall = cfg.recordsText(); refresh() }
+        cfg.onChange = Runnable { prefs.saveBlocks(cfg.blocks()); prefs.savePerms(cfg.permsSnapshot()); prefs.knownDevices = cfg.knownText(); prefs.gameMode = cfg.gameMode; prefs.gameRules = cfg.rulesText(); prefs.hall = cfg.recordsText(); refresh() }
         refresh()
     }
 

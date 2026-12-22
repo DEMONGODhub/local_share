@@ -894,7 +894,8 @@ public final class MiniServer {
         long now = System.currentTimeMillis();
         String invTok = r.form.get("invite");
         String dkey = ServerConfig.permKey(device, r.ip);
-        boolean viaInv = !host && ((invTok != null && cfg.invite(invTok) != null) || cfg.granted(dkey));
+        String kn = host ? null : cfg.knownName(device, cfg.password);
+        boolean viaInv = !host && (kn != null || (invTok != null && cfg.invite(invTok) != null) || cfg.granted(dkey));
         if (!host) {
             if (cfg.isBlocked(r.ip, device)) {
                 cfg.log.add("blocked", name, r.ip, "login refused");
@@ -946,6 +947,7 @@ public final class MiniServer {
         } else {
             for (Session s : sessions.values()) if (s.host) drop(s);
         }
+        if (name.length() == 0 && kn != null) name = kn;
         if (name.length() == 0) {
             name = host ? "Host" : "Guest " + (100 + rnd.nextInt(900));
             for (int i = 0; !host && i < 20 && nameInUse(name, r.ip); i++) name = "Guest " + (100 + rnd.nextInt(900));
@@ -963,7 +965,8 @@ public final class MiniServer {
         if (!host && invTok != null && cfg.invite(invTok) != null) {
             cfg.useInvite(invTok, dkey);
             cfg.log.add("join", name, r.ip, "with an invite link");
-        } else if (!host) cfg.log.add(pend ? "request" : "join", name, r.ip, "");
+        } else if (!host) cfg.log.add(pend ? "request" : "join", name, r.ip, kn != null ? "known device" : "");
+        if (!host && !pend && kn == null && invTok == null) cfg.remember(device, name, cfg.password);
         String token = hex(16);
         Session s = new Session(token, hex(4), name, r.ip, device, host);
         s.pending = pend;

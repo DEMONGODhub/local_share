@@ -364,8 +364,16 @@ public class Harness {
         check("kickAll invalidates sessions", req("GET", "/api/ping", a1, null).code == 401);
         check("old password refused after change", login("devA", "pw123", "A") == null);
         check("new password accepted", login("devA", "newpass", "A") != null);
+        check("known device: first sign-in with password", login("known-device-1", "newpass", "Kay") != null);
+        check("known device: back with no password", login("known-device-1", "", "") != null);
+        check("unknown device is not remembered", cfg.knownName("other-device-9", "newpass") == null);
+        cfg.loadKnown(cfg.knownText());
+        check("known list survives save and load", login("known-device-1", "", "") != null);
+        check("known device not trusted after password change", cfg.knownName("known-device-1", "changed2") == null);
+        s.kickAll();
         cfg.password = "";
         check("empty password = open room", login("devZ", "", "Zed") != null);
+        cfg.password = "";
         s.stop();
     }
 

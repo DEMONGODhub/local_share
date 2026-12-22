@@ -80,7 +80,13 @@ let tt=0;function toast(t){const e=$("#toast");e.textContent=t;e.classList.remov
 function stopAll(){clearInterval(pinger);chStop();clearTimeout(wt);closeScr();closeViewer();closeMenu();gameClose();window.arcadeClose&&arcadeClose()}
 
 /* ---------- sign in ---------- */
+async function autoIn(){   // a device the host already knows signs in by itself
+  const r=await J("/api/login",{method:"POST",body:new URLSearchParams({name:store.get("ls_name")||"",password:"",device:DEV})});
+  if(r.ok){await boot();return true}
+  return false
+}
 function showLogin(msg){
+  if(!msg&&!showLogin.t&&INFO.needPassword&&!INV){showLogin.t=1;autoIn().then(ok=>{if(!ok)showLogin()});return}
   show("login");stopAll();
   const inv=INV&&INFO.invOk;
   if(INV&&!INFO.invOk&&!msg)msg="This invite link has expired or was already used.";

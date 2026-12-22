@@ -312,6 +312,52 @@ public final class ServerConfig {
         if (blocks.remove(id) != null) changed();
     }
 
+    /** Devices that signed in with the right password once: device id -> name and a hash of that password. Only the host's phone stores this. */
+    private final ConcurrentHashMap<String, String[]> known = new ConcurrentHashMap<String, String[]>();
+
+    private static String pwHash(String pw) {
+        try {
+            byte[] d = java.security.MessageDigest.getInstance("SHA-256").digest(("ls|" + pw).getBytes("UTF-8"));
+            StringBuilder b = new StringBuilder();
+            for (int i = 0; i < 8; i++) b.append(String.format("%02x", d[i]));
+            return b.toString();
+        } catch (Exception e) { return ""; }
+    }
+
+    /** Remembers this device after a correct sign-in, so it signs in by itself next time (on any router). */
+    public void remember(String device, String name, String pw) {
+        if (device == null || device.length() < 8 || known.size() > 500) return;
+        String[] o = known.get(device), n = {name, pwHash(pw)};
+        if (o != null && o[0].equals(n[0]) && o[1].equals(n[1])) return;
+        known.put(device, n);
+        changed();
+    }
+
+    /** Name of a remembered device whose password is still the current one, else null. */
+    public String knownName(String device, String pw) {
+        String[] k = device == null ? null : known.get(device);
+        return k != null && k[1].equals(pwHash(pw)) ? k[0] : null;
+    }
+
+    public void forget(String device) {
+        if (known.remove(device) != null) changed();
+    }
+
+    public String knownText() {
+        StringBuilder b = new StringBuilder();
+        for (java.util.Map.Entry<String, String[]> e : known.entrySet()) b.append(e.getKey()).append('\t').append(e.getValue()[1]).append('\t').append(e.getValue()[0].replace('\t', ' ')).append('\n');
+        return b.toString();
+    }
+
+    public void loadKnown(String s) {
+        known.clear();
+        if (s == null) return;
+        for (String l : s.split("\n")) {
+            String[] p = l.split("\t", 3);
+            if (p.length == 3 && p[0].length() >= 8) known.put(p[0], new String[]{p[2], p[1]});
+        }
+    }
+
     private void changed() {
         Runnable r = onChange;
         if (r != null) r.run();

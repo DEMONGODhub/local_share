@@ -2,6 +2,13 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.4** - Known devices (versionCode 173), whattodo.md step 1.
+  - A device that signs in once with the right password is remembered by its browser device id (`ls_dev`) plus its name. Next time, on any router, it signs in by itself with no password and keeps its name (`app.js` v24 `autoIn`).
+  - A web page cannot read a MAC address, so the random device id is used instead. The password is stored only as a short SHA-256 hash; changing the room password makes every remembered device sign in with the new password once.
+  - Stored in the host app's private storage only (`Prefs.knownDevices`, `ShareController`); guests cannot read it. `ServerConfig`: `remember`, `knownName`, `forget`, `knownText`, `loadKnown`; `MiniServer.login` uses them. Invite and "ask to join" rules are unchanged for new devices.
+  - Tests: Harness 432 passed, 0 failed (5 new); Playwright: sign in, lose cookie, auto sign-in OK.
+  - Uncompiled: `Prefs.kt` and `ShareController.kt` edits (3 lines).
+  - Not done yet: a host screen to list or remove known devices; whattodo.md step 2 (streak UI review).
 - **v2.89.3** - Music button replaces the top bar (versionCode 172, web only).
   - The "Music" pill at the top is now a round button at the bottom-right corner, in the place of the games button. Equalizer bars animate while a song plays, a ring shows progress; tap opens the music panel (`ws.js` v34).
   - The games button is hidden (`ux.css` v28); Games stay in the sidebar ("Play games").
