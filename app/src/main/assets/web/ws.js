@@ -42,7 +42,7 @@ const css=`
 #mp .tx{flex:1;min-width:0;cursor:pointer;font-size:13px}#mp .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #mp button{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--text);display:grid;place-items:center;cursor:pointer}#mp .pp{background:var(--text);color:var(--bg)}
 #mp .bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--outline)}#mp .bar i{display:block;height:100%;width:0;background:var(--primary)}
-@media(min-width:900px){#mp{top:calc(max(8px,env(safe-area-inset-top)) + 7px)}body:has(#ws:not(.hide)) #mp{right:112px}#mpan{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important}}
+@media(min-width:900px){#mp{top:calc(max(8px,env(safe-area-inset-top)) + 7px);right:118px}#mpan{top:calc(max(8px,env(safe-area-inset-top)) + 58px)!important}}
 @media(min-width:900px){body.mpd #app{margin-right:380px}body.mpd #ws{right:380px}body.mpd #mp{display:none}body.mpd #lng{right:392px!important}body.mpd #toast{left:calc(50% - 190px)}
 body #mpan{top:0!important;bottom:0;right:0;transform:none;width:380px;height:auto;max-height:none;border-radius:0;border:0;border-left:1px solid var(--outline);background:var(--surface);box-shadow:none;overflow:hidden;display:flex;flex-direction:column;padding-top:max(0px,env(safe-area-inset-top))}body #mpan.hide{display:none}
 #mpan .mph{position:absolute;top:10px;right:10px;z-index:4;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:var(--text);display:grid;place-items:center;cursor:pointer}

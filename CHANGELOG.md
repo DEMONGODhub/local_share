@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.1** - Popups no longer collide (versionCode 170, web only).
+  - The "Music" pill sat on top of the language button (A / अ); on wide screens it now stops left of the settings and language buttons (`ws.js` v33).
+  - The file 3-dot menu opened underneath the left side panel and was cut off: it now sits above every panel (`z-index` 95, `ux.css` v27) and, when it would run under the side panel, starts to the right of it (`app.js` v23).
+  - Tests: Playwright 1366x768, music panel hidden: pill and menu both fully visible; no page errors.
 - **v2.89.0** - Music Library: the side player scans every shared folder for audio (versionCode 169).
   - Server: `GET /api/songs` (login needed, same rules as the file list). A background walk (breadth-first, depth 16, hidden names skipped, 45 s and 4000 / 20000 file caps on low-RAM / normal) collects every audio file; the result is cached for 2 minutes, `?fresh=1` rescans, the reply carries `done` so the page can show progress. `Util`: m4b, mka, weba, aif/aiff, amr count as audio.
   - Web: new `lib.js` + `lib.css`. The side panel is now a phone-style app like the video you sent: Home (recently played, Shuffle all, song and folder counts), Search (songs and folders), Library with Liked / Folders / Songs tabs, Shuffle, sort (A-Z / New / Size), a refresh button, a row menu (Play next, Add to queue, Like), a mini player and a bottom Home / Search / Library bar. Tapping the mini player opens Now Playing (tinted from the cover, pill buttons, a down arrow back to the library). Starting a song from Files still opens Now Playing.

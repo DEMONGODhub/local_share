@@ -597,7 +597,8 @@ function openMenu(e,p,btn){
   document.body.append(sc,m);
   if(innerWidth>640){
     const r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight;
-    m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+"px";
+    const sb=document.getElementById("sb"),lo=sb&&sb.offsetParent&&getComputedStyle(sb).position!=="fixed"||sb&&sb.getBoundingClientRect().right>0&&!sb.classList.contains("hide")?sb.getBoundingClientRect().right+8:8; // keep clear of the side panel
+    m.style.left=Math.max(lo,Math.min(innerWidth-w-8,r.right-w))+"px";
     m.style.top=(r.bottom+h+8>innerHeight?Math.max(8,r.top-h-4):r.bottom+4)+"px";
   }
   const f=m.querySelector("a,button");if(f)f.focus();

@@ -152,3 +152,4 @@ html[data-dev=phone][data-in=touch] .kd{display:none}
 html[data-in=touch] .card:hover{transform:none}
 html[data-low] *{backdrop-filter:none!important}
 html[data-os=ios] .vmenu{background:rgba(24,24,26,.96)}
+#menu{z-index:95}
