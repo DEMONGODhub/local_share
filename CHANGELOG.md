@@ -2,6 +2,12 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.7** - Text editor upgrade (versionCode 176, web only, `ws.js` v36).
+  - Find & replace: new "Replace" button and Ctrl+H (CodeMirror replace / replace all). "Line" button and Ctrl+G jump to a line.
+  - Alt+Up / Alt+Down move the selected lines, Ctrl+D duplicates them. Auto-close brackets, bracket match, folding and Ctrl+/ comment were already on.
+  - Draft recovery: unsaved edits are kept in this browser (`ls_draft:<path>`, files up to 200 KB), offered back the next time the file opens, and removed on save.
+  - Touch screens get a key row under the editor: Tab, undo, redo and the symbols ( ) { } [ ] " ' ; : = < > / ! & | \ _ #.
+  - Tests: Harness 433 passed; Playwright desktop + Pixel 7: draft saved and restored, Ctrl+G, phone keys.
 - **v2.89.6** - Esc / Back close the open file (versionCode 175, web only).
   - Esc, the browser/phone Back button and the top-left arrow now close a video, PDF, document, image or editor tab (unsaved changes still ask first; cancelling keeps you in the file). Music and panels (chat, help) only step back, so songs keep playing.
   - The extra "Close this file" button is removed; Alt+W / Ctrl+W still work (`ws.js` v35, new `leave()`).

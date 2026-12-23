@@ -99,6 +99,7 @@ body #mpan{top:0!important;bottom:0;right:0;transform:none;width:380px;height:au
 @media(max-width:860px){.mu{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(150px,1fr);overflow:auto}.mu .q{border-left:0;border-top:1px solid var(--outline)}.mu .cover{width:min(260px,64vw,32vh)}}
 /* editor */
 .ed{display:flex;flex-direction:column;height:100%;min-height:0}.edb{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid var(--outline);background:var(--surface);flex-wrap:wrap}.edb .nm{font-weight:700;margin-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}.edb .lg{color:var(--muted);font-size:12px;background:var(--surface2);padding:2px 8px;border-radius:10px}.edb .sp{flex:1}.edb .st{font-size:12px;color:var(--muted)}
+.edk{flex:none;display:none;gap:6px;overflow-x:auto;padding:6px 8px;border-top:1px solid var(--outline);background:var(--surface)}html[data-in="touch"] .edk{display:flex}.edk button{flex:none;min-width:40px;height:40px;border:0;border-radius:10px;background:var(--surface2);color:var(--text);font:600 16px monospace}
 .edb button{height:34px;min-width:34px;padding:0 10px;border:0;border-radius:17px;background:var(--surface2);color:var(--text);font:inherit;font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.edb button:hover{background:var(--outline)}.edb button.pri{background:var(--primary);color:var(--onprimary)}.edb button:disabled{opacity:.45;cursor:default}.edb button.on{color:var(--primary)}
 .edw{flex:1;min-height:0;position:relative}.edw .CodeMirror{position:absolute;top:0;right:0;bottom:0;left:0;height:100%;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);color:var(--text)}
 .cm-s-ls .CodeMirror-gutters{background:var(--surface);border-right:1px solid var(--outline)}.cm-s-ls .CodeMirror-linenumber{color:var(--muted)}.cm-s-ls .CodeMirror-cursor{border-left:2px solid var(--primary)}.cm-s-ls .CodeMirror-activeline-background{background:rgba(255,255,255,.05)}
@@ -720,6 +721,10 @@ function textTab(e,p){
   const $=s=>pane.querySelector(s),wrap=$(".edw");
   $(".nm").textContent=e.n;$(".lg").textContent=LANG[ext(e.n)]||"Text";$(".chipx").remove();
   let cm=null,size=14,saved="";
+  const dk="ls_draft:"+p,dropDraft=()=>{try{localStorage.removeItem(dk)}catch(x){}};   // a copy of unsaved edits, kept in this browser only
+  const goLine=()=>{if(!cm)return;const n=parseInt(prompt("Go to line (1-"+cm.lineCount()+")"),10);if(n>0){cm.setCursor(Math.min(n,cm.lineCount())-1,0);cm.focus();cm.scrollIntoView(null,120)}};
+  const moveLn=(c,d)=>{const f=c.getCursor("from").line,l=c.getCursor("to").line;if(f+d<0||l+d>=c.lineCount())return;c.operation(()=>{const o=c.getRange({line:f,ch:0},{line:l,ch:c.getLine(l).length});const nb=d<0?c.getLine(f-1):c.getLine(l+1);if(d<0){c.replaceRange(o+"\n"+nb,{line:f-1,ch:0},{line:l,ch:c.getLine(l).length});c.setSelection({line:f-1,ch:0},{line:l-1,ch:c.getLine(l-1).length})}else{c.replaceRange(nb+"\n"+o,{line:f,ch:0},{line:l+1,ch:c.getLine(l+1).length});c.setSelection({line:f+1,ch:0},{line:l+1,ch:c.getLine(l+1).length})}})};
+  const dupLn=c=>{const f=c.getCursor("from").line,l=c.getCursor("to").line,x=c.getRange({line:f,ch:0},{line:l,ch:c.getLine(l).length});c.replaceRange("\n"+x,{line:l,ch:c.getLine(l).length})};
   const status=s=>{$(".st").textContent=s};
   const setDirty=d=>{if(t.dirty!==d){t.dirty=d;renderTabs()}const b=$(".sv");if(b)b.disabled=!d;status(can?(d?"Unsaved changes":"Saved"):"Read only")};
   const fontSz=()=>{wrap.querySelector(".CodeMirror").style.fontSize=size+"px";cm.refresh()};
@@ -729,12 +734,21 @@ function textTab(e,p){
   .then(tx=>{
     tx=tx.replace(/^\uFEFF/,"");saved=tx;wrap.innerHTML="";
     const ro=!can;
-    cm=CodeMirror(wrap,{value:tx,mode:MODES[ext(e.n)]||null,theme:"ls",lineNumbers:true,lineWrapping:false,matchBrackets:true,autoCloseBrackets:!ro,styleActiveLine:true,indentUnit:4,tabSize:4,indentWithTabs:false,readOnly:ro?(e.s>524288?"nocursor":false):false,foldGutter:true,gutters:["CodeMirror-linenumbers","CodeMirror-foldgutter"],extraKeys:{"Ctrl-S":()=>doSave(),"Cmd-S":()=>doSave(),"Ctrl-/":"toggleComment","Cmd-/":"toggleComment","Tab":c=>{if(c.somethingSelected())c.indentSelection("add");else c.replaceSelection("    ","end")},"Shift-Tab":c=>c.indentSelection("subtract")}});
+    cm=CodeMirror(wrap,{value:tx,mode:MODES[ext(e.n)]||null,theme:"ls",lineNumbers:true,lineWrapping:false,matchBrackets:true,autoCloseBrackets:!ro,styleActiveLine:true,indentUnit:4,tabSize:4,indentWithTabs:false,readOnly:ro?(e.s>524288?"nocursor":false):false,foldGutter:true,gutters:["CodeMirror-linenumbers","CodeMirror-foldgutter"],extraKeys:{"Ctrl-H":"replace","Cmd-Alt-F":"replace","Ctrl-G":()=>goLine(),"Cmd-G":()=>goLine(),"Alt-Up":c=>moveLn(c,-1),"Alt-Down":c=>moveLn(c,1),"Ctrl-D":c=>dupLn(c),"Ctrl-S":()=>doSave(),"Cmd-S":()=>doSave(),"Ctrl-/":"toggleComment","Cmd-/":"toggleComment","Tab":c=>{if(c.somethingSelected())c.indentSelection("add");else c.replaceSelection("    ","end")},"Shift-Tab":c=>c.indentSelection("subtract")}});
     if(ro)cm.setOption("readOnly",true);
     cm.on("change",()=>{if(can)setDirty(cm.getValue()!==saved)});
     status(can?"Saved":"Read only"+(e.s>524288?" · first 512 KB":""));
     if(e.s>524288){const n=mk("div","wnote","This file is larger than 512 KB, so only the beginning is shown. Download it to see everything.");$(".ed").insertBefore(n,wrap)}
     fontSz();setTimeout(()=>cm.refresh(),30);t.cm=cm;hook();
+    if(can){
+      let dr=null;try{dr=localStorage.getItem(dk)}catch(x){}
+      if(dr!==null&&dr!==tx&&confirm("Restore the unsaved changes you made in "+e.n+" last time?"))cm.setValue(dr);else dropDraft();
+      let dt=0;cm.on("change",()=>{clearTimeout(dt);dt=setTimeout(()=>{try{const v=cm.getValue();if(v===saved||v.length>200000)localStorage.removeItem(dk);else localStorage.setItem(dk,v)}catch(x){}},800)});
+      const kb=mk("div","edk");   // phone keys: shown on touch screens only
+      const keys=[["Tab","\t"],["↶","undo"],["↷","redo"]].concat("(){}[]\"';:=<>/!&|\\_#".split("").map(c=>[c,c]));
+      keys.forEach(([l,v])=>{const b=mk("button","",l);b.setAttribute("aria-label",l==="Tab"?"Tab":l);b.onpointerdown=ev=>{ev.preventDefault();cm.focus();if(v==="undo")cm.undo();else if(v==="redo")cm.redo();else if(v==="\t")cm.execCommand("defaultTab");else cm.replaceSelection(v,"end")};kb.appendChild(b)});
+      $(".ed").appendChild(kb);
+    }
   }).catch(()=>{wrap.innerHTML='<p class="wnote">Could not open this file.</p>'});
   async function doSave(){
     if(!cm||!can)return;const v=cm.getValue();
@@ -742,7 +756,7 @@ function textTab(e,p){
     const b=$(".sv");b.disabled=true;status("Saving…");
     try{
       const r=await fetch("/api/save?path="+encodeURIComponent(p),{method:"POST",headers:{"Content-Type":"text/plain; charset=utf-8"},body:v});
-      if(r.ok){saved=v;setDirty(false);warn("Saved "+e.n);try{cache.clear()}catch(x){}}
+      if(r.ok){saved=v;dropDraft();setDirty(false);warn("Saved "+e.n);try{cache.clear()}catch(x){}}
       else{b.disabled=false;status(r.status===403?"The host does not allow editing":"Could not save");warn(r.status===403?"The host does not allow editing":"Could not save")}
     }catch(x){b.disabled=false;status("Connection lost");warn("Connection lost")}
   }
@@ -754,6 +768,8 @@ function textTab(e,p){
   const edb=$(".edb"),fdBtn=$(".fd"),ex=ext(e.n);
   const addB=(html,tip,fn)=>{const b=mk("button","",html);b.title=tip;b.setAttribute("aria-label",tip);b.onclick=fn;edb.insertBefore(b,fdBtn);return b};
   let light=getStore("ls_edlight")==="1";const theme=()=>wrap.classList.toggle("light",light);theme();
+  addB("Replace","Find and replace (Ctrl+H)",()=>{if(cm&&can){cm.focus();cm.execCommand("replace")}});
+  addB("Line","Go to line (Ctrl+G)",goLine);
   addB(ic(I.moon,18),"Light or dark editor",()=>{light=!light;setStore("ls_edlight",light?"1":"0");theme()});
   const posEl=mk("span","st","");edb.insertBefore(posEl,$(".sp"));
   let pv=null,pvBtn=null,pvT=0;
