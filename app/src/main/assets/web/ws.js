@@ -157,7 +157,7 @@ body #mpan{top:0!important;bottom:0;right:0;transform:none;width:380px;height:au
 @media print{body>*:not(#prt){display:none!important}#prt{display:block!important}}
 `;
 const st=D.createElement("style");st.textContent=css;D.head.appendChild(st);
-D.body.insertAdjacentHTML("beforeend",'<div id="ws" class="hide" role="dialog" aria-label="Open file"><div id="wst"><button id="wmin" aria-label="Back to files" title="Back to files (Esc)">'+ic(I.back)+'</button><div id="wtabs"></div><button id="wx" aria-label="Close this file" title="Close this file (Alt+W)" hidden>'+ic(I.x,20)+'</button></div><div id="wsb"></div></div><div id="mp" class="hide" role="button" tabindex="0" aria-label="Music player"></div><div id="mpan" class="hide" role="dialog" aria-label="Music tools"></div>');
+D.body.insertAdjacentHTML("beforeend",'<div id="ws" class="hide" role="dialog" aria-label="Open file"><div id="wst"><button id="wmin" aria-label="Back to files" title="Close (Esc)">'+ic(I.back)+'</button><div id="wtabs"></div></div><div id="wsb"></div></div><div id="mp" class="hide" role="button" tabindex="0" aria-label="Music player"></div><div id="mpan" class="hide" role="dialog" aria-label="Music tools"></div>');
 const ws=Q("#ws"),tabsEl=Q("#wtabs"),body=Q("#wsb"),mp=Q("#mp");
 const kicon={files:I.folder,video:I.film,audio:I.music,text:I.code,docx:I.doc,pdf:I.doc,image:I.img};
 const fu=(p,dl)=>"/api/file?path="+encodeURIComponent(p)+(dl?"&dl=1":"");
@@ -189,7 +189,6 @@ function renderTabs(){
   const bar=tabsEl;bar.innerHTML="";
   const a=slots[wsi];
   if(a){const b=mk("div","wtt",ic(kicon[a.k]||I.doc,18)+"<span></span>"+(a.dirty?'<i title="Unsaved changes"></i>':""));b.querySelector("span").textContent=a.title;bar.appendChild(b)}
-  Q("#wx").hidden=!a;
 }
 function switchTo(i){
   if(locked||i<0||i>=NS)return;
@@ -234,9 +233,16 @@ function hideWs(fromPop){
 let backs=0;   // our own history.back() calls still to arrive: they must not close a workspace that was reopened meanwhile
 addEventListener("popstate",()=>{
   if(backs>0){backs--;if(pushed){try{history.pushState({ws:1},"")}catch(e){}}return}
-  if(pushed&&isOpen()){pushed=false;hideWs(true)}});
-Q("#wmin").onclick=()=>hideWs();
-Q("#wx").onclick=()=>{if(active)closeTab(active)};
+  if(pushed&&isOpen())leave(true)});
+/* Esc / Back / the back arrow close a video, PDF, document, image or editor; music and panels (chat, help) only step back and keep going */
+function leave(fromPop){
+  const t=active;
+  if(!t||t.k==="audio"||t.k==="panel"){hideWs(fromPop);return}
+  if(fromPop)pushed=false;
+  closeTab(t);
+  if(fromPop&&isOpen()&&pushed===false){try{history.pushState({ws:1},"");pushed=true}catch(e){}}   // closing was cancelled: stay in the file
+}
+Q("#wmin").onclick=()=>leave();
 addEventListener("beforeunload",ev=>{if(slots.some(t=>t&&t.dirty)){ev.preventDefault();ev.returnValue=""}});
 function addTab(key,k,title,pane){
   const t={key,k,title,pane};pane.classList.add("wp");
@@ -873,7 +879,7 @@ addEventListener("keydown",ev=>{
   if(!isOpen())return;
   if(ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&active&&(ev.key==="w"||ev.key==="W")){ev.preventDefault();closeTab(active);return}
   if(ev.key==="Escape"&&active&&active.k==="panel"&&ev.target.matches&&ev.target.matches("input,textarea,select,[contenteditable]")){ev.stopPropagation();ev.target.blur();return}   // Esc in the chat box only leaves the box
-  if(ev.key==="Escape"&&!(ev.target.closest&&ev.target.closest(".CodeMirror-dialog"))&&!D.fullscreenElement){ev.preventDefault();ev.stopPropagation();hideWs();return}
+  if(ev.key==="Escape"&&!(ev.target.closest&&ev.target.closest(".CodeMirror-dialog"))&&!D.fullscreenElement){ev.preventDefault();ev.stopPropagation();leave();return}
   if(active&&active.key2&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey)active.key2(ev); // browser shortcuts (Ctrl+R, Ctrl+0, Ctrl++ ...) must reach the browser
   if((ev.ctrlKey||ev.metaKey)&&ev.key==="w"&&active){ev.preventDefault();closeTab(active)}
 },true);
