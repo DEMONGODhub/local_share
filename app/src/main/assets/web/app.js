@@ -81,7 +81,7 @@ function stopAll(){clearInterval(pinger);chStop();clearTimeout(wt);closeScr();cl
 
 /* ---------- sign in ---------- */
 async function autoIn(){   // a device the host already knows signs in by itself
-  const r=await J("/api/login",{method:"POST",body:new URLSearchParams({name:store.get("ls_name")||"",password:"",device:DEV})});
+  const r=await J("/api/login",{method:"POST",body:new URLSearchParams({name:store.get("ls_name")||"",password:"",auto:"1",device:DEV})});
   if(r.ok){await boot();return true}
   return false
 }

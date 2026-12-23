@@ -909,6 +909,10 @@ public final class MiniServer {
                 return;
             }
             String pw = cfg.password;
+            if (pw.length() > 0 && !viaInv && "1".equals(r.form.get("auto"))) { // silent sign-in try by the page: not a wrong guess
+                json(out, false, 401, err("Wrong password"));
+                return;
+            }
             if (pw.length() > 0 && !viaInv && !Util.safeEq(pw, r.form.get("password"))) {
                 synchronized (fails) {
                     if (fails.size() > 500) for (java.util.Iterator<long[]> it = fails.values().iterator(); it.hasNext(); ) { long[] o = it.next(); if (o[1] != 0 && o[1] <= now) it.remove(); }
@@ -966,7 +970,7 @@ public final class MiniServer {
             cfg.useInvite(invTok, dkey);
             cfg.log.add("join", name, r.ip, "with an invite link");
         } else if (!host) cfg.log.add(pend ? "request" : "join", name, r.ip, kn != null ? "known device" : "");
-        if (!host && !pend && kn == null && invTok == null) cfg.remember(device, name, cfg.password);
+        if (!host && !pend && invTok == null) cfg.remember(device, name, cfg.password);
         String token = hex(16);
         Session s = new Session(token, hex(4), name, r.ip, device, host);
         s.pending = pend;

@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.5** - Bug fixes (versionCode 174).
+  - Fixed: the silent sign-in try added in v2.89.4 counted as a wrong password, so 5 new devices (or 5 reloads) from one address locked the room for 1+ minutes. The page now sends `auto=1`; `MiniServer.login` answers 401 without counting or logging it (`app.js` v25).
+  - Fixed: a remembered device that signed in with a new name kept its old name; the record is now updated.
+  - Tests: Harness 433 passed, 0 failed (1 new). No Kotlin changes.
 - **v2.89.4** - Known devices (versionCode 173), whattodo.md step 1.
   - A device that signs in once with the right password is remembered by its browser device id (`ls_dev`) plus its name. Next time, on any router, it signs in by itself with no password and keeps its name (`app.js` v24 `autoIn`).
   - A web page cannot read a MAC address, so the random device id is used instead. The password is stored only as a short SHA-256 hash; changing the room password makes every remembered device sign in with the new password once.
