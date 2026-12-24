@@ -2,6 +2,9 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.8** - Music side panel tools fit (versionCode 177, web only, `ws.js` v37).
+  - The Sleep timer and Equalizer boxes were fixed at 520 px wide, so chips ran past the 380 px panel. In the docked panel they now use the panel width, chips wrap and centre, and the EQ sliders stretch with fixed-width labels.
+  - Checked with Playwright at 1366x768 (box right edge 1344, panel 1366, no overflow).
 - **v2.89.7** - Text editor upgrade (versionCode 176, web only, `ws.js` v36).
   - Find & replace: new "Replace" button and Ctrl+H (CodeMirror replace / replace all). "Line" button and Ctrl+G jump to a line.
   - Alt+Up / Alt+Down move the selected lines, Ctrl+D duplicates them. Auto-close brackets, bracket match, folding and Ctrl+/ comment were already on.
