@@ -339,6 +339,13 @@ public final class ServerConfig {
         return k != null && k[1].equals(pwHash(pw)) ? k[0] : null;
     }
 
+    /** Remembered devices as {public handle, name}, for the "send to" list (the device id itself is never shown). */
+    public java.util.List<String[]> knownPeople() {
+        java.util.List<String[]> l = new java.util.ArrayList<String[]>();
+        for (java.util.Map.Entry<String, String[]> e : known.entrySet()) l.add(new String[]{PersonalShare.uid(e.getKey()), e.getValue()[0]});
+        return l;
+    }
+
     public void forget(String device) {
         if (known.remove(device) != null) changed();
     }

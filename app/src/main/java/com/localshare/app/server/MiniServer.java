@@ -657,7 +657,7 @@ public final class MiniServer {
             } catch (NumberFormatException e) {
                 return null;
             }
-            if (len >= 0 && r.method.equals("POST") && (r.path.equals("/api/upload") || r.path.equals("/api/inbox") || r.path.equals("/api/save") || r.path.equals("/api/avatar") || r.path.equals("/api/chat/img"))) {
+            if (len >= 0 && r.method.equals("POST") && (r.path.equals("/api/upload") || r.path.equals("/api/inbox") || r.path.equals("/api/save") || r.path.equals("/api/avatar") || r.path.equals("/api/chat/img") || r.path.equals("/api/pshare/put"))) {
                 r.bodyLen = len;
                 return r;
             }
@@ -739,6 +739,134 @@ public final class MiniServer {
             return null;
         }
         return s;
+    }
+
+    private volatile PersonalShare pshareStore;
+
+    private PersonalShare pstore() {
+        java.io.File root = inbox;
+        if (root == null) return null;
+        PersonalShare p = pshareStore;
+        if (p == null || !p.root.getParentFile().equals(root)) pshareStore = p = new PersonalShare(new java.io.File(root, "_personal"));
+        return p;
+    }
+
+    private String uidOf(Session s) { return s.host ? "host" : PersonalShare.uid(s.device); }
+
+    /** Name of a person the user may send to (connected now, or a remembered device), else null. */
+    private String personName(String uid) {
+        if ("host".equals(uid)) return "Host";
+        for (Session o : sessions.values()) if (!o.host && !o.pending && PersonalShare.uid(o.device).equals(uid)) return o.name;
+        for (String[] k : cfg.knownPeople()) if (k[0].equals(uid)) return k[1];
+        return null;
+    }
+
+    private boolean pshare(Req r, OutputStream out, boolean isHead, boolean get, boolean post, InputStream in, String path) throws IOException {
+        Session s = auth(r, out, isHead);
+        if (s == null) return post && path.equals("/api/pshare/put") ? false : true;
+        boolean big = post && path.equals("/api/pshare/put");
+        if (post && !sameOrigin(r)) { json(out, false, 403, err("origin")); return !big; }
+        PersonalShare ps = pstore();
+        if (ps == null) { json(out, false, 409, err("This host cannot receive files")); return !big; }
+        String me = uidOf(s);
+        if (post && path.equals("/api/pshare/new")) {
+            String to = r.form.get("to"), nm = to == null ? null : personName(to);
+            if (nm == null || to.equals(me)) { json(out, false, 400, err("Choose another person")); return true; }
+            long hrs = 0;
+            try { hrs = Long.parseLong(r.form.get("hours")); } catch (RuntimeException e) { }
+            String label = r.form.get("label");
+            String id = ps.create(me, s.name, to, nm, label == null || label.trim().length() == 0 ? "Shared files" : (label.length() > 80 ? label.substring(0, 80) : label), hrs);
+            cfg.log.add("share", s.name, s.ip, "to " + nm);
+            json(out, false, 200, "{\"ok\":true,\"id\":\"" + id + "\"}");
+            return true;
+        }
+        if (big) {
+            PersonalShare.Meta m = ps.get(r.q.get("id"));
+            java.io.File dest = m == null || !m.from.equals(me) ? null : ps.dest(m.id, r.q.get("rel"));
+            if (dest == null) { json(out, false, 403, err("Not allowed")); return false; }
+            if (ps.root.getUsableSpace() - r.bodyLen < 200L * 1024 * 1024) { json(out, false, 507, err("The host phone is almost full")); return false; }
+            long wrote = 0;
+            boolean complete = false;
+            java.io.FileOutputStream os = new java.io.FileOutputStream(dest);
+            try {
+                byte[] buf = new byte[65536];
+                while (wrote < r.bodyLen) {
+                    int n = in.read(buf, 0, (int) Math.min(buf.length, r.bodyLen - wrote));
+                    if (n < 0) break;
+                    os.write(buf, 0, n);
+                    wrote += n;
+                }
+                complete = wrote == r.bodyLen;
+            } finally {
+                try { os.close(); } catch (IOException ignored) { }
+                if (!complete) dest.delete();
+            }
+            if (!complete) return false;
+            json(out, false, 200, "{\"ok\":true}");
+            return true;
+        }
+        if (get && path.equals("/api/pshare/list")) {
+            StringBuilder sb = new StringBuilder();
+            for (PersonalShare.Meta m : ps.all()) {
+                if (!m.from.equals(me) && !m.to.equals(me)) continue;
+                List<Object[]> fl = ps.files(m.id);
+                long tot = 0;
+                StringBuilder fs = new StringBuilder();
+                for (Object[] f : fl) { tot += (Long) f[1]; fs.append(fs.length() > 0 ? "," : "").append("[").append(Util.q((String) f[0])).append(',').append(f[1]).append(']'); }
+                sb.append(sb.length() > 0 ? "," : "").append("{\"id\":\"").append(m.id).append("\",\"label\":").append(Util.q(m.label)).append(",\"from\":").append(Util.q(m.fromName))
+                        .append(",\"to\":").append(Util.q(m.toName)).append(",\"mine\":").append(m.from.equals(me)).append(",\"created\":").append(m.created)
+                        .append(",\"exp\":").append(m.exp).append(",\"size\":").append(tot).append(",\"files\":[").append(fs).append("]}");
+            }
+            json(out, isHead, 200, "{\"shares\":[" + sb + "]}");
+            return true;
+        }
+        PersonalShare.Meta m = ps.get(r.q.get("id") != null ? r.q.get("id") : r.form == null ? null : r.form.get("id"));
+        if (m == null || (!m.from.equals(me) && !m.to.equals(me))) { json(out, false, 404, err("not found")); return true; }
+        if (post && path.equals("/api/pshare/del")) {
+            ps.delete(m.id);
+            json(out, false, 200, "{\"ok\":true}");
+            return true;
+        }
+        if (get && path.equals("/api/pshare/file")) {
+            java.io.File f = ps.dest(m.id, r.q.get("rel"));
+            if (f == null || !f.isFile()) { json(out, isHead, 404, err("not found")); return true; }
+            String nm = f.getName(), enc = URLEncoder.encode(nm, "UTF-8").replace("+", "%20");
+            out.write(("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + f.length() + "\r\nContent-Disposition: attachment; filename=\"" + ascii(nm)
+                    + "\"; filename*=UTF-8''" + enc + "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n").getBytes(LATIN1));
+            if (isHead) return true;
+            java.io.FileInputStream is = new java.io.FileInputStream(f);
+            try {
+                byte[] buf = new byte[65536];
+                int n;
+                while ((n = is.read(buf)) > 0) out.write(buf, 0, n);
+                out.flush();
+            } catch (IOException ignored) {
+            } finally { is.close(); }
+            return false;
+        }
+        if (get && path.equals("/api/pshare/zip")) {
+            String enc = URLEncoder.encode(m.label + ".zip", "UTF-8").replace("+", "%20");
+            out.write(("HTTP/1.1 200 OK\r\nContent-Type: application/zip\r\nContent-Disposition: attachment; filename=\"share.zip\"; filename*=UTF-8''" + enc
+                    + "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n").getBytes(LATIN1));
+            ZipOutputStream zo = new ZipOutputStream(out);
+            zo.setLevel(1);
+            try {
+                byte[] buf = new byte[65536];
+                for (Object[] f : ps.files(m.id)) {
+                    java.io.File src = ps.dest(m.id, (String) f[0]);
+                    if (src == null) continue;
+                    zo.putNextEntry(new ZipEntry((String) f[0]));
+                    java.io.FileInputStream is = new java.io.FileInputStream(src);
+                    try { int n; while ((n = is.read(buf)) > 0) zo.write(buf, 0, n); } finally { is.close(); }
+                    zo.closeEntry();
+                }
+                zo.finish();
+                out.flush();
+            } catch (IOException ignored) { }
+            return false;
+        }
+        json(out, false, 404, err("not found"));
+        return true;
     }
 
     private int activeCount(Session except) {
@@ -1219,16 +1347,22 @@ public final class MiniServer {
             if (auth(r, out, isHead) == null) return true;
             return avatar(r, out, isHead);
         }
-        if (get && path.equals("/api/people")) { // who is connected right now (names only)
-            if (auth(r, out, isHead) == null) return true;
+        if (get && path.equals("/api/people")) { // who is connected right now, and remembered devices that are away (names and public handles only)
+            Session s = auth(r, out, isHead);
+            if (s == null) return true;
             long now = System.currentTimeMillis();
-            StringBuilder sb = new StringBuilder("[{\"id\":\"host\",\"name\":\"Host\",\"host\":true}");
+            java.util.HashSet<String> seen = new java.util.HashSet<String>();
+            StringBuilder sb = new StringBuilder("[{\"uid\":\"host\",\"name\":\"Host\",\"host\":true}");
             for (Session o : sessions.values())
-                if (!o.host && !o.pending && now - o.lastSeen < ACTIVE_MS)
-                    sb.append(",{\"id\":").append(Util.q(o.id)).append(",\"name\":").append(Util.q(o.name)).append(",\"host\":false}");
-            json(out, isHead, 200, "{\"people\":" + sb + "]}");
+                if (!o.host && !o.pending && now - o.lastSeen < ACTIVE_MS && seen.add(PersonalShare.uid(o.device)))
+                    sb.append(",{\"uid\":").append(Util.q(PersonalShare.uid(o.device))).append(",\"name\":").append(Util.q(o.name)).append(",\"host\":false}");
+            StringBuilder aw = new StringBuilder();
+            for (String[] k : cfg.knownPeople())
+                if (seen.add(k[0])) aw.append(aw.length() > 0 ? "," : "").append("{\"uid\":").append(Util.q(k[0])).append(",\"name\":").append(Util.q(k[1])).append('}');
+            json(out, isHead, 200, "{\"me\":" + Util.q(s.host ? "host" : PersonalShare.uid(s.device)) + ",\"people\":" + sb + "],\"away\":[" + aw + "]}");
             return true;
         }
+        if (path.startsWith("/api/pshare/")) return pshare(r, out, isHead, get, post, in, path);
         if (get && path.equals("/api/rooms")) {
             Session s = auth(r, out, isHead);
             if (s == null) return true;

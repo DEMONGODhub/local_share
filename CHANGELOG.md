@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.90.0** - Personal share (versionCode 179).
+  - Control Room has a new "Send to a person" section: pick a connected person (or a remembered device that is away), choose files or a whole folder, name it, choose how long to keep it (until deleted / 1 h / 1 day / 7 days) and send. The other person sees it under "Shared with you and by you" and can download single files or a ZIP; either side can delete it. New `pshare.js` v1.
+  - Server: new `PersonalShare.java` (one folder per share with a small `.meta` file, stored under the host's inbox in `_personal`, never visible in the shared folders) and endpoints `/api/pshare/new|put|list|file|zip|del`. Only the sender and the receiver can read, change or delete a share; paths are checked (no `..`, no hidden names, depth 12). No size limit, but uploads stop if the host phone would drop under 200 MB free. `GET /api/people` now returns `me`, a public handle `uid` per person and an `away` list of remembered devices; the real device id is never sent to other guests.
+  - Tests: Harness 447 passed, 0 failed (12 new for sharing, people handle, path safety, access control). Playwright with 2 guests: folder sent, listed on both sides, ZIP downloaded.
+  - Uncompiled: nothing new in Kotlin (it uses the existing host inbox folder).
 - **v2.89.9** - Layout fix and online people (versionCode 178).
   - Fixed: the round music button covered the chat message box and the Send button (and other bottom bars). While a workspace is open it now sits 88 px above the bottom (`ux.css` v30). Idle bars now look like an equalizer, not dots.
   - New: `GET /api/people` lists who is connected (host + active guests, names only). The chat panel shows them as chips; the left sidebar shows an "Online - N" list (`app.js` v26, `side.js` v6, `index.html` `#chpp`).

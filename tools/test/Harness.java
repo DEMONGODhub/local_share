@@ -301,6 +301,28 @@ public class Harness {
         check("people without login -> 401", req("GET", "/api/people", null, null).code == 401);
         Res pe = req("GET", "/api/people", t1, null);
         check("people lists host and guests", pe.code == 200 && pe.text().contains("\"host\":true") && pe.text().contains("\"name\""));
+        System.out.println("== personal share");
+        int oldMax = cfg.maxClients;
+        cfg.maxClients = 10;
+        String tb = login("bob-device-1", "pw123", "Bob"), tc = login("cat-device-1", "pw123", "Cat");
+        String O2 = "http://127.0.0.1:" + port;
+        String bobUid = java.util.regex.Pattern.compile("\"uid\":\"([0-9a-f]+)\",\"name\":\"Bob\"").matcher(req("GET", "/api/people", t1, null).text()).results().map(m -> m.group(1)).findFirst().orElse("");
+        check("people shows Bob's handle (not his device id)", bobUid.length() == 12 && !req("GET", "/api/people", t1, null).text().contains("bob-device-1"));
+        Res nw = req("POST", "/api/pshare/new", t1, "to=" + bobUid + "&label=Holiday&hours=24", "Origin", O2);
+        String sid = java.util.regex.Pattern.compile("\"id\":\"([0-9a-f]{12})\"").matcher(nw.text()).results().map(m -> m.group(1)).findFirst().orElse("");
+        check("Alice starts a share to Bob", nw.code == 200 && sid.length() == 12);
+        byte[] pic = rnd(5000);
+        check("Alice adds a file in a sub-folder", postBin("/api/pshare/put?id=" + sid + "&rel=trip/a%20pic.bin", t1, pic, O2) == 200);
+        check("a path that climbs out is refused", postBin("/api/pshare/put?id=" + sid + "&rel=../x.bin", t1, pic, O2) == 403);
+        check("Bob cannot add to Alice's share", postBin("/api/pshare/put?id=" + sid + "&rel=b.bin", tb, pic, O2) == 403);
+        check("Bob sees the share", req("GET", "/api/pshare/list", tb, null).text().contains("Holiday"));
+        check("Cat does not see it", !req("GET", "/api/pshare/list", tc, null).text().contains("Holiday"));
+        check("Bob downloads the file", java.util.Arrays.equals(req("GET", "/api/pshare/file?id=" + sid + "&rel=trip/a%20pic.bin", tb, null).body, pic));
+        check("Cat cannot download it", req("GET", "/api/pshare/file?id=" + sid + "&rel=trip/a%20pic.bin", tc, null).code == 404);
+        check("zip works for Bob", req("GET", "/api/pshare/zip?id=" + sid, tb, null).code == 200);
+        check("Cat cannot delete it", req("POST", "/api/pshare/del", tc, "id=" + sid, "Origin", O2).code == 404);
+        check("Bob deletes it", req("POST", "/api/pshare/del", tb, "id=" + sid, "Origin", O2).code == 200 && !req("GET", "/api/pshare/list", t1, null).text().contains("Holiday"));
+        cfg.maxClients = oldMax;
         Res sg = req("GET", "/api/songs?fresh=1", t1, null);
         for (int i = 0; i < 40 && !sg.text().contains("\"done\":true"); i++) { Thread.sleep(200); sg = req("GET", "/api/songs", t1, null); }
         check("scan finds mp3 and m4b inside subfolders", sg.code == 200 && sg.text().contains("\"done\":true") && sg.text().contains("Main/a.mp3") && sg.text().contains("Main/docs/deep song.m4b"));
