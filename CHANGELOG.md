@@ -2,6 +2,10 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.89.9** - Layout fix and online people (versionCode 178).
+  - Fixed: the round music button covered the chat message box and the Send button (and other bottom bars). While a workspace is open it now sits 88 px above the bottom (`ux.css` v30). Idle bars now look like an equalizer, not dots.
+  - New: `GET /api/people` lists who is connected (host + active guests, names only). The chat panel shows them as chips; the left sidebar shows an "Online - N" list (`app.js` v26, `side.js` v6, `index.html` `#chpp`).
+  - Tests: Harness 435 passed (2 new); Playwright with 2 guests: both lists show Host, Alice, Bob, button clears the composer.
 - **v2.89.8** - Music side panel tools fit (versionCode 177, web only, `ws.js` v37).
   - The Sleep timer and Equalizer boxes were fixed at 520 px wide, so chips ran past the 380 px panel. In the docked panel they now use the panel width, chips wrap and centre, and the EQ sliders stretch with fixed-width labels.
   - Checked with Playwright at 1366x768 (box right edge 1344, panel 1366, no overflow).

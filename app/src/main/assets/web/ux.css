@@ -154,3 +154,10 @@ html[data-low] *{backdrop-filter:none!important}
 html[data-os=ios] .vmenu{background:rgba(24,24,26,.96)}
 #menu{z-index:95}
 #fab{visibility:hidden!important;pointer-events:none}
+
+#chpp{flex:none;display:flex;gap:6px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--outline);scrollbar-width:none}#chpp:empty{display:none}
+#chpp .pp{flex:none;padding:4px 10px;border-radius:14px;background:var(--surface2);font-size:12px;font-weight:600;white-space:nowrap}#chpp .pp.me{color:var(--primary)}
+#sbn .sbp{display:flex;align-items:center;gap:10px;padding:6px 14px;font-size:13px;color:var(--text)}#sbn .sbp i{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:none}#sbn .sbp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the round music button sits above a bottom bar (chat box, editor, player) when a workspace is open */
+body:has(#ws:not(.hide)) #mp{bottom:max(88px,calc(env(safe-area-inset-bottom) + 76px))}
+#mp .eq i:nth-child(1){height:45%}#mp .eq i:nth-child(2){height:90%}#mp .eq i:nth-child(3){height:60%}#mp .eq i:nth-child(4){height:100%}

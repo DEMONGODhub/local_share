@@ -1219,6 +1219,16 @@ public final class MiniServer {
             if (auth(r, out, isHead) == null) return true;
             return avatar(r, out, isHead);
         }
+        if (get && path.equals("/api/people")) { // who is connected right now (names only)
+            if (auth(r, out, isHead) == null) return true;
+            long now = System.currentTimeMillis();
+            StringBuilder sb = new StringBuilder("[{\"id\":\"host\",\"name\":\"Host\",\"host\":true}");
+            for (Session o : sessions.values())
+                if (!o.host && !o.pending && now - o.lastSeen < ACTIVE_MS)
+                    sb.append(",{\"id\":").append(Util.q(o.id)).append(",\"name\":").append(Util.q(o.name)).append(",\"host\":false}");
+            json(out, isHead, 200, "{\"people\":" + sb + "]}");
+            return true;
+        }
         if (get && path.equals("/api/rooms")) {
             Session s = auth(r, out, isHead);
             if (s == null) return true;

@@ -298,6 +298,9 @@ public class Harness {
 
         System.out.println("== audio scan");
         check("songs without login -> 401", req("GET", "/api/songs", null, null).code == 401);
+        check("people without login -> 401", req("GET", "/api/people", null, null).code == 401);
+        Res pe = req("GET", "/api/people", t1, null);
+        check("people lists host and guests", pe.code == 200 && pe.text().contains("\"host\":true") && pe.text().contains("\"name\""));
         Res sg = req("GET", "/api/songs?fresh=1", t1, null);
         for (int i = 0; i < 40 && !sg.text().contains("\"done\":true"); i++) { Thread.sleep(200); sg = req("GET", "/api/songs", t1, null); }
         check("scan finds mp3 and m4b inside subfolders", sg.code == 200 && sg.text().contains("\"done\":true") && sg.text().contains("Main/a.mp3") && sg.text().contains("Main/docs/deep song.m4b"));

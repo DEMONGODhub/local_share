@@ -144,6 +144,8 @@ function chAdd(m){
   if(near||mine)l.scrollTop=l.scrollHeight;
   while(l.children.length>200)l.removeChild(l.firstChild);
 }
+let chPp=0,chOn=-1;
+function paintPeople(){const b=$("#chpp");if(!b)return;b.innerHTML="";(window.PEOPLE||[]).forEach(u=>{const s=document.createElement("span");s.className="pp"+(u.name===ME.name?" me":"");s.textContent=(u.host?"★ ":"")+u.name+(u.name===ME.name?" (you)":"");b.appendChild(s)})}
 async function chPoll(){
   const r=await J("/api/chat?after="+chLast);if(!r.ok)return;
   if(r.d.last<chLast||(chGen>=0&&(r.d.gen|0)!==chGen)){$("#chl").innerHTML="";chLast=0;chFirst=true;chGen=r.d.gen|0;return chPoll()} // cleared, or a message was removed
@@ -152,6 +154,7 @@ async function chPoll(){
   chLast=r.d.last;
   if(chFirst)chFirst=false;else if(n){chBeep();if(!chOpen){chUnread+=n;chBadge()}}
   $("#chwho").textContent=r.d.online+" online";
+  if(!(chPp++%4)||r.d.online!==chOn){chOn=r.d.online;const q=await J("/api/people");if(q.ok){window.PEOPLE=q.d.people;paintPeople();document.dispatchEvent(new Event("ls:people"))}}
   $("#chsl").hidden=!chMod;if(chMod&&document.activeElement!==$("#chsl"))$("#chsl").value=String(r.d.slow);
 }
 function chDock(){const d=chOpen&&innerWidth>=900&&!$("#scr").classList.contains("hide");$("#chat").classList.toggle("dock",d);$("#scr").classList.toggle("dock",d);try{zApply()}catch(e){}}
