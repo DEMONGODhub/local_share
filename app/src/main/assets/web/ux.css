@@ -161,7 +161,13 @@ html[data-os=ios] .vmenu{background:rgba(24,24,26,.96)}
 /* the round music button sits above a bottom bar (chat box, editor, player) when a workspace is open */
 body:has(#ws:not(.hide)) #mp{bottom:max(88px,calc(env(safe-area-inset-bottom) + 76px))}
 #mp .eq i:nth-child(1){height:45%}#mp .eq i:nth-child(2){height:90%}#mp .eq i:nth-child(3){height:60%}#mp .eq i:nth-child(4){height:100%}
-#psh select,#psh input[type=text],#psh #psl{width:100%;box-sizing:border-box;margin:4px 0;height:38px;border-radius:10px;border:1px solid var(--outline);background:var(--bg);color:var(--text);padding:0 10px;font:inherit}
-#psh .psb{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}#psh .psb .btn{cursor:pointer}
-#psh .psc{border:1px solid var(--outline);border-radius:12px;padding:10px;margin:8px 0;background:var(--surface2)}#psh .pst2{display:flex;flex-direction:column;gap:2px}#psh .psa{display:flex;gap:8px;margin:8px 0}
-#psh .psf2{display:flex;flex-direction:column;gap:2px;max-height:120px;overflow:auto;font-size:12px}#psh .psf2 a{color:var(--primary);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Control Room: one widget per action */
+#snd .crh{display:flex;align-items:center}#snd .crh b{flex:1;font-size:17px}
+#snd .crg{display:grid;gap:12px;grid-template-columns:1fr}
+#snd.inws{max-width:980px!important}#snd.inws .crg{display:block;columns:290px 3;column-gap:12px}#snd.inws .cr{break-inside:avoid;margin-bottom:12px}
+.cr{background:var(--surface2);border:1px solid var(--outline);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.cr h4{margin:0 0 2px;font-size:15px}.cr .crb{display:flex;flex-direction:column;gap:8px}
+.cr select,.cr input[type=text],.cr #psl,.cr #lvl{width:100%;box-sizing:border-box;height:40px;border-radius:12px;border:1px solid var(--outline);background:var(--bg);color:var(--text);padding:0 12px;font:inherit}
+.cr .psb{display:flex;gap:8px;flex-wrap:wrap}.cr .psb .btn{cursor:pointer}
+.cr .psc{border:1px solid var(--outline);border-radius:12px;padding:10px;background:var(--bg)}.cr .pst2{display:flex;flex-direction:column;gap:2px}.cr .psa{display:flex;gap:8px;margin:8px 0 4px}
+.cr .psf2{display:flex;flex-direction:column;gap:2px;max-height:120px;overflow:auto;font-size:12px}.cr .psf2 a{color:var(--primary);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

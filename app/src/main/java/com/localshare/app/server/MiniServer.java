@@ -657,7 +657,7 @@ public final class MiniServer {
             } catch (NumberFormatException e) {
                 return null;
             }
-            if (len >= 0 && r.method.equals("POST") && (r.path.equals("/api/upload") || r.path.equals("/api/inbox") || r.path.equals("/api/save") || r.path.equals("/api/avatar") || r.path.equals("/api/chat/img") || r.path.equals("/api/pshare/put"))) {
+            if (len >= 0 && r.method.equals("POST") && (r.path.equals("/api/upload") || r.path.equals("/api/inbox") || r.path.equals("/api/save") || r.path.equals("/api/avatar") || r.path.equals("/api/chat/img") || r.path.equals("/api/pshare/put") || r.path.equals("/api/live/reg") || r.path.equals("/api/live/feed"))) {
                 r.bodyLen = len;
                 return r;
             }
@@ -739,6 +739,123 @@ public final class MiniServer {
             return null;
         }
         return s;
+    }
+
+    private final LiveShare liveStore = new LiveShare();
+
+    private boolean live(Req r, OutputStream out, boolean isHead, boolean get, boolean post, InputStream in, String path) throws IOException {
+        Session s = auth(r, out, isHead);
+        boolean big = post && (path.equals("/api/live/reg") || path.equals("/api/live/feed"));
+        if (s == null) return !big;
+        if (post && !sameOrigin(r)) { json(out, false, 403, err("origin")); return !big; }
+        String me = uidOf(s);
+        if (big && path.equals("/api/live/reg")) {
+            if (r.bodyLen > 4L * 1024 * 1024) { json(out, false, 413, err("Too many files")); return false; }
+            byte[] b = new byte[(int) r.bodyLen];
+            int o = 0;
+            while (o < b.length) { int k = in.read(b, o, b.length - o); if (k < 0) return false; o += k; }
+            int mine = 0;
+            for (LiveShare.Share x : liveStore.live()) if (x.owner.equals(me)) mine++;
+            List<Object[]> files = LiveShare.parse(new String(b, java.nio.charset.Charset.forName("UTF-8")));
+            if (files.isEmpty() || mine >= 5) { json(out, false, 400, err(mine >= 5 ? "Stop one of your shares first" : "No files")); return true; }
+            String label = r.q.get("label");
+            label = label == null || label.trim().length() == 0 ? "Shared folder" : (label.length() > 80 ? label.substring(0, 80) : label);
+            LiveShare.Share x = liveStore.add(me, s.name, label.replace('\n', ' '), files);
+            cfg.log.add("live", s.name, s.ip, x.label);
+            json(out, false, 200, "{\"ok\":true,\"id\":\"" + x.id + "\"}");
+            return true;
+        }
+        if (big) { // /api/live/feed: the owner's browser sends the bytes of one requested file
+            LiveShare.Pipe p = liveStore.pipes.get(r.q.get("req"));
+            if (p == null || !p.share.owner.equals(me) || p.size != r.bodyLen) { json(out, false, 403, err("Not allowed")); return false; }
+            p.arrived.countDown();
+            try {
+                if (!p.ready.await(20, java.util.concurrent.TimeUnit.SECONDS) || p.failed) return false;
+                OutputStream dl = p.out;
+                byte[] buf = new byte[65536];
+                long left = p.size;
+                while (left > 0) {
+                    int n = in.read(buf, 0, (int) Math.min(buf.length, left));
+                    if (n < 0) { p.failed = true; return false; }
+                    try { dl.write(buf, 0, n); } catch (IOException e) { p.failed = true; json(out, false, 499, err("The downloader left")); return false; }
+                    left -= n;
+                }
+                try { dl.flush(); } catch (IOException e) { p.failed = true; }
+            } catch (InterruptedException e) {
+                p.failed = true;
+                return false;
+            } finally {
+                p.done.countDown();
+                liveStore.pipes.remove(p.id);
+            }
+            json(out, false, 200, "{\"ok\":true}");
+            return true;
+        }
+        if (get && path.equals("/api/live/list")) {
+            StringBuilder sb = new StringBuilder();
+            for (LiveShare.Share x : liveStore.live()) {
+                StringBuilder fs = new StringBuilder();
+                long tot = 0;
+                for (Object[] f : x.files) { tot += (Long) f[1]; fs.append(fs.length() > 0 ? "," : "").append('[').append(Util.q((String) f[0])).append(',').append(f[1]).append(']'); }
+                sb.append(sb.length() > 0 ? "," : "").append("{\"id\":\"").append(x.id).append("\",\"label\":").append(Util.q(x.label)).append(",\"owner\":").append(Util.q(x.ownerName))
+                        .append(",\"mine\":").append(x.owner.equals(me)).append(",\"size\":").append(tot).append(",\"files\":[").append(fs).append("]}");
+            }
+            json(out, isHead, 200, "{\"shares\":[" + sb + "]}");
+            return true;
+        }
+        LiveShare.Share x = liveStore.shares.get(r.q.get("id") != null ? r.q.get("id") : r.form == null ? null : r.form.get("id"));
+        if (x == null) { json(out, false, 404, err("This share has ended")); return true; }
+        if (post && path.equals("/api/live/stop")) {
+            if (!x.owner.equals(me)) { json(out, false, 403, err("Not allowed")); return true; }
+            liveStore.shares.remove(x.id);
+            json(out, false, 200, "{\"ok\":true}");
+            return true;
+        }
+        if (get && path.equals("/api/live/poll")) { // the owner's page waits here for someone to ask for a file
+            if (!x.owner.equals(me)) { json(out, false, 403, err("Not allowed")); return true; }
+            x.seen = System.currentTimeMillis();
+            StringBuilder sb = new StringBuilder();
+            try {
+                LiveShare.Pipe p = x.queue.poll(20, java.util.concurrent.TimeUnit.SECONDS);
+                while (p != null && sb.length() < 2000) {
+                    sb.append(sb.length() > 0 ? "," : "").append("{\"r\":\"").append(p.id).append("\",\"rel\":").append(Util.q(p.rel)).append(",\"size\":").append(p.size).append('}');
+                    p = x.queue.poll();
+                }
+            } catch (InterruptedException e) { }
+            x.seen = System.currentTimeMillis();
+            json(out, false, 200, "{\"reqs\":[" + sb + "]}");
+            return true;
+        }
+        if (get && path.equals("/api/live/file")) {
+            String rel = r.q.get("rel");
+            long size = rel == null ? -1 : x.size(rel);
+            if (size < 0) { json(out, isHead, 404, err("not found")); return true; }
+            String nm = rel.substring(rel.lastIndexOf('/') + 1), enc = URLEncoder.encode(nm, "UTF-8").replace("+", "%20");
+            String head = "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: " + size + "\r\nContent-Disposition: attachment; filename=\"" + ascii(nm)
+                    + "\"; filename*=UTF-8''" + enc + "\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n";
+            if (isHead) { out.write(head.getBytes(LATIN1)); return true; }
+            if (x.owner.equals(me)) { json(out, false, 400, err("That file is on your own device")); return true; }
+            LiveShare.Pipe p = liveStore.request(x, rel, size);
+            try {
+                if (!p.arrived.await(20, java.util.concurrent.TimeUnit.SECONDS)) {
+                    liveStore.pipes.remove(p.id);
+                    json(out, false, 504, err("The owner's device did not answer. Their page may be asleep."));
+                    return true;
+                }
+                p.out = out;
+                try { out.write(head.getBytes(LATIN1)); } catch (IOException e) { p.failed = true; }
+                p.ready.countDown();
+                while (!p.done.await(5, java.util.concurrent.TimeUnit.SECONDS)) if (System.currentTimeMillis() - x.seen > 3 * LiveShare.ALIVE_MS) { p.failed = true; break; }
+            } catch (InterruptedException e) {
+                p.failed = true;
+            } finally {
+                liveStore.pipes.remove(p.id);
+            }
+            if (!s.host) cfg.log.add("live-get", s.name, s.ip, rel);
+            return false;
+        }
+        json(out, false, 404, err("not found"));
+        return true;
     }
 
     private volatile PersonalShare pshareStore;
@@ -1362,6 +1479,7 @@ public final class MiniServer {
             json(out, isHead, 200, "{\"me\":" + Util.q(s.host ? "host" : PersonalShare.uid(s.device)) + ",\"people\":" + sb + "],\"away\":[" + aw + "]}");
             return true;
         }
+        if (path.startsWith("/api/live/")) return live(r, out, isHead, get, post, in, path);
         if (path.startsWith("/api/pshare/")) return pshare(r, out, isHead, get, post, in, path);
         if (get && path.equals("/api/rooms")) {
             Session s = auth(r, out, isHead);

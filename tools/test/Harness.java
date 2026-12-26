@@ -20,6 +20,17 @@ public class Harness {
     static class Res { int code; byte[] body; Map<String, List<String>> h; String text() { return new String(body); }
         String head(String k) { List<String> v = h.get(k); return v == null ? "" : v.get(0); } }
 
+    static Res rawPost(String path, String cookie, byte[] body, String origin) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + port + path).openConnection();
+        c.setRequestMethod("POST");
+        c.setRequestProperty("Cookie", "ls_token=" + cookie);
+        c.setRequestProperty("Origin", origin);
+        c.setDoOutput(true);
+        c.setFixedLengthStreamingMode(body.length);
+        c.getOutputStream().write(body);
+        return read(c);
+    }
+
     /** POST raw bytes (a chat picture); returns the status code. */
     static int postBin(String path, String cookie, byte[] body, String origin) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL("http://127.0.0.1:" + port + path).openConnection();
@@ -323,6 +334,31 @@ public class Harness {
         check("Cat cannot delete it", req("POST", "/api/pshare/del", tc, "id=" + sid, "Origin", O2).code == 404);
         check("Bob deletes it", req("POST", "/api/pshare/del", tb, "id=" + sid, "Origin", O2).code == 200 && !req("GET", "/api/pshare/list", t1, null).text().contains("Holiday"));
         cfg.maxClients = oldMax;
+        int oldMax2 = cfg.maxClients;
+        System.out.println("== live share (files stay on the owner's device)");
+        cfg.maxClients = 10;
+        byte[] big = rnd(300000);
+        Res rg = rawPost("/api/live/reg?label=Mine", tb, ("docs/big.bin\t" + big.length + "\n../evil\t5\n").getBytes("UTF-8"), O2);
+        String lid = java.util.regex.Pattern.compile("\"id\":\"([0-9a-f]{12})\"").matcher(rg.text()).results().map(m -> m.group(1)).findFirst().orElse("");
+        check("Bob shares a folder live", rg.code == 200 && lid.length() == 12);
+        String ll = req("GET", "/api/live/list", t1, null).text();
+        check("Alice sees it, without the unsafe path", ll.contains("docs/big.bin") && !ll.contains("evil"));
+        check("Alice cannot stop Bob's share", req("POST", "/api/live/stop", t1, "id=" + lid, "Origin", O2).code == 403);
+        final String fLid = lid;
+        final String[] seen = {null};
+        Thread owner = new Thread(() -> { try {
+            Res pl = req("GET", "/api/live/poll?id=" + fLid, tb, null);
+            java.util.regex.Matcher mm = java.util.regex.Pattern.compile("\"r\":\"([0-9a-f]+)\"").matcher(pl.text());
+            if (mm.find()) { seen[0] = mm.group(1); rawPost("/api/live/feed?req=" + seen[0], tb, big, O2); }
+        } catch (Exception e) { e.printStackTrace(); } });
+        owner.start();
+        Res dl = req("GET", "/api/live/file?id=" + lid + "&rel=docs/big.bin", t1, null);
+        owner.join(5000);
+        check("Alice downloads Bob's file through the host", dl.code == 200 && java.util.Arrays.equals(dl.body, big));
+        check("a file that is not listed is 404", req("GET", "/api/live/file?id=" + lid + "&rel=secret.txt", t1, null).code == 404);
+        check("Cat gets a clean error when the owner does not answer", req("GET", "/api/live/file?id=" + lid + "&rel=docs/big.bin", tc, null, "X-T", "1").code == 504);
+        check("Bob stops sharing", req("POST", "/api/live/stop", tb, "id=" + lid, "Origin", O2).code == 200 && !req("GET", "/api/live/list", t1, null).text().contains("big.bin"));
+        cfg.maxClients = oldMax2;
         Res sg = req("GET", "/api/songs?fresh=1", t1, null);
         for (int i = 0; i < 40 && !sg.text().contains("\"done\":true"); i++) { Thread.sleep(200); sg = req("GET", "/api/songs", t1, null); }
         check("scan finds mp3 and m4b inside subfolders", sg.code == 200 && sg.text().contains("\"done\":true") && sg.text().contains("Main/a.mp3") && sg.text().contains("Main/docs/deep song.m4b"));
