@@ -49,6 +49,7 @@ function build(){
 }
 function open(){build();A.on=true;root.classList.remove("hide");menu()}
 window.arcOpen=open;window.arcClose=()=>close();
+window.arcPlay=(id,code)=>{open();play(id,code)};window.arcGames=()=>GAMES.filter(g=>g.c==="room"&&!lst("gamesOff").includes(g.id)).map(g=>({id:g.id,n:g.n,ic:g.ic}));
 function close(){leaveGame();A.on=false;if(root)root.classList.add("hide")}
 const lst=k=>((INFO&&INFO[k])||"").split(",");
 function menu(){

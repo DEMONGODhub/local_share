@@ -359,6 +359,14 @@ public class Harness {
         check("Cat gets a clean error when the owner does not answer", req("GET", "/api/live/file?id=" + lid + "&rel=docs/big.bin", tc, null, "X-T", "1").code == 504);
         check("Bob stops sharing", req("POST", "/api/live/stop", tb, "id=" + lid, "Origin", O2).code == 200 && !req("GET", "/api/live/list", t1, null).text().contains("big.bin"));
         cfg.maxClients = oldMax2;
+        System.out.println("== game invites");
+        check("people carries avatar id for guests", req("GET", "/api/people", t1, null).text().contains("\"av\":"));
+        check("invite to a person who is not here is refused", req("POST", "/api/invite", t1, "to=ffffffffffff&game=chess&code=AB12", "Origin", O2).code == 400);
+        check("a bad game name is refused", req("POST", "/api/invite", t1, "to=" + bobUid + "&game=../x&code=AB12", "Origin", O2).code == 400);
+        check("Alice invites Bob to chess", req("POST", "/api/invite", t1, "to=" + bobUid + "&game=chess&code=AB12", "Origin", O2).code == 200);
+        String iv = req("GET", "/api/invites", tb, null).text();
+        check("Bob gets it once", iv.contains("\"game\":\"chess\"") && iv.contains("AB12") && req("GET", "/api/invites", tb, null).text().equals("{\"invites\":[]}"));
+        check("Cat gets nothing", req("GET", "/api/invites", tc, null).text().equals("{\"invites\":[]}"));
         Res sg = req("GET", "/api/songs?fresh=1", t1, null);
         for (int i = 0; i < 40 && !sg.text().contains("\"done\":true"); i++) { Thread.sleep(200); sg = req("GET", "/api/songs", t1, null); }
         check("scan finds mp3 and m4b inside subfolders", sg.code == 200 && sg.text().contains("\"done\":true") && sg.text().contains("Main/a.mp3") && sg.text().contains("Main/docs/deep song.m4b"));

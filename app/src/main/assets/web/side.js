@@ -36,9 +36,7 @@ function drawNav(){
     if(g!==last){last=g;n.insertAdjacentHTML("beforeend",'<div class="sbt">'+g+"</div>")}
     const b=D.createElement("button");b.className="sbi";b.title=t;b.innerHTML=ic(i)+"<span>"+t+"</span>";const bd=tg.querySelector("b");if(bd)b.insertAdjacentHTML("beforeend","<em>"+bd.textContent+"</em>");
     b.onclick=()=>{if(sel==="#brand"&&window.WS&&WS.visible&&WS.visible()){WS.hide()}else tg.click();if(!pinned)show(false)};n.appendChild(b)});
-  const pl=window.PEOPLE||[];if(pl.length){n.insertAdjacentHTML("beforeend",'<div class="sbt">Online · '+pl.length+"</div>");pl.slice(0,12).forEach(u=>{const d=D.createElement("div");d.className="sbp";d.innerHTML="<i></i><span></span>";d.lastChild.textContent=(u.host?"★ ":"")+u.name;n.appendChild(d)})}
 }
-document.addEventListener("ls:people",()=>{try{drawNav()}catch(e){}});
 function drawWs(){
   const w=Q("#sbw"),S=window.WS&&WS.state?WS.state():null;w.innerHTML="";
   if(!S)return;

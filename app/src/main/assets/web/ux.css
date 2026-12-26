@@ -171,3 +171,16 @@ body:has(#ws:not(.hide)) #mp{bottom:max(88px,calc(env(safe-area-inset-bottom) + 
 .cr .psb{display:flex;gap:8px;flex-wrap:wrap}.cr .psb .btn{cursor:pointer}
 .cr .psc{border:1px solid var(--outline);border-radius:12px;padding:10px;background:var(--bg)}.cr .pst2{display:flex;flex-direction:column;gap:2px}.cr .psa{display:flex;gap:8px;margin:8px 0 4px}
 .cr .psf2{display:flex;flex-direction:column;gap:2px;max-height:120px;overflow:auto;font-size:12px}.cr .psf2 a{color:var(--primary);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Live now */
+#lvp{position:fixed;right:16px;bottom:16px;width:min(380px,calc(100% - 32px));max-height:80vh;overflow:auto;background:var(--surface);border:1px solid var(--outline);border-radius:20px;z-index:81;padding:14px;display:grid;gap:10px;box-shadow:var(--shadow)}#lvp.hide{display:none}
+#lvp.inws{max-width:980px!important;position:static;margin:0 auto;width:100%;box-sizing:border-box;align-content:start;padding:20px 16px;border:0;box-shadow:none;background:transparent;max-height:none}
+#lvp .crh{display:flex;align-items:center}#lvp .crh b{flex:1;font-size:17px}
+.lvs{align-items:flex-start}.lvh{display:flex;align-items:baseline;gap:8px}.lvh b{font-size:40px;line-height:1}.lvh span{color:var(--muted,#999)}
+.lvst{display:flex}.lvst .lvav{width:36px;height:36px;margin-right:-8px;border:2px solid var(--surface2)}
+.lvg{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.lvc{background:var(--surface2);border:1px solid var(--outline);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}.lvc.me{border-color:var(--primary)}
+.lvt{display:flex;align-items:center;gap:12px}.lvn{display:flex;flex-direction:column;min-width:0;flex:1}.lvn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvn small{color:var(--muted,#999)}
+.lvav{width:52px;height:52px;border-radius:50%;object-fit:cover;background:var(--bg);flex:none}.lvd{width:10px;height:10px;border-radius:50%;background:#3ddc84;flex:none}
+.lva{display:flex;gap:8px;flex-wrap:wrap}.lva .btn{height:36px;padding:0 14px;font-size:13px}
+.lvinv{display:flex;gap:8px}.lvinv select{flex:1;min-width:0;height:36px;border-radius:12px;border:1px solid var(--outline);background:var(--bg);color:var(--text);padding:0 8px;font:inherit}
+.lvtoast{position:fixed;left:16px;bottom:16px;z-index:120;background:var(--surface);border:1px solid var(--primary);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);max-width:min(340px,calc(100% - 32px))}

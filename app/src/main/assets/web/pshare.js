@@ -45,7 +45,7 @@ async function people(){
   const r=await J("/api/people");if(!r.ok)return;me=r.d.me;const s=Q("#pst"),keep=s.value;s.innerHTML="";
   const add=(u,away)=>{if(u.uid===me)return;const o=el("option","",u.name+(u.host?" (host)":"")+(away?" - away, gets it later":""));o.value=u.uid;s.appendChild(o)};
   if(!r.d.people.concat(r.d.away).some(u=>u.uid!==me)){const o=el("option","","No one else is connected");o.value="";s.appendChild(o)}
-  r.d.people.forEach(u=>add(u,0));r.d.away.forEach(u=>add(u,1));if(keep)s.value=keep;pick(picked)
+  r.d.people.forEach(u=>add(u,0));r.d.away.forEach(u=>add(u,1));if(keep)s.value=keep;if(window.psTo&&[...s.options].some(o=>o.value===window.psTo)){s.value=window.psTo;window.psTo=null}pick(picked)
 }
 Q("#psg").onclick=async()=>{
   if(busy||!picked.length)return;busy=true;const st=Q("#pss");Q("#psg").disabled=true;
@@ -75,8 +75,6 @@ async function list(){
     links(d,"/api/pshare/file?id="+s.id+"&rel=",s.files);w.appendChild(d)});
   if(!n)w.appendChild(el("small","hint","Nothing shared yet."))
 }
-const lk=el("button","","Live");lk.id="lvlink";lk.style.display="none";document.body.appendChild(lk);   // the sidebar "Live" row clicks this: open the Control Room at the live widgets
-lk.onclick=()=>{if(box.classList.contains("hide")){const b=document.querySelector("#snb");if(b)b.click()}setTimeout(()=>{const w=document.querySelector("#cri");if(w)w.scrollIntoView({behavior:"smooth",block:"start"})},350)};
 let tm=0;const tick=()=>{if(box.classList.contains("hide")){clearInterval(tm);tm=0;return}people();list()};
 new MutationObserver(()=>{if(!box.classList.contains("hide")&&!tm){tick();tm=setInterval(tick,4000)}}).observe(box,{attributes:true,attributeFilter:["class"]});
 })();

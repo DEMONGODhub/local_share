@@ -2,6 +2,13 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.92.0** - Live panel with people and game invites (versionCode 182, web + server).
+  - Sidebar More > Live now opens a "Live now" panel: how many people are live, their pictures, and one card per person (host included) with buttons: Send files (opens the Control Room with that person already chosen), Chat (starts a message to them), Invite to a game (pick a room game and send it). Your own card has Share my files and Play games. New `live.js` v1, `ux.css` v34.
+  - Removed the "Online" list from the sidebar (`side.js` v8).
+  - Invites: `POST /api/invite` (to, game, code; validated, max 5 waiting per person) and `GET /api/invites` (each delivered once, dropped after 3 minutes). The receiver sees a popup "X invites you to play" with Join, which opens that game room with the same code (`party.js` v8 `arcPlay`/`arcGames`).
+  - `/api/people` now also returns each guest's `id` and `av` so pictures show (cats, dogs and uploaded photos).
+  - Fixed: `AV.sync` was looked up on `window`, but `AV` is a const (`app.js` v27).
+  - Tests: Harness 460 passed, 0 failed (6 new for people pictures and invites). Playwright with 2 guests: Live cards and pictures show, invite popup arrives on the other guest with Join.
 - **v2.91.1** - "Live" in the sidebar (versionCode 181, web only).
   - New "Live" row in the More group, above Help. It opens the Control Room at the live and shared widgets (`side.js` v7 new icon + NAV entry, `pshare.js` v3 hidden `#lvlink` click proxy).
   - Checked with Playwright: row order Files, Chat, Control Room, Play games, Live, Help; click opens the Control Room.

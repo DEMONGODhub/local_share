@@ -380,7 +380,7 @@ $("#remf").addEventListener("submit",async e=>{e.preventDefault();const v=$("#re
 function liveBtn(on){$("#watch").classList.toggle("hide",!on);if(!on&&!$("#scr").classList.contains("hide"))closeScr()}
 function enter(){
   clearInterval(pinger);pinger=setInterval(ping,4000);liveBtn(!!INFO.live);remBtn(!!INFO.tv);hostChip();
-  if(window.AV&&AV.sync)AV.sync();
+  if(typeof AV!=="undefined"&&AV.sync)AV.sync();   // not window.AV: it is a const, so it never lived on window
   if(INFO.gameOnly){show("gonly");return}
   show("app");chStart();set("#vtog",view==="grid"?P.list:P.grid);
   go(hashPath(),true);

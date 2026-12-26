@@ -742,6 +742,7 @@ public final class MiniServer {
     }
 
     private final LiveShare liveStore = new LiveShare();
+    private final java.util.concurrent.ConcurrentHashMap<String, List<String>> invites = new java.util.concurrent.ConcurrentHashMap<String, List<String>>();
 
     private boolean live(Req r, OutputStream out, boolean isHead, boolean get, boolean post, InputStream in, String path) throws IOException {
         Session s = auth(r, out, isHead);
@@ -1472,11 +1473,36 @@ public final class MiniServer {
             StringBuilder sb = new StringBuilder("[{\"uid\":\"host\",\"name\":\"Host\",\"host\":true}");
             for (Session o : sessions.values())
                 if (!o.host && !o.pending && now - o.lastSeen < ACTIVE_MS && seen.add(PersonalShare.uid(o.device)))
-                    sb.append(",{\"uid\":").append(Util.q(PersonalShare.uid(o.device))).append(",\"name\":").append(Util.q(o.name)).append(",\"host\":false}");
+                    sb.append(",{\"uid\":").append(Util.q(PersonalShare.uid(o.device))).append(",\"name\":").append(Util.q(o.name)).append(",\"id\":").append(Util.q(o.id)).append(",\"av\":").append(Util.q(o.avKey == null ? "" : o.avKey)).append(",\"host\":false}");
             StringBuilder aw = new StringBuilder();
             for (String[] k : cfg.knownPeople())
                 if (seen.add(k[0])) aw.append(aw.length() > 0 ? "," : "").append("{\"uid\":").append(Util.q(k[0])).append(",\"name\":").append(Util.q(k[1])).append('}');
             json(out, isHead, 200, "{\"me\":" + Util.q(s.host ? "host" : PersonalShare.uid(s.device)) + ",\"people\":" + sb + "],\"away\":[" + aw + "]}");
+            return true;
+        }
+        if (path.equals("/api/invite") && post) { // ask one connected person to join a game room
+            Session s = auth(r, out, false);
+            if (s == null) return true;
+            if (!sameOrigin(r)) { json(out, false, 403, err("origin")); return true; }
+            String to = r.form.get("to"), game = r.form.get("game"), code = r.form.get("code");
+            if (to == null || personName(to) == null || to.equals(uidOf(s)) || game == null || !game.matches("[a-z0-9]{1,16}") || code == null || !code.matches("[A-Za-z0-9]{1,8}")) {
+                json(out, false, 400, err("Choose a connected person and a game"));
+                return true;
+            }
+            List<String> q = invites.get(to);
+            if (q == null) { q = java.util.Collections.synchronizedList(new java.util.ArrayList<String>()); List<String> o = invites.putIfAbsent(to, q); if (o != null) q = o; }
+            if (q.size() < 5) q.add("{\"from\":" + Util.q(s.name) + ",\"game\":" + Util.q(game) + ",\"code\":" + Util.q(code) + ",\"t\":" + System.currentTimeMillis() + "}");
+            json(out, false, 200, "{\"ok\":true}");
+            return true;
+        }
+        if (path.equals("/api/invites") && get) { // my invitations (each is delivered once)
+            Session s = auth(r, out, isHead);
+            if (s == null) return true;
+            List<String> q = invites.remove(uidOf(s));
+            StringBuilder sb = new StringBuilder();
+            long now = System.currentTimeMillis();
+            if (q != null) synchronized (q) { for (String x : q) { java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"t\":(\\d+)").matcher(x); if (m.find() && now - Long.parseLong(m.group(1)) < 180000) sb.append(sb.length() > 0 ? "," : "").append(x); } }
+            json(out, isHead, 200, "{\"invites\":[" + sb + "]}");
             return true;
         }
         if (path.startsWith("/api/live/")) return live(r, out, isHead, get, post, in, path);
