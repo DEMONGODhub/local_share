@@ -2,6 +2,9 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.91.1** - "Live" in the sidebar (versionCode 181, web only).
+  - New "Live" row in the More group, above Help. It opens the Control Room at the live and shared widgets (`side.js` v7 new icon + NAV entry, `pshare.js` v3 hidden `#lvlink` click proxy).
+  - Checked with Playwright: row order Files, Chat, Control Room, Play games, Live, Help; click opens the Control Room.
 - **v2.91.0** - Live share from a device + Control Room widgets (versionCode 180).
   - New "Share from my device": pick a folder or files; they stay on your device. Everyone connected sees the list and downloads through the host, which only passes the bytes along and stores nothing. Works while the sharer's page is open (it is dropped 60 s after the page stops answering). The sharer can stop at any time.
   - How: `LiveShare.java` (list of names, a queue of requests per share, a pipe per download) and `/api/live/reg|list|poll|file|feed|stop` in `MiniServer`. The sharer's page long-polls `/poll`; when someone asks for a file it POSTs that file to `/feed`, and the host copies the stream straight into the downloader's response (no buffering, so back-pressure and memory are fine). Paths are checked on register (no `..`, hidden names, depth 12, 5000 files); only the owner can poll, feed or stop; if the owner does not answer in 20 s the downloader gets a 504.

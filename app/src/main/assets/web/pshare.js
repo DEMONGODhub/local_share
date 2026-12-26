@@ -75,6 +75,8 @@ async function list(){
     links(d,"/api/pshare/file?id="+s.id+"&rel=",s.files);w.appendChild(d)});
   if(!n)w.appendChild(el("small","hint","Nothing shared yet."))
 }
+const lk=el("button","","Live");lk.id="lvlink";lk.style.display="none";document.body.appendChild(lk);   // the sidebar "Live" row clicks this: open the Control Room at the live widgets
+lk.onclick=()=>{if(box.classList.contains("hide")){const b=document.querySelector("#snb");if(b)b.click()}setTimeout(()=>{const w=document.querySelector("#cri");if(w)w.scrollIntoView({behavior:"smooth",block:"start"})},350)};
 let tm=0;const tick=()=>{if(box.classList.contains("hide")){clearInterval(tm);tm=0;return}people();list()};
 new MutationObserver(()=>{if(!box.classList.contains("hide")&&!tm){tick();tm=setInterval(tick,4000)}}).observe(box,{attributes:true,attributeFilter:["class"]});
 })();
