@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.93.0** - Join QR codes (versionCode 183, phone app only, uncompiled).
+  - The Wi-Fi card now shows two QR codes side by side: "1 Join Wi-Fi" and "2 Open LocalShare" (first server address), with the order written under them. One QR cannot do both on Android or iPhone cameras, so the guest scans one after the other.
+  - New button "Use the Wi-Fi I am on" fills the network name from the phone's connection. Android only gives the name to apps with the location permission, so `ACCESS_FINE_LOCATION` is added and asked once when the button is pressed; if it is already granted the name is filled automatically. The password still has to be typed once (Android never shares it).
+  - Files: `HomeScreen.kt` (`WifiCard`, `currentSsid`), `AndroidManifest.xml`.
+  - Tests: none possible here, the Kotlin is not compiled; please build and check the card on a phone.
 - **v2.92.0** - Live panel with people and game invites (versionCode 182, web + server).
   - Sidebar More > Live now opens a "Live now" panel: how many people are live, their pictures, and one card per person (host included) with buttons: Send files (opens the Control Room with that person already chosen), Chat (starts a message to them), Invite to a game (pick a room game and send it). Your own card has Share my files and Play games. New `live.js` v1, `ux.css` v34.
   - Removed the "Online" list from the sidebar (`side.js` v8).

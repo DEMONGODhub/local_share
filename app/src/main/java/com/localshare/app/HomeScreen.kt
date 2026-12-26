@@ -486,23 +486,57 @@ private fun InviteCard(st: UiState) {
 
 private fun wifiEsc(s: String) = s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace(":", "\\:").replace("\"", "\\\"")
 
-/** A QR code that joins this Wi-Fi network, so guests can connect before opening the link. */
+/** The network name this phone is on, or "" when Android hides it (it needs the location permission). */
+@Suppress("DEPRECATION")
+private fun currentSsid(ctx: android.content.Context): String = try {
+    val wm = ctx.applicationContext.getSystemService(android.content.Context.WIFI_SERVICE) as android.net.wifi.WifiManager
+    val s = (wm.connectionInfo?.ssid ?: "").removeSurrounding("\"")
+    if (s.isBlank() || s == "<unknown ssid>") "" else s
+} catch (e: Exception) { "" }
+
+/** Two QR codes in order: first joins the Wi-Fi, then opens the LocalShare page. One QR cannot do both, so a guest scans them one after the other. */
 @Composable
 private fun WifiCard(st: UiState) {
+    val ctx = LocalContext.current
     var ssid by rememberSaveable { mutableStateOf(st.wifiSsid) }
     var pass by rememberSaveable { mutableStateOf(st.wifiPass) }
     var show by rememberSaveable { mutableStateOf(false) }
+    var note by remember { mutableStateOf("") }
+    fun detect() {
+        val s = currentSsid(ctx)
+        if (s.isEmpty()) note = "Could not read the network name. Connect to Wi-Fi, or type it." else { ssid = s; ShareController.setWifi(s, pass); note = "" }
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (ok) detect() else note = "Without the permission, type the network name yourself." }
+    LaunchedEffect(Unit) {
+        if (ssid.isBlank() && ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) detect()
+    }
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Wi-Fi QR code", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Info("Guests scan this with their camera to join your Wi-Fi. Android does not let apps read the Wi-Fi password, so type it here once. It stays on this phone.")
+            Text("Join QR codes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Info("Step 1 joins your Wi-Fi, step 2 opens LocalShare. Android does not let apps read the Wi-Fi password, so type it here once. It stays on this phone.")
         }
         OutlinedTextField(ssid, { ssid = it; ShareController.setWifi(it, pass) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Network name") })
+        OutlinedButton({
+            if (ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) detect() else ask.launch(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Use the Wi-Fi I am on") }
+        if (note.isNotEmpty()) Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         OutlinedTextField(pass, { pass = it; ShareController.setWifi(ssid, it) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Password (leave empty for an open network)") })
-        OutlinedButton({ show = !show }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = ssid.isNotBlank()) { Text(if (show) "Hide QR code" else "Show QR code") }
-        if (show && ssid.isNotBlank()) {
-            val code = if (pass.isEmpty()) "WIFI:T:nopass;S:${wifiEsc(ssid)};;" else "WIFI:T:WPA;S:${wifiEsc(ssid)};P:${wifiEsc(pass)};;"
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { QrCode(code, 220.dp, "QR code to join the Wi-Fi network") }
+        OutlinedButton({ show = !show }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = ssid.isNotBlank() || st.urls.isNotEmpty()) { Text(if (show) "Hide QR codes" else "Show QR codes") }
+        if (show) {
+            val wifi = if (ssid.isBlank()) null else if (pass.isEmpty()) "WIFI:T:nopass;S:${wifiEsc(ssid)};;" else "WIFI:T:WPA;S:${wifiEsc(ssid)};P:${wifiEsc(pass)};;"
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                if (wifi != null) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("1  Join Wi-Fi", fontWeight = FontWeight.SemiBold)
+                    QrCode(wifi, 150.dp, "QR code to join the Wi-Fi network")
+                }
+                st.urls.firstOrNull()?.let { u ->
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("2  Open LocalShare", fontWeight = FontWeight.SemiBold)
+                        QrCode(u, 150.dp, "QR code for $u")
+                    }
+                }
+            }
+            Text("Scan 1, wait until the phone is connected, then scan 2.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
