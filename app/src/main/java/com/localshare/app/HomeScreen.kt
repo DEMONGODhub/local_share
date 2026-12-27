@@ -513,7 +513,7 @@ private fun WifiCard(st: UiState) {
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Join QR codes", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Info("Step 1 joins your Wi-Fi, step 2 opens LocalShare. Android does not let apps read the Wi-Fi password, so type it here once. It stays on this phone.")
+            Info("The big code joins and opens in one scan, but only inside the LocalShare app. The two small codes work with any phone camera: step 1 joins your Wi-Fi, step 2 opens LocalShare. Android does not let apps read the Wi-Fi password, so type it here once. It stays on this phone.")
         }
         OutlinedTextField(ssid, { ssid = it; ShareController.setWifi(it, pass) }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Network name") })
         OutlinedButton({
@@ -524,6 +524,13 @@ private fun WifiCard(st: UiState) {
         OutlinedButton({ show = !show }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = ssid.isNotBlank() || st.urls.isNotEmpty()) { Text(if (show) "Hide QR codes" else "Show QR codes") }
         if (show) {
             val wifi = if (ssid.isBlank()) null else if (pass.isEmpty()) "WIFI:T:nopass;S:${wifiEsc(ssid)};;" else "WIFI:T:WPA;S:${wifiEsc(ssid)};P:${wifiEsc(pass)};;"
+            val one = if (wifi != null && st.urls.isNotEmpty()) WifiJoin.make(ssid, pass, st.urls.first()) else null
+            if (one != null) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("One scan: join Wi-Fi and open LocalShare", fontWeight = FontWeight.SemiBold)
+                QrCode(one, 200.dp, "QR code that joins the Wi-Fi and opens LocalShare")
+                Text("Guests scan it inside the LocalShare app (Connect > Scan a join code). Android 10 or newer.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                Text("No app? Use the two codes below with the phone camera.", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 if (wifi != null) Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("1  Join Wi-Fi", fontWeight = FontWeight.SemiBold)

@@ -170,7 +170,7 @@ private fun App() {
         askJoin = false
     }
     joinUrl?.let { u ->
-        HostBrowser(0, "", "", u) { joinUrl = null }
+        HostBrowser(0, "", "", u) { WifiJoin.leave(ctx); joinUrl = null }
         return
     }
     val mode = browser

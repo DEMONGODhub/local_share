@@ -63,12 +63,16 @@ internal fun NearbyCard(st: UiState, onJoin: (String) -> Unit) {
                 GmsBarcodeScanning.getClient(ctx, GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()).startScan()
                     .addOnSuccessListener { b ->
                         val t = b.rawValue.orEmpty().trim()
-                        if (t.startsWith("http://") || t.startsWith("https://")) open(t.substringAfter("//").substringBefore("/").substringBefore(":"), t)
+                        val join = WifiJoin.parse(t)
+                        if (join != null) {
+                            note = "Joining ${join.ssid}…"
+                            WifiJoin.join(ctx, join) { ok, msg -> if (ok) { note = ""; open(join.ssid, join.url) } else note = msg }
+                        } else if (t.startsWith("http://") || t.startsWith("https://")) open(t.substringAfter("//").substringBefore("/").substringBefore(":"), t)
                         else note = "That code is not a LocalShare address."
                     }
                     .addOnFailureListener { note = "Could not open the scanner. Check your internet once so Google Play services can load it, or type the link below." }
             } catch (e: Exception) { note = "The scanner is not available on this phone. Type the link instead." }
-        }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Scan another phone's code") }
+        }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Scan a join code") }
         if (note.isNotEmpty()) Text(note, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
     if (friends.isNotEmpty()) SectionCard {

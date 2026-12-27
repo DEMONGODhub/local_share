@@ -2,6 +2,11 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.94.0** - One scan to join and open (versionCode 184, phone app only, uncompiled).
+  - The Join card now starts with one big QR holding the network name, password and address (`localshare://join?s=..&p=..&u=..`). A guest scans it with the LocalShare app (Connect > "Scan a join code"): the app asks Android to join the Wi-Fi (Android shows its own "Connect?" box), then opens the page. The two ordinary codes stay below for phones without the app.
+  - New `WifiJoin.kt` (`make`, `parse`, `join` with `WifiNetworkSpecifier` + `bindProcessToNetwork`, `leave`). The scanner in `NearbyCard.kt` reads the new code first, then plain addresses as before. Leaving the joined page calls `WifiJoin.leave` so the phone's normal network comes back (`MainActivity.kt`). Manifest: `CHANGE_NETWORK_STATE`.
+  - Limits: needs Android 10 or newer on the guest; iPhones and phones without the app use the two ordinary codes; the app's code scanner (Google Play services) needs the internet once to load.
+  - Tests: none possible here, the Kotlin is not compiled. Please build, then scan on a second phone.
 - **v2.93.0** - Join QR codes (versionCode 183, phone app only, uncompiled).
   - The Wi-Fi card now shows two QR codes side by side: "1 Join Wi-Fi" and "2 Open LocalShare" (first server address), with the order written under them. One QR cannot do both on Android or iPhone cameras, so the guest scans one after the other.
   - New button "Use the Wi-Fi I am on" fills the network name from the phone's connection. Android only gives the name to apps with the location permission, so `ACCESS_FINE_LOCATION` is added and asked once when the button is pressed; if it is already granted the name is filled automatically. The password still has to be typed once (Android never shares it).
