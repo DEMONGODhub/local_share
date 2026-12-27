@@ -1,0 +1,149 @@
+<title>LocalShare Lite</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Clickable prototype of LocalShare Lite, a flat monospace file sharing app for low-end Android phones. Start sharing, browse folders, search, sort, rename, delete, upload and copy a link. Dark onyx and yellow, like a terminal leaderboard.">
+<style>
+/* Layout: one phone-width column. Top bar, one scrolling list, outlined bottom buttons. No shadows, no images, no animation. */
+:root{--bg:#141414;--row:#1d1c1a;--line:#d8d6cf;--dim:#8b8a85;--fg:#f1efe8;--acc:#ffd60a;--accbg:#3a3208;--bad:#f0745f;color-scheme:dark;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.03em;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+#app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:12px;padding-block:12px}
+header{border-bottom:1px solid var(--line);padding-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+h1{margin:0;font-size:15px;font-weight:600}
+.sub{color:var(--dim);font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--bad);margin-right:6px}
+.on .dot{background:var(--acc)}
+nav{display:flex;gap:8px}
+button,input{font:inherit;text-transform:inherit;letter-spacing:inherit;color:var(--fg)}
+button{background:none;border:1px solid var(--line);padding:11px 12px;min-height:44px;cursor:pointer}
+button:focus-visible,input:focus-visible,.r:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+nav button{flex:1;border-color:var(--dim);color:var(--dim)}
+nav button[aria-current=true]{border-color:var(--acc);color:var(--acc)}
+main{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.box{border:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:10px}
+.k{color:var(--dim);font-size:12px}
+.big{font-size:20px;word-break:break-all;text-transform:none}
+.list{background:var(--row)}
+.r{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:12px 10px;border:0;border-bottom:1px solid #2b2a27;width:100%;text-align:left;min-height:48px}
+.r .n{color:var(--dim)}
+.r .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r .t{color:var(--dim);font-size:12px}
+.r.sel{background:var(--accbg);color:var(--acc)}
+.r.sel .n,.r.sel .t{color:var(--acc)}
+.tools{display:flex;gap:8px}
+.tools input{flex:1;min-width:0;background:var(--row);border:1px solid var(--line);padding:11px 10px}
+.bar{display:flex;gap:8px}
+.bar button{flex:1}
+.pri{border-color:var(--acc);color:var(--acc)}
+.bad{border-color:var(--bad);color:var(--bad)}
+.act{border:0;border-top:1px solid var(--dim);text-align:left;display:flex;justify-content:space-between}
+.prev{background:var(--row);padding:10px;max-height:150px;overflow:auto;white-space:pre-wrap;text-transform:none;font-size:12px}
+.prev img{display:block;max-width:100%;max-height:140px}
+.row2{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #2b2a27;padding:6px 0;min-height:44px}
+.sw{min-width:64px;text-align:center}
+.sw[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 12px;max-width:90%}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+<div id="app">
+  <header><div><h1>LocalShare Lite</h1><div class="sub" id="state"></div></div><div class="sub" id="mem">Low RAM</div></header>
+  <nav aria-label="Sections"><button data-v="home">Home</button><button data-v="files">Files</button><button data-v="set">Settings</button></nav>
+  <main id="main"></main>
+  <div class="bar" id="bar"></div>
+</div>
+<div id="toast" hidden role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const ext=n=>(n.includes(".")?n.split(".").pop():"").toLowerCase();
+const mk=(n,size,x)=>Object.assign({n,size},x);
+const dir=(n,kids)=>({n,dir:1,kids});
+const root=dir("ROOT",[
+  dir("MOVIES",[mk("trip-goa.mp4",84e6),mk("family-day.mp4",212e6),mk("clip-01.mkv",43e6)]),
+  dir("BOOKS",[mk("physics-notes.pdf",3.2e6),mk("java-basics.pdf",5.8e6),mk("todo.txt",420,{text:"1. Finish chapter 4\n2. Upload notes to the TV\n3. Charge phone"})]),
+  dir("MUSIC",[mk("morning-raga.mp3",6.1e6),mk("lofi-study.mp3",4.4e6)]),
+  dir("PHOTOS",[mk("diwali-01.jpg",2.1e6),mk("diwali-02.jpg",1.8e6)]),
+  mk("readme.txt",236,{text:"LocalShare Lite shares this folder on your Wi-Fi.\nOpen the address shown on Home in any browser."}),
+  mk("report.docx",96e3)
+]);
+const S={v:location.hash.slice(1)||"home",on:true,path:[],q:"",sort:"name",sel:null,ren:false,del:false,pw:"4821",ip:"192.168.1.23:8080",lowram:true,thumbs:false};
+if(!["home","files","set"].includes(S.v))S.v="home";
+const cur=()=>S.path.reduce((d,n)=>d.kids.find(k=>k.n===n),root);
+const fmt=b=>b>=1e6?(b/1e6).toFixed(b>=1e8?0:1)+" MB":b>=1e3?Math.round(b/1e3)+" KB":b+" B";
+const sorts=["name","size","type"];
+function list(){
+  let a=cur().kids.filter(k=>!S.q||k.n.toLowerCase().includes(S.q.toLowerCase()));
+  const s=S.sort;
+  return a.sort((x,y)=>(!!y.dir-!!x.dir)||(s==="size"?(y.size||0)-(x.size||0):s==="type"?ext(x.n).localeCompare(ext(y.n))||x.n.localeCompare(y.n):x.n.localeCompare(y.n)));
+}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}
+function copy(t){try{navigator.clipboard.writeText(t).then(()=>toast("Link copied"),()=>toast("Link: "+t))}catch(e){toast("Link: "+t)}}
+function go(v){S.v=v;S.sel=null;S.ren=false;S.del=false;try{location.hash=v}catch(e){}draw()}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function draw(){
+  $("#state").innerHTML='<span class="'+(S.on?"on":"")+'"><i class="dot"></i></span>'+(S.on?"Sharing on "+S.ip:"Not sharing");
+  $("#mem").textContent=S.lowram?"Low RAM":"Normal";
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===S.v));
+  const m=$("#main"),bar=$("#bar");bar.innerHTML="";
+  if(S.v==="home")home(m,bar);else if(S.v==="files")files(m,bar);else sets(m,bar);
+}
+function btn(bar,txt,fn,cls){const b=document.createElement("button");b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;bar.append(b);return b}
+function home(m,bar){
+  m.innerHTML=`<div class="box"><div class="k">Address</div><div class="big" id="addr">${S.on?"http://"+S.ip:"Off"}</div><div class="k">Open this in any browser on the same Wi-Fi</div></div>
+  <div class="box"><div class="k">Password</div><div class="big">${esc(S.pw||"None")}</div></div>
+  <div class="box"><div class="k">Shared folder</div><div class="big">/Storage/LocalShare</div><div class="k">${root.kids.length} items</div></div>`;
+  btn(bar,S.on?"Stop sharing":"Start sharing",()=>{S.on=!S.on;toast(S.on?"Sharing started":"Sharing stopped");draw()},S.on?"bad":"pri");
+  if(S.on)btn(bar,"Copy link",()=>copy("http://"+S.ip));
+}
+function files(m,bar){
+  const c=cur(),items=list();
+  if(S.sel){return detail(m,bar)}
+  m.innerHTML=`<div class="k">/${["ROOT",...S.path].join("/")}</div>
+  <div class="tools"><input id="q" type="search" placeholder="Search" aria-label="Search" value="${esc(S.q)}"><button id="so" aria-label="Change sort">Sort: ${S.sort}</button></div>
+  <div class="list" id="ls"></div><div class="k">${items.length} of ${c.kids.length} items</div>`;
+  const ls=$("#ls");
+  if(!items.length)ls.innerHTML='<div class="r"><span></span><span class="nm k">Nothing here</span></div>';
+  items.forEach((k,i)=>{const b=document.createElement("button");b.className="r";b.innerHTML=`<span class="n">${String(i+1).padStart(2,"0")}</span><span class="nm">${esc(k.n)}</span><span class="t">${k.dir?"DIR":ext(k.n)||"FILE"}</span><span class="t">${k.dir?k.kids.length+" items":fmt(k.size)}</span>`;
+    b.onclick=()=>{if(k.dir){S.path.push(k.n);S.q="";draw()}else{S.sel=k.n;S.ren=false;S.del=false;draw()}};ls.append(b)});
+  $("#q").oninput=e=>{S.q=e.target.value;const p=e.target.selectionStart;draw();const q=$("#q");q.focus();q.setSelectionRange(p,p)};
+  $("#so").onclick=()=>{S.sort=sorts[(sorts.indexOf(S.sort)+1)%3];draw()};
+  btn(bar,"↑ Up folder",()=>{if(S.path.length){S.path.pop();S.q="";draw()}else toast("Already at the top")});
+  const up=btn(bar,"Upload ↑",()=>$("#pick").click(),"pri");
+}
+function detail(m,bar){
+  const f=cur().kids.find(k=>k.n===S.sel);if(!f){S.sel=null;return draw()}
+  const link="http://"+S.ip+"/"+[...S.path,f.n].map(encodeURIComponent).join("/");
+  m.innerHTML=`<div class="box"><div class="k">File</div>
+    ${S.ren?`<input id="rn" value="${esc(f.n)}" aria-label="New name" style="background:var(--row);border:1px solid var(--acc);padding:11px 10px;text-transform:none">`:`<div class="big">${esc(f.n)}</div>`}
+    <div class="k">${fmt(f.size)} · ${ext(f.n)||"file"}</div>
+    <div class="prev" id="pv"></div></div>
+    <div class="box" id="ac" style="gap:0"></div>`;
+  const pv=$("#pv");
+  if(f.url&&/^(jpe?g|png|gif|webp)$/.test(ext(f.n))){const i=new Image();i.src=f.url;i.alt=f.n;pv.append(i)}
+  else if(f.text!=null)pv.textContent=f.text;
+  else if(f.url&&f.blob&&f.blob.type.startsWith("text/")){f.blob.text().then(t=>pv.textContent=t.slice(0,2000))}
+  else pv.innerHTML='<span class="k">No preview. It opens in the browser or downloads.</span>';
+  const ac=$("#ac");
+  const row=(t,fn,cls)=>{const b=document.createElement("button");b.className="act "+(cls||"");b.innerHTML=`<span>${t}</span><span>→</span>`;b.onclick=fn;ac.append(b)};
+  row("Open in new tab",()=>toast("Opens "+link));
+  row("Download",()=>toast("Download starts in the app"));
+  row("Copy link",()=>copy(link));
+  row(S.ren?"Save name":"Rename",()=>{if(S.ren){const v=$("#rn").value.trim();if(!v||/[\\/]/.test(v))return toast("Type a valid name");if(v!==f.n&&cur().kids.some(k=>k.n===v))return toast("That name is already used");f.n=v;S.sel=v;S.ren=false;toast("Renamed")}else S.ren=true;draw();if(S.ren){const r=$("#rn");r.focus();r.select()}});
+  row(S.del?"Tap again to delete":"Delete",()=>{if(!S.del){S.del=true;draw();return}const k=cur().kids;k.splice(k.indexOf(f),1);S.sel=null;S.del=false;toast("Deleted");draw()},"bad");
+  btn(bar,"← Back to list",()=>{S.sel=null;S.ren=false;S.del=false;draw()});
+}
+function sets(m,bar){
+  const rows=[["lowram","Low RAM mode","Smaller buffers, fewer connections"],["thumbs","Thumbnails","Off is faster on weak phones"]];
+  m.innerHTML='<div class="box">'+rows.map(r=>`<div class="row2"><div><div>${r[1]}</div><div class="k">${r[2]}</div></div><button class="sw" data-k="${r[0]}" aria-pressed="${S[r[0]]}" aria-label="${r[1]}">${S[r[0]]?"On":"Off"}</button></div>`).join("")+
+  `<div class="row2"><div><div>Password</div><div class="k">Guests type it to join</div></div><input id="pw" value="${esc(S.pw)}" maxlength="20" aria-label="Password" style="width:96px;background:var(--row);border:1px solid var(--line);padding:10px;text-transform:none"></div></div>
+  <div class="k">Version 0.1 prototype. Nothing leaves this page.</div>`;
+  m.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{S[b.dataset.k]=!S[b.dataset.k];draw()});
+  $("#pw").oninput=e=>S.pw=e.target.value;
+  btn(bar,"Done",()=>go("home"),"pri");
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(["home","files","set"].includes(v)&&v!==S.v){S.v=v;S.sel=null;draw()}});
+const pick=document.createElement("input");pick.type="file";pick.multiple=true;pick.id="pick";pick.hidden=true;document.body.append(pick);
+pick.onchange=()=>{const c=cur();let n=0;for(const f of pick.files){let nm=f.name,i=1;while(c.kids.some(k=>k.n===nm)){const d=f.name.lastIndexOf(".");nm=d>0?f.name.slice(0,d)+" ("+i+")"+f.name.slice(d):f.name+" ("+i+")";i++}
+  c.kids.push({n:nm,size:f.size,url:URL.createObjectURL(f),blob:f});n++}pick.value="";toast(n+(n===1?" file":" files")+" uploaded");S.v="files";draw()};
+draw();
+</script>
