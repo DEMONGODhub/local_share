@@ -715,11 +715,11 @@ async function uploadFiles(fs){
   if(!INFO.canUpload||!cur)return toast(cur?"The host turned off uploads":"Open a folder first");
   const dir=cur;clearTimeout(U.hide);
   let have=new Set();try{const r=await J("/api/list?path="+enc(dir));if(r.ok)have=new Set(r.d.entries.filter(e=>!e.d).map(e=>e.n))}catch(e){}
-  const clash=fs.filter(f=>have.has(f.name)),plan=clash.length?await clashDialog(clash):{act:"keep"};
+  const clash=fs.filter(f=>have.has(f.name)),plan=clash.length?await clashDialog(clash,have):{act:"keep"};
   if(plan.act==="skip")fs=fs.filter(f=>!have.has(f.name));
   if(!fs.length)return;
   fs.forEach(f=>{
-    const hit=have.has(f.name),nm=hit&&plan.name?plan.name:f.name;
+    const hit=have.has(f.name),nm=hit&&plan.names?plan.names[f.name]:f.name;
     const row=document.createElement("div");row.className="upr";row.innerHTML='<div class="upn"><b></b><span>Waiting</span><button type="button" class="ib" aria-label="Cancel">✕</button></div><div class="bar"><i></i></div>';
     row.querySelector("b").textContent=nm;
     const it={f,dir,row,name:nm,over:hit&&plan.act==="over",st:row.querySelector("span"),bar:row.querySelector("i"),btn:row.querySelector("button"),state:"wait",loaded:0,x:null};
@@ -728,17 +728,20 @@ async function uploadFiles(fs){
   });
   upDraw();upRun();
 }
-/* Same name already in the folder: replace (only if this device may delete), keep both, rename the new one, or skip. */
-function clashDialog(clash){
+/* Same name already in the folder: rename the new file(s), keep both, or replace (only if this device may delete). Closing the box cancels. */
+function clashDialog(clash,have){
   return new Promise(res=>{
-    let fin=false;const one=clash.length===1,f0=clash[0];
+    let fin=false;const one=clash.length===1;
     const sug=n=>{const i=n.lastIndexOf(".");return i>0?n.slice(0,i)+" (new)"+n.slice(i):n+" (new)"};
-    const list=clash.slice(0,4).map(f=>"<li></li>").join("")+(clash.length>4?"<li>and "+(clash.length-4)+" more</li>":"");
-    const d=dialog('<h3>'+(one?"A file with this name exists":clash.length+" files already exist")+'</h3><ul class="cl">'+list+'</ul>'+(one?'<input id="cn" maxlength="150" aria-label="New name">':"")+'<div class="err" id="ce" role="alert"></div><div class="acts" style="flex-wrap:wrap"><button class="btn" data-a="skip">Skip</button>'+(one?'<button class="btn" data-a="name">Upload with new name</button>':"")+'<button class="btn" data-a="keep">Keep both</button>'+(INFO.canDelete?'<button class="btn pri" data-a="over">Replace</button>':"")+'</div>'+(INFO.canDelete?"":'<p style="color:var(--muted);font-size:13px">Replacing needs permission from the host.</p>'),(dl)=>{
-      [...dl.querySelectorAll("li")].forEach((li,i)=>{if(clash[i])li.textContent=clash[i].name});
-      const inp=dl.querySelector("#cn");if(inp)inp.value=sug(f0.name);
+    const list=clash.map(f=>'<li><input maxlength="150" aria-label="New name"></li>').join("");
+    const d=dialog('<h3>'+(one?"A file with this name exists":clash.length+" files already exist")+'</h3><p style="color:var(--muted);font-size:13px">Give the new '+(one?"file":"files")+' a different name, keep both, or replace.</p><ul class="cl" style="list-style:none;padding:0">'+list+'</ul><div class="err" id="ce" role="alert"></div><div class="acts" style="flex-wrap:wrap"><button class="btn pri" data-a="name">Rename</button><button class="btn" data-a="keep">Keep both</button>'+(INFO.canDelete?'<button class="btn" data-a="over">Replace</button>':"")+'</div>'+(INFO.canDelete?"":'<p style="color:var(--muted);font-size:13px">Replacing needs permission from the host.</p>'),(dl)=>{
+      const ins=[...dl.querySelectorAll("li input")];ins.forEach((x,i)=>x.value=sug(clash[i].name));
       dl.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
-        if(a==="name"){const n=inp.value.trim();if(!n||n===f0.name||/[\\/]/.test(n)){dl.querySelector("#ce").textContent="Type a different name";return}done({act:"name",name:n})}
+        if(a==="name"){const names={},seen=new Set();
+          for(let i=0;i<ins.length;i++){const n=ins[i].value.trim();
+            if(!n||n===clash[i].name||/[\\/]/.test(n)||seen.has(n)||have.has(n)){dl.querySelector("#ce").textContent="Type a name that is not used yet";return}
+            seen.add(n);names[clash[i].name]=n}
+          done({act:"name",names})}
         else done({act:a})});
     });
     const done=v=>{if(fin)return;fin=true;mo.disconnect();d.remove();res(v)};

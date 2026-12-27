@@ -2,6 +2,9 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.94.1** - Rename on upload clash (versionCode 185, web UI only).
+  - Same-name upload box: removed "Skip"; every clashing file gets its own name field with "Rename" (default "name (new).ext"), plus "Keep both" and "Replace" (when allowed). Closing the box cancels. New names must differ from the old name, from each other and from existing files.
+  - `app.js` v28 (`clashDialog(clash,have)`, `plan.names`). Tests: Playwright 2-file clash shows Rename/Keep both with one input per file; Kotlin untouched.
 - **v2.94.0** - One scan to join and open (versionCode 184, phone app only, uncompiled).
   - The Join card now starts with one big QR holding the network name, password and address (`localshare://join?s=..&p=..&u=..`). A guest scans it with the LocalShare app (Connect > "Scan a join code"): the app asks Android to join the Wi-Fi (Android shows its own "Connect?" box), then opens the page. The two ordinary codes stay below for phones without the app.
   - New `WifiJoin.kt` (`make`, `parse`, `join` with `WifiNetworkSpecifier` + `bindProcessToNetwork`, `leave`). The scanner in `NearbyCard.kt` reads the new code first, then plain addresses as before. Leaving the joined page calls `WifiJoin.leave` so the phone's normal network comes back (`MainActivity.kt`). Manifest: `CHANGE_NETWORK_STATE`.
