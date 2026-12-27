@@ -968,4 +968,4 @@ addEventListener("keydown",e=>{
   else if(k==="Delete"&&fc&&fc._e&&!fc._e.d&&INFO.canDelete){e.preventDefault();confirmDelete(fc._e,join(cur,fc._e.n))}
 });
 
-try{if(location.protocol==="http:"&&!store.get("ls_nstip")){store.set("ls_nstip","1");setTimeout(()=>toast('"Not secure" in the address bar? Help > Not secure? explains it'),4000)}}catch(e){}
+try{if(location.protocol==="http:"&&!/[?&]tv=1/.test(location.search)&&!store.get("ls_nstip")){store.set("ls_nstip","1");setTimeout(()=>toast('"Not secure" in the address bar? Help > Not secure? explains it'),4000)}}catch(e){}

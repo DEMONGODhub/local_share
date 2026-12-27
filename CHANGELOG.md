@@ -2,6 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
+- **v2.94.2** - Web page skips the "Not secure" tip when opened by the TV app (`?tv=1`). `app.js` v29. Web only.
 - **v2.94.1** - Rename on upload clash (versionCode 185, web UI only).
   - Same-name upload box: removed "Skip"; every clashing file gets its own name field with "Rename" (default "name (new).ext"), plus "Keep both" and "Replace" (when allowed). Closing the box cancels. New names must differ from the old name, from each other and from existing files.
   - `app.js` v28 (`clashDialog(clash,have)`, `plan.names`). Tests: Playwright 2-file clash shows Rename/Keep both with one input per file; Kotlin untouched.
