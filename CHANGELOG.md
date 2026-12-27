@@ -2,11 +2,7 @@
 
 Every release is a git tag (vX.Y.Z). Newest first.
 
-- **Lite 0.1.0** - New module `lite` (`com.localshare.lite`), the light edition for 4 GB / weak-CPU phones. Uncompiled.
-  - `lite/` : `Lite.kt` (server, folder, 4 settings), `LiteService.kt` (foreground service, wake/Wi-Fi locks, Stop action), `LiteActivity.kt` (Home / Files / Settings in plain Views, ListView, no Compose).
-  - Reuses `app/.../server/*.java` and `app/src/main/assets` through `sourceSets`; `SafFileSource.kt` is a copy.
-  - Files: browse, search, sort, copy link, rename, delete, multi-file upload with `(1)` on name clash. Low RAM on by default (3 guests, reduced load), games off.
-  - `settings.gradle.kts` includes `:lite`. Tests: the server is the already-tested Java; the Kotlin/Views part could not be compiled or run here.
+- **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
 - **v2.94.2** - Web page skips the "Not secure" tip when opened by the TV app (`?tv=1`). `app.js` v29. Web only.
 - **v2.94.1** - Rename on upload clash (versionCode 185, web UI only).
   - Same-name upload box: removed "Skip"; every clashing file gets its own name field with "Rename" (default "name (new).ext"), plus "Keep both" and "Replace" (when allowed). Closing the box cancels. New names must differ from the old name, from each other and from existing files.

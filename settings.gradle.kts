@@ -14,4 +14,3 @@ dependencyResolutionManagement {
 }
 rootProject.name = "LocalShare"
 include(":app")
-include(":lite")
