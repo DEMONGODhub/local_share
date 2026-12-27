@@ -1,0 +1,7 @@
+<resources>
+    <!-- Flat dark window from the first frame: no white flash. -->
+    <style name="Theme.Lite" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorAccent">#FFD60A</item>
+    </style>
+</resources>
