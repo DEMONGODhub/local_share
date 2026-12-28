@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.95.1** - Arena-style motion on the hosted web page (versionCode 188). Web only.
+  - New `web/ar.css` (linked from `index.html`): files step in one by one (`arIn`, 32 ms apart for the first 14), outlined buttons fill solid on hover, thumbnails lean in and the name takes the accent, boxes open with a top-down wipe (`arWipe`), fields light their edge on focus.
+  - Only when motion is allowed: all of it is off with the page's "Reduced" animations setting, the host's Reduce load, or the system reduced-motion setting (`html[data-rm="1"]`, `prefers-reduced-motion`).
+  - Tests: Playwright confirmed the stylesheet loads, cards run `arIn`, and a hovered button fills with the text colour.
 - **v2.95.0** - Smooth mode: the phone app drops its decorative animations so it feels fast on slow phones (versionCode 187). Kotlin, uncompiled. No layout or structure changes.
   - New `ui/Perf.kt` flag `Perf.light` (default on), saved as `Prefs.lightUi`, switch "Smooth mode" in Settings (`ShareController.setLightUi`).
   - When on: `pressFeel` (spring on every touch, focus grow) and `enter()` (screen fade) do nothing; logo pulse and the live-dot pulse stay still; `SectionCard` has no slide-in or `animateContentSize`; storage ring, accent fade, rail pill/corner, nav icon grow and the setup-step slide use zero-length tweens or none.

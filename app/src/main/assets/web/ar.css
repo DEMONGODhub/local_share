@@ -1,0 +1,35 @@
+/* Arena-style motion for the hosted page: crisp, short, one idea per effect. Off with "Reduced" animations, the host's Reduce load, or the system setting. */
+@media (prefers-reduced-motion:no-preference){
+html:not([data-rm="1"]){--ar:cubic-bezier(.2,.7,.2,1)}
+/* files step in one after another */
+html:not([data-rm="1"]) #main.fade .card{animation:arIn .32s var(--ar) both}
+@keyframes arIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+html:not([data-rm="1"]) #main.fade .card:nth-child(1){animation-delay:0ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(2){animation-delay:32ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(3){animation-delay:64ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(4){animation-delay:96ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(5){animation-delay:128ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(6){animation-delay:160ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(7){animation-delay:192ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(8){animation-delay:224ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(9){animation-delay:256ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(10){animation-delay:288ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(11){animation-delay:320ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(12){animation-delay:352ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(13){animation-delay:384ms}
+html:not([data-rm="1"]) #main.fade .card:nth-child(14){animation-delay:416ms}
+/* buttons fill solid on hover, like an outlined button on a terminal page */
+html:not([data-rm="1"]) .btn{transition:background .14s var(--ar),color .14s var(--ar),border-color .14s var(--ar),transform .08s}
+@media (hover:hover){html:not([data-rm="1"]) .btn:not(.pri):not(.dng):not(:disabled):hover{background:var(--text);color:var(--bg);border-color:var(--text)}}
+html:not([data-rm="1"]) .btn:active{transform:translateY(1px)}
+/* a file picks up the accent and its picture leans in */
+html:not([data-rm="1"]) .card .thumb img{transition:transform .4s var(--ar)}
+@media (hover:hover){html:not([data-rm="1"]) .card:hover .thumb img{transform:scale(1.05)}html:not([data-rm="1"]) .card:hover .name{color:var(--primary-text)}}
+html:not([data-rm="1"]) .card .name{transition:color .14s}
+/* boxes open with a quick top-down wipe */
+html:not([data-rm="1"]) .dlg>div{animation:arWipe .24s var(--ar)}
+@keyframes arWipe{from{clip-path:inset(0 0 100% 0);opacity:.5}to{clip-path:inset(0 0 0 0);opacity:1}}
+/* fields light their edge when you type */
+html:not([data-rm="1"]) input,html:not([data-rm="1"]) textarea{transition:border-color .15s,box-shadow .15s}
+html:not([data-rm="1"]) input:focus,html:not([data-rm="1"]) textarea:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+}
