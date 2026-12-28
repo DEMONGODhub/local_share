@@ -108,7 +108,7 @@ fun SetupFlow(mode: Int, onDone: () -> Unit) {
                 }
                 AnimatedContent(
                     step, Modifier.weight(1f).fillMaxWidth(), label = "step",
-                    transitionSpec = { (slideInHorizontally(tween(260)) { it / 4 } + fadeIn(tween(260))) togetherWith (slideOutHorizontally(tween(180)) { -it / 4 } + fadeOut(tween(180))) },
+                    transitionSpec = { if (com.localshare.app.ui.Perf.light) androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None else (slideInHorizontally(tween(260)) { it / 4 } + fadeIn(tween(260))) togetherWith (slideOutHorizontally(tween(180)) { -it / 4 } + fadeOut(tween(180))) },
                 ) { step ->
                 Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     val (icon, title, body) = when (step) {

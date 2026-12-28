@@ -22,9 +22,14 @@ import androidx.compose.ui.unit.Dp
 /** The LocalShare mark: a phone with a signal arc on each side. While [live] the arcs pulse outward, one after the other. */
 @Composable
 fun LogoMark(size: Dp, color: Color, live: Boolean, modifier: Modifier = Modifier) {
-    val t = rememberInfiniteTransition(label = "logo")
-    val a by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Reverse), label = "r")
-    val b by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(1200, delayMillis = 250, easing = LinearEasing), RepeatMode.Reverse), label = "l")
+    val a: Float
+    val b: Float
+    if (Perf.light) { a = 1f; b = 1f } else { // smooth mode keeps the mark still: an endless animation redraws every frame
+        val t = rememberInfiniteTransition(label = "logo")
+        val x by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(1200, easing = LinearEasing), RepeatMode.Reverse), label = "r")
+        val y by t.animateFloat(0.25f, 1f, infiniteRepeatable(tween(1200, delayMillis = 250, easing = LinearEasing), RepeatMode.Reverse), label = "l")
+        a = x; b = y
+    }
     Canvas(modifier.size(size)) {
         val u = this.size.minDimension / 96f // drawn on a 80 x 96 grid
         fun x(v: Float) = (v - 20f) * u + (this.size.width - 80f * u) / 2f

@@ -80,8 +80,8 @@ private fun RailTile(
     icon: @Composable (Color) -> Unit,
 ) {
     val c = MaterialTheme.colorScheme
-    val corner by animateDpAsState(if (selected) 16.dp else 24.dp, label = "corner")
-    val pill by animateDpAsState(if (selected) 32.dp else 0.dp, label = "pill")
+    val corner by animateDpAsState(if (selected) 16.dp else 24.dp, androidx.compose.animation.core.tween(if (com.localshare.app.ui.Perf.light) 0 else 300), label = "corner")
+    val pill by animateDpAsState(if (selected) 32.dp else 0.dp, androidx.compose.animation.core.tween(if (com.localshare.app.ui.Perf.light) 0 else 300), label = "pill")
     val lit = selected || active
     Column(
         Modifier.fillMaxWidth().alpha(if (dim) 0.45f else 1f).pressFeel(haptic = true)

@@ -96,7 +96,7 @@ private val Type = Typography(
 @Composable
 fun LocalShareTheme(content: @Composable () -> Unit) {
     // a new accent colour fades in over a third of a second instead of snapping
-    val acc by androidx.compose.animation.animateColorAsState(Color(Accent.argb), androidx.compose.animation.core.tween(320), label = "accent")
+    val acc by androidx.compose.animation.animateColorAsState(Color(Accent.argb), androidx.compose.animation.core.tween(if (Perf.light) 0 else 320), label = "accent")
     MaterialTheme(
         colorScheme = remember(acc, Accent.theme, Accent.cols) { dark(acc) },
         typography = Type,

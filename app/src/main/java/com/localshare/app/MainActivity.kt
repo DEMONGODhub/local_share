@@ -261,7 +261,7 @@ private fun App() {
 @Composable
 private fun NavIcon(selected: Boolean, content: @Composable () -> Unit) {
     val s by androidx.compose.animation.core.animateFloatAsState(
-        if (selected) 1.2f else 1f, androidx.compose.animation.core.tween(120), label = "nav",
+        if (selected) 1.2f else 1f, androidx.compose.animation.core.tween(if (com.localshare.app.ui.Perf.light) 0 else 120), label = "nav",
     )
     Box(Modifier.graphicsLayer { scaleX = s; scaleY = s }) { content() }
 }
@@ -285,10 +285,13 @@ private fun AppBar(running: Boolean, devices: Int, wide: Boolean = false, onMenu
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (running) {
-                    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "live").animateFloat(
-                        0.25f, 1f,
-                        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "dot",
-                    )
+                    val pulse = if (com.localshare.app.ui.Perf.light) 1f else {
+                        val p by androidx.compose.animation.core.rememberInfiniteTransition(label = "live").animateFloat(
+                            0.25f, 1f,
+                            androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "dot",
+                        )
+                        p
+                    }
                     Box(Modifier.size(8.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c.onPrimary.copy(alpha = pulse)))
                     Spacer(Modifier.width(6.dp))
                 }

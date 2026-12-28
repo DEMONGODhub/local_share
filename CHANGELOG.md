@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.95.0** - Smooth mode: the phone app drops its decorative animations so it feels fast on slow phones (versionCode 187). Kotlin, uncompiled. No layout or structure changes.
+  - New `ui/Perf.kt` flag `Perf.light` (default on), saved as `Prefs.lightUi`, switch "Smooth mode" in Settings (`ShareController.setLightUi`).
+  - When on: `pressFeel` (spring on every touch, focus grow) and `enter()` (screen fade) do nothing; logo pulse and the live-dot pulse stay still; `SectionCard` has no slide-in or `animateContentSize`; storage ring, accent fade, rail pill/corner, nav icon grow and the setup-step slide use zero-length tweens or none.
+  - Not touched: server, web UI, TV app. Tests: could not compile or run Compose here.
 - **v2.94.2** - Web page skips the "Not secure" tip when opened by the TV app (`?tv=1`). `app.js` v29. Web only.
 - **v2.94.1** - Rename on upload clash (versionCode 185, web UI only).
   - Same-name upload box: removed "Skip"; every clashing file gets its own name field with "Rename" (default "name (new).ext"), plus "Keep both" and "Replace" (when allowed). Closing the box cancels. New names must differ from the old name, from each other and from existing files.

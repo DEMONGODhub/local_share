@@ -117,6 +117,7 @@ fun SettingsScreen(st: UiState) {
         item {
             SectionCard {
                 TitleRow("What guests can do", "You can always upload and delete from the page opened here.")
+                SwitchRow("Smooth mode", "Turns off the animations in this app so it feels fast on slower phones", st.lightUi) { ShareController.setLightUi(it) }
                 SwitchRow("Reduce load", "For older phones: lighter sharing and no animations on guest pages. Applies the next time sharing starts", st.reduceLoad) { ShareController.setReduceLoad(it) }
                 SwitchRow("Ask before anyone joins", "New devices wait until you tap Allow in the Devices tab", st.askToJoin) { ShareController.setAskToJoin(it) }
                 SwitchRow("Encrypt with HTTPS", if (st.https) "On from the next time sharing starts. Guests see a one-time \"not trusted\" notice (Advanced, Continue). To remove it for good, they open Help, Not secure? on the page and install the certificate once." + (if (st.tlsFp.isNotEmpty()) "\nCertificate: ${st.tlsFp.take(23)}…" else "") else "Stops others on the Wi-Fi from reading passwords and files in transit", st.https) { ShareController.setHttps(it) }

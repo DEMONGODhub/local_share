@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
  * It only watches touches and never consumes them, so the clicks underneath work exactly as before.
  */
 fun Modifier.pressFeel(haptic: Boolean = false): Modifier = composed {
+    if (Perf.light) return@composed this // smooth mode: no spring, no focus grow, no per-touch coroutine
     val scale = remember { Animatable(1f) }
     val scope = rememberCoroutineScope()
     val h = LocalHapticFeedback.current
@@ -63,6 +64,7 @@ fun Modifier.pressFeel(haptic: Boolean = false): Modifier = composed {
 
 /** A new screen fades in and rises a little (220 ms). Only the new screen animates, so tab switches stay light. */
 fun Modifier.enter(rise: Float = 24f): Modifier = composed {
+    if (Perf.light) return@composed this
     val a = remember { Animatable(0f) }
     androidx.compose.runtime.LaunchedEffect(Unit) { a.animateTo(1f, androidx.compose.animation.core.tween(220, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
     graphicsLayer { alpha = a.value; translationY = (1f - a.value) * rise }

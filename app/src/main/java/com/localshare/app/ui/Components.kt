@@ -47,10 +47,10 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 fun SectionCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val c = MaterialTheme.colorScheme
     // glides up and fades in the first time it appears, which also plays again as it scrolls into view
-    val a = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { a.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
+    val a = remember { Animatable(if (Perf.light) 1f else 0f) }
+    if (!Perf.light) LaunchedEffect(Unit) { a.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) }
     Card(
-        modifier.fillMaxWidth().graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 40f }.animateContentSize(),
+        (if (Perf.light) modifier.fillMaxWidth() else modifier.fillMaxWidth().graphicsLayer { alpha = a.value; translationY = (1f - a.value) * 40f }.animateContentSize()),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = c.surfaceContainer),
         border = BorderStroke(1.dp, c.outlineVariant),
@@ -77,8 +77,8 @@ fun QrCode(content: String, size: Dp, description: String, modifier: Modifier = 
 @Composable
 fun StorageRing(shared: Float, other: Float, size: Dp, modifier: Modifier = Modifier, center: @Composable () -> Unit) {
     val c = MaterialTheme.colorScheme
-    val s by animateFloatAsState(shared.coerceIn(0f, 1f), tween(1200, easing = FastOutSlowInEasing), label = "shared")
-    val o by animateFloatAsState(other.coerceIn(0f, 1f), tween(1200, easing = FastOutSlowInEasing), label = "other")
+    val s by animateFloatAsState(shared.coerceIn(0f, 1f), tween(if (Perf.light) 0 else 1200, easing = FastOutSlowInEasing), label = "shared")
+    val o by animateFloatAsState(other.coerceIn(0f, 1f), tween(if (Perf.light) 0 else 1200, easing = FastOutSlowInEasing), label = "other")
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val stroke = this.size.minDimension * 0.12f
