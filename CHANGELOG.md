@@ -3,6 +3,9 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.95.2** - README refresh (versionCode 189). Docs only, no code changed.
+  - Animated header `docs/hero.svg` (SMIL, works as an `<img>` on GitHub), animated tour `docs/demo.gif`, badges, screenshot gallery in `docs/shots/`, app family table, Smooth mode and web motion notes.
+  - Tests: SVG parsed and rendered in Chromium; GIF built from Playwright captures of the web page.
 - **v2.95.1** - Arena-style motion on the hosted web page (versionCode 188). Web only.
   - New `web/ar.css` (linked from `index.html`): files step in one by one (`arIn`, 32 ms apart for the first 14), outlined buttons fill solid on hover, thumbnails lean in and the name takes the accent, boxes open with a top-down wipe (`arWipe`), fields light their edge on focus.
   - Only when motion is allowed: all of it is off with the page's "Reduced" animations setting, the host's Reduce load, or the system reduced-motion setting (`html[data-rm="1"]`, `prefers-reduced-motion`).
