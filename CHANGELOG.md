@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.99.2** - A background animation for every theme (versionCode 199). Web only.
+  - `cn.js` v5 picks the animation from the theme: Onyx (and custom colour themes) keep the constellation; **Galaxy** twinkling stars with shooting stars; **Aurora** waving light ribbons; **Amethyst** floating bokeh orbs; **Ruby** rising embers; **Iris** drifting haze. All in the theme's accent colour, drawn over the theme's picture.
+  - Same limits as before: about 30 fps, fewer particles on phones, paused when hidden, still frame with Reduced animations / reduced motion.
+  - Tests: Playwright screenshots of Galaxy, Aurora, Amethyst, Ruby, Iris and Onyx, no page errors.
 - **v2.99.1** - Pointer ring and card glow everywhere, twice the stars (versionCode 198). Web only.
   - `cn.js` v4: a ring trails the mouse and grows over cards, buttons and links (mouse only; not with Reduced animations); background stars doubled (up to 92 on large screens, 50 on phones).
   - `ux.css` v40 + `live.js` v7: the accent glow that follows the pointer now also covers folder tiles, file thumbnails, Control Room and host cards, panels and the upload box, with the accent border on hover.
