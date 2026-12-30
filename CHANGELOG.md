@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.99.1** - Pointer ring and card glow everywhere, twice the stars (versionCode 198). Web only.
+  - `cn.js` v4: a ring trails the mouse and grows over cards, buttons and links (mouse only; not with Reduced animations); background stars doubled (up to 92 on large screens, 50 on phones).
+  - `ux.css` v40 + `live.js` v7: the accent glow that follows the pointer now also covers folder tiles, file thumbnails, Control Room and host cards, panels and the upload box, with the accent border on hover.
+  - Tests: Playwright, no page errors; ring, folder-tile glow and file-thumbnail glow seen in screenshots.
 - **v2.99.0** - Lottie animation slots for the web page (versionCode 197). Web only.
   - New `lot.js` and the Lottie player `lottie.min.js` (lottie-web 5.12.2 light build, MIT, 168 KB, loaded only when a file exists). Put a Lottie file named `lot-loading.json`, `lot-success.json` or `lot-empty.json` in `app/src/main/assets/web/` and it plays in the page-loading spot, the upload-done spot or the empty-folder spot. No file means the CSS animation from v2.98.1 stays. Never loads with Reduced animations or reduced motion.
   - No LottieFiles animations are bundled: this workspace cannot reach lottiefiles.com. Check each animation's licence on its page before adding it.

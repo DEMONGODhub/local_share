@@ -7,7 +7,7 @@ const g=c.getContext("2d");let W=0,H=0,P=[],col="255,214,10",px=-1e3,py=-1e3,hx=
 const rm=()=>d.dataset.rm==="1"||matchMedia("(prefers-reduced-motion:reduce)").matches;
 function tone(){const v=getComputedStyle(d).getPropertyValue("--primary").trim();let m=/^#([0-9a-f]{6})$/i.exec(v);if(m){const h=m[1];col=parseInt(h.slice(0,2),16)+","+parseInt(h.slice(2,4),16)+","+parseInt(h.slice(4,6),16)}}
 function size(){const r=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0);
-  const k=Math.round(Math.min(46,Math.max(18,W*H/30000)));while(P.length<k)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:.8+Math.random()*1.2});P.length=k;if(!hx){hx=W*.7;hy=H*.3}draw(0)}
+  const k=Math.round(Math.min(W<700?50:92,Math.max(36,W*H/15000)));while(P.length<k)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:.8+Math.random()*1.2});P.length=k;if(!hx){hx=W*.7;hy=H*.3}draw(0)}
 function draw(mv){
   g.clearRect(0,0,W,H);const still=!mv;
   const tx=px>-1e2?px:W*.7+Math.sin(n/400)*W*.12,ty=px>-1e2?py:H*.3+Math.cos(n/500)*H*.1;hx+=(tx-hx)*.06;hy+=(ty-hy)*.06;
@@ -21,5 +21,10 @@ function draw(mv){
 function loop(t){raf=requestAnimationFrame(loop);if(document.hidden||t-last<33)return;last=t;n++;if(n%90===1)tone();draw(1)}
 function go(){cancelAnimationFrame(raf);tone();size();if(!rm()&&!document.body.classList.contains("lowram"))raf=requestAnimationFrame(loop)}
 addEventListener("resize",size);addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY},{passive:true});addEventListener("pointerleave",()=>{px=-1e3});
+/* ring that trails the pointer and grows over cards, buttons and links (mouse only, not with Reduced animations) */
+if(matchMedia("(hover:hover) and (pointer:fine)").matches){const r=document.createElement("div");r.id="cur";document.body.appendChild(r);let rx=0,ry=0,tx=0,ty=0,on=0;
+  addEventListener("pointermove",e=>{tx=e.clientX;ty=e.clientY;if(!on&&!rm()){on=1;r.classList.add("on");rx=tx;ry=ty;(function f(){rx+=(tx-rx)*.2;ry+=(ty-ry)*.2;r.style.transform="translate("+rx+"px,"+ry+"px)";if(on)requestAnimationFrame(f)})()}
+    r.classList.toggle("big",!!(e.target.closest&&e.target.closest("a,button,.tile,.card,.lvc,.gc,.cr,.hcard,.sbi,[role=button]")))},{passive:true});
+  document.addEventListener("pointerleave",()=>{on=0;r.classList.remove("on")})}
 new MutationObserver(go).observe(d,{attributes:true,attributeFilter:["data-rm"]});new MutationObserver(tone).observe(d,{attributes:true,attributeFilter:["style","data-th"]});go();
 })();

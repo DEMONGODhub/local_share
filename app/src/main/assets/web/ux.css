@@ -210,3 +210,13 @@ body:has(#ws:not(.hide)) #mp{bottom:max(88px,calc(env(safe-area-inset-bottom) + 
 @media (hover:hover){.lvc:hover,#arc .gg .gc:hover{border-color:var(--primary)}.lvc:hover::before,#arc .gg .gc:hover::before{opacity:1}}
 @media (prefers-reduced-motion:no-preference){html:not([data-rm="1"]) .lvc,html:not([data-rm="1"]) #arc .gg .gc{transition:border-color .2s}html:not([data-rm="1"]) .lvc::before,html:not([data-rm="1"]) #arc .gg .gc::before{transition:opacity .25s}}
 #cn{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+
+/* glow on every card: same pointer spotlight as the Live and Games cards */
+.tile,.cr,.hcard,.panel,.upp,.card .thumb{position:relative}
+.tile::before,.cr::before,.hcard::before,.panel::before,.upp::before,.card .thumb::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;pointer-events:none;z-index:1;background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--primary) 20%,transparent),transparent 70%)}
+@media (hover:hover){.tile:hover::before,.cr:hover::before,.hcard:hover::before,.panel:hover::before,.upp:hover::before,.card:hover .thumb::before{opacity:1}
+.cr:hover,.hcard:hover,.card:hover .thumb{border-color:var(--primary)}}
+@media (prefers-reduced-motion:no-preference){html:not([data-rm="1"]) .tile::before,html:not([data-rm="1"]) .cr::before,html:not([data-rm="1"]) .hcard::before,html:not([data-rm="1"]) .panel::before,html:not([data-rm="1"]) .upp::before,html:not([data-rm="1"]) .card .thumb::before{transition:opacity .25s}}
+/* pointer ring (cn.js) */
+#cur{position:fixed;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border:1.5px solid var(--primary);border-radius:50%;pointer-events:none;z-index:9999;opacity:0;transition:opacity .2s,width .2s,height .2s,margin .2s,background .2s}
+#cur.on{opacity:.85}#cur.big{width:46px;height:46px;margin:-23px 0 0 -23px;background:color-mix(in srgb,var(--primary) 14%,transparent)}

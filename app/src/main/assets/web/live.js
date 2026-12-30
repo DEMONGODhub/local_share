@@ -67,5 +67,5 @@ async function inv(){
 }
 setInterval(inv,3000);
 /* spotlight: the card glow follows the pointer */
-document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".lvc,#arc .gc");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")},{passive:true});
+document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".lvc,#arc .gg .gc,#arc .gc,.tile,.cr,.hcard,.panel,.upp,.card .thumb");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")},{passive:true});
 })();
