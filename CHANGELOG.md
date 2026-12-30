@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.96.1** - Nicer cards in Live and Games (versionCode 191). Web only.
+  - One card look: soft gradient, rounded corners, avatar ring, full-width buttons, cards fill the row; they lift and take the accent border on hover (off with Reduced animations / reduced motion). Games tiles get a taller icon area and the same hover.
+  - "Away" names are de-duplicated (case-insensitive) and shown as small "Earlier" chips, not a sentence.
+  - `ux.css` v37, `live.js` v5. Tests: Playwright screenshots of Live and Games.
 - **v2.96.0** - Live panel upgrade (versionCode 190). Web + small server change (Java tested, Kotlin untouched).
   - Status bar: Running, address, uptime. Each person's card shows what they are doing ("Uploading", "Playing a game", "Viewing x.mp4") and a Good / Fair / Weak connection badge (ms on hover). "Away" row for remembered devices that left. Recent activity list (joins, uploads, shares) under the cards.
   - Server: `Session.rtt` and `Session.doing`, set from `/api/ping?rtt=&d=` (length-limited, control characters stripped), returned by `/api/people`. Page: `app.js` v30 (`doingNow`, measured round trip), `live.js` v4, `ux.css` v36.

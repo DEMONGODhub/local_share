@@ -41,7 +41,8 @@ function paint(){
   const q=el("div","lva");q.appendChild(act("Play games",()=>go("#fab"),"pri"));q.appendChild(act("Control Room",()=>go("#snb")));q.appendChild(act("Chat",()=>go("#chb")));sum.appendChild(q);body.appendChild(sum);
   const up=Math.floor((data.up||0)/60000),upt=up<60?up+" min":Math.floor(up/60)+" h "+up%60+" min";
   const sb=el("div","lvbar");sb.append(el("span","lvo","● Running"),el("span","",location.host),el("span","","up "+upt));sum.insertBefore(sb,sum.firstChild);
-  if((data.away||[]).length){const w=el("div","lvbar");w.appendChild(el("span","","Away: "+data.away.map(x=>x.name).slice(0,6).join(", ")));sum.appendChild(w)}
+  const seenN=new Set(people.map(u=>u.name.toLowerCase())),aw=(data.away||[]).filter(x=>x.name&&!seenN.has(x.name.toLowerCase())&&seenN.add(x.name.toLowerCase())).slice(0,6);
+  if(aw.length){const w=el("div","lvaw");w.appendChild(el("small","","Earlier"));aw.forEach(x=>w.appendChild(el("span","lvchip",x.name)));sum.appendChild(w)}
   const g=el("div","lvg");people.forEach(u=>g.appendChild(personCard(u,me)));body.appendChild(g);
   if((data.act||[]).length){const s2=el("section","cr lvs"),ul=el("ul","lvact");s2.appendChild(el("b","","Recent activity"));
     const say={join:"joined",receive:"uploaded",share:"shared files",offer:"offered files",live:"started a Live share"};

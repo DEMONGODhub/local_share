@@ -188,3 +188,15 @@ body:has(#ws:not(.hide)) #mp{bottom:max(88px,calc(env(safe-area-inset-bottom) + 
 .lvbar{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted,#999);width:100%}.lvo{color:#3ddc84;font-weight:600}
 .lvq{font-size:11px;font-weight:600;margin-top:2px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;width:fit-content}.lvq.g{color:#3ddc84}.lvq.f{color:#ffb020}.lvq.w{color:#f2503c}
 .lvact{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%}.lvact li{display:flex;gap:8px;align-items:baseline;min-width:0}.lvact li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvact small{color:var(--muted,#999);white-space:nowrap}
+
+/* cards: one look for Live people and the games grid */
+.lvg{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.lvc,#arc .gc{background:linear-gradient(180deg,var(--surface2),var(--surface));border:1px solid var(--outline);border-radius:16px}
+.lvc{padding:16px;gap:14px}.lvc.me{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary) inset}
+.lvav{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--outline)}.lvc.me .lvav{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--primary)}
+.lvc .lva{margin-top:auto}.lvc .lva .btn{flex:1 1 auto;justify-content:center}
+.lvs{gap:12px}.lvaw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%}.lvaw small{color:var(--muted,#999);margin-right:2px}
+.lvchip{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--surface2);border:1px solid var(--outline);color:var(--muted,#999)}
+#arc .gc .ic{height:96px;font-size:44px}#arc .gc .tx{padding:6px 16px 16px}#arc .gc b{font-size:16px}
+@media (prefers-reduced-motion:no-preference){html:not([data-rm="1"]) .lvc,html:not([data-rm="1"]) #arc .gc{transition:transform .18s,border-color .18s,box-shadow .18s}
+html:not([data-rm="1"]) .lvc:hover,html:not([data-rm="1"]) #arc .gc:hover{transform:translateY(-3px);border-color:var(--primary);box-shadow:0 10px 24px rgba(0,0,0,.35)}}
