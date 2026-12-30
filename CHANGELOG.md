@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.99.0** - Lottie animation slots for the web page (versionCode 197). Web only.
+  - New `lot.js` and the Lottie player `lottie.min.js` (lottie-web 5.12.2 light build, MIT, 168 KB, loaded only when a file exists). Put a Lottie file named `lot-loading.json`, `lot-success.json` or `lot-empty.json` in `app/src/main/assets/web/` and it plays in the page-loading spot, the upload-done spot or the empty-folder spot. No file means the CSS animation from v2.98.1 stays. Never loads with Reduced animations or reduced motion.
+  - No LottieFiles animations are bundled: this workspace cannot reach lottiefiles.com. Check each animation's licence on its page before adding it.
+  - Tests: Playwright with a temporary test file confirmed the slot plays and hides the CSS stand-in (test file removed); Harness suite unchanged.
 - **v2.98.1** - Small built-in animations for the web page (versionCode 196). Web only, CSS only.
   - Spinner while the page loads, tick that pops when uploads finish, light sweep on the upload bar while it runs, gentle float on empty-state icons. Theme colours; all off with Reduced animations / reduced motion.
   - Lottie files from lottiefiles.com were not used: the licence text could not be read, the files could not be downloaded here, and the player library would add weight on slow phones.

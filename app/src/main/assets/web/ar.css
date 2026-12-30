@@ -46,3 +46,6 @@ html:not([data-rm="1"]) .upp:not(.done) .bar i{background-image:linear-gradient(
 @keyframes lsFloat{50%{transform:translateY(-6px)}}
 @keyframes lsTick{to{transform:rotate(45deg) scale(1)}}
 @keyframes lsSheen{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
+/* Lottie slot (lot.js): when a file plays, hide the CSS stand-in */
+.lot{display:inline-block;width:56px;height:56px;vertical-align:middle}.lot-loading{width:96px;height:96px}.lot-empty{display:block;width:140px;height:140px;margin:0 auto 8px}
+.haslot.empty svg,.upp.haslot .uph b::before{display:none!important}#boot.haslot::before{display:none!important}
