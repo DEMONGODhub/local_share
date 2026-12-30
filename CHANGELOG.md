@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.97.0** - Constellation background on the web page, same look as the author's site (versionCode 193). Web only.
+  - New `web/cn.js` + `#cn` canvas (behind the app): drifting stars in the theme's accent colour, faint lines between close ones, and a ring node that follows the pointer (drifts by itself on touch screens). Works with every theme and accent; re-reads the accent every few seconds.
+  - Cost: capped at about 30 fps, at most 46 points, paused when the tab is hidden. With Reduced animations (the page setting or the host's Reduce load) or the system reduced-motion setting it draws once and stays still.
+  - `ux.css` v39. Tests: Playwright, no page errors, canvas present and drawing.
 - **v2.96.2** - Plain cards like the personal site (versionCode 192). Web only.
   - Live people and Games tiles: flat dark card, thin border, big outlined number (CSS counter, 01, 02 ...), monospace labels, white pill for the main button and outlined buttons for the rest, a soft accent glow that follows the pointer on hover (off with Reduced animations / reduced motion). Status dot sits on the avatar.
   - Games tiles: icon top-left instead of a picture band. `ux.css` v38 (game rules use `#arc .gg .gc` to beat the styles `party.js` injects), `live.js` v6 (pointer glow).

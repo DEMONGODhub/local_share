@@ -209,3 +209,4 @@ body:has(#ws:not(.hide)) #mp{bottom:max(88px,calc(env(safe-area-inset-bottom) + 
 #arc .gg .gc.lv{border-color:#B6EB3C}
 @media (hover:hover){.lvc:hover,#arc .gg .gc:hover{border-color:var(--primary)}.lvc:hover::before,#arc .gg .gc:hover::before{opacity:1}}
 @media (prefers-reduced-motion:no-preference){html:not([data-rm="1"]) .lvc,html:not([data-rm="1"]) #arc .gg .gc{transition:border-color .2s}html:not([data-rm="1"]) .lvc::before,html:not([data-rm="1"]) #arc .gg .gc::before{transition:opacity .25s}}
+#cn{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
