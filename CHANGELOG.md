@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.96.0** - Live panel upgrade (versionCode 190). Web + small server change (Java tested, Kotlin untouched).
+  - Status bar: Running, address, uptime. Each person's card shows what they are doing ("Uploading", "Playing a game", "Viewing x.mp4") and a Good / Fair / Weak connection badge (ms on hover). "Away" row for remembered devices that left. Recent activity list (joins, uploads, shares) under the cards.
+  - Server: `Session.rtt` and `Session.doing`, set from `/api/ping?rtt=&d=` (length-limited, control characters stripped), returned by `/api/people`. Page: `app.js` v30 (`doingNow`, measured round trip), `live.js` v4, `ux.css` v36.
+  - Tests: Harness 460 passed, 0 failed; Playwright confirmed bar, badge and activity render.
 - **v2.95.2** - README refresh (versionCode 189). Docs only, no code changed.
   - Animated header `docs/hero.svg` (SMIL, works as an `<img>` on GitHub), animated tour `docs/demo.gif`, badges, screenshot gallery in `docs/shots/`, app family table, Smooth mode and web motion notes.
   - Tests: SVG parsed and rendered in Chromium; GIF built from Playwright captures of the web page.

@@ -64,6 +64,8 @@ public final class MiniServer {
         final long since = System.currentTimeMillis();
         volatile long lastSeen = since;
         volatile String avKey = "";
+        volatile int rtt; // the page's own measured round trip (ms), 0 = unknown
+        volatile String doing = ""; // what the page says it is doing, shown in Live
         volatile byte[] avData;
         volatile String avMime = "";
 
@@ -120,6 +122,7 @@ public final class MiniServer {
 
     private static final Charset UTF8 = Charset.forName("UTF-8");
     private static final Charset LATIN1 = Charset.forName("ISO-8859-1");
+    private final long started = System.currentTimeMillis();
     private static final long ACTIVE_MS = 30000L; // a device occupies a slot while it pings within 30s
     private static final String WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 
@@ -1290,6 +1293,10 @@ public final class MiniServer {
         if (get && path.equals("/api/ping")) {
             Session s = auth(r, out, isHead);
             if (s == null) return true;
+            try { s.rtt = Math.max(0, Math.min(60000, Integer.parseInt(r.q.get("rtt")))); } catch (Exception e) { s.rtt = 0; }
+            String dn = r.q.get("d");
+            s.doing = dn == null ? "" : dn.replaceAll("[\\p{Cntrl}\"\\\\]", "").trim();
+            if (s.doing.length() > 48) s.doing = s.doing.substring(0, 48);
             json(out, isHead, 200, "{\"ok\":true,\"up\":" + canUpload(s) + ",\"del\":" + canDelete(s) + ",\"ren\":" + canRename(s)
                     + ",\"mov\":" + canMove(s) + ",\"edt\":" + canEdit(s) + ",\"go\":" + gameOnly(s) + ",\"live\":" + (stream.isLive() && !gameOnly(s)) + ",\"tv\":" + (canRemote(s) && tvHere()) + ",\"ac\":" + Util.q(cfg.accent) + ",\"th\":" + Util.q(cfg.theme) + ",\"hp\":" + (cfg.hostPic == null ? 0 : cfg.hostPicVer) + ",\"hn\":" + Util.q(cfg.hostName) + ",\"adm\":" + adm(s) + ",\"mgr\":" + mgr(s) + ",\"req\":" + (adm(s) ? pendingCount() : 0) + ",\"fv\":" + filesRev + ",\"alts\":" + altsJson() + "}");
             return true;
@@ -1473,11 +1480,18 @@ public final class MiniServer {
             StringBuilder sb = new StringBuilder("[{\"uid\":\"host\",\"name\":\"Host\",\"host\":true}");
             for (Session o : sessions.values())
                 if (!o.host && !o.pending && now - o.lastSeen < ACTIVE_MS && seen.add(PersonalShare.uid(o.device)))
-                    sb.append(",{\"uid\":").append(Util.q(PersonalShare.uid(o.device))).append(",\"name\":").append(Util.q(o.name)).append(",\"id\":").append(Util.q(o.id)).append(",\"av\":").append(Util.q(o.avKey == null ? "" : o.avKey)).append(",\"host\":false}");
+                    sb.append(",{\"uid\":").append(Util.q(PersonalShare.uid(o.device))).append(",\"name\":").append(Util.q(o.name)).append(",\"id\":").append(Util.q(o.id)).append(",\"av\":").append(Util.q(o.avKey == null ? "" : o.avKey)).append(",\"rtt\":").append(o.rtt).append(",\"doing\":").append(Util.q(o.doing)).append(",\"host\":false}");
             StringBuilder aw = new StringBuilder();
             for (String[] k : cfg.knownPeople())
                 if (seen.add(k[0])) aw.append(aw.length() > 0 ? "," : "").append("{\"uid\":").append(Util.q(k[0])).append(",\"name\":").append(Util.q(k[1])).append('}');
-            json(out, isHead, 200, "{\"me\":" + Util.q(s.host ? "host" : PersonalShare.uid(s.device)) + ",\"people\":" + sb + "],\"away\":[" + aw + "]}");
+            StringBuilder ac = new StringBuilder();
+            int shown = 0;
+            for (ActivityLog.Entry e : cfg.log.recent()) { // only what guests can already see: joins, uploads, shares
+                if (shown >= 12) break;
+                if (!(e.kind.equals("join") || e.kind.equals("receive") || e.kind.equals("share") || e.kind.equals("offer") || e.kind.equals("live"))) continue;
+                ac.append(shown++ > 0 ? "," : "").append("{\"t\":").append(e.time).append(",\"k\":").append(Util.q(e.kind)).append(",\"who\":").append(Util.q(e.who)).append(",\"d\":").append(Util.q(e.detail)).append('}');
+            }
+            json(out, isHead, 200, "{\"me\":" + Util.q(s.host ? "host" : PersonalShare.uid(s.device)) + ",\"people\":" + sb + "],\"away\":[" + aw + "],\"up\":" + (now - started) + ",\"act\":[" + ac + "]}");
             return true;
         }
         if (path.equals("/api/invite") && post) { // ask one connected person to join a game room

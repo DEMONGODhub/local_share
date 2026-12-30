@@ -402,8 +402,17 @@ async function hop(){
 }
 function lostBar(on){let b=$("#lostbar");if(!on){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="lostbar";b.setAttribute("role","status");b.textContent="Connection lost. Trying to reconnect…";document.body.appendChild(b)}}
+let lastRtt=0;
+function doingNow(){ // short line the host sees on this person's Live card
+  if(U.run)return"Uploading";
+  const vis=id=>{const e=$(id);return e&&!e.classList.contains("hide")};
+  if(vis("#game"))return"Playing a game";if(vis("#scr"))return"Watching the screen";
+  if(vis("#viewer")){const t=($("#vt")||{}).textContent;return t?"Viewing "+t:"Viewing a file"}
+  return"Browsing"}
 async function ping(){
-  const r=await J("/api/ping");
+  const t0=performance.now();
+  const r=await J("/api/ping?rtt="+lastRtt+"&d="+encodeURIComponent(doingNow().slice(0,48)));
+  if(r.status!==0)lastRtt=Math.round(performance.now()-t0);
   if(r.status===0){if(++pingFail>=3){lostBar(true);hop()}return}
   if(pingFail){pingFail=0;lostBar(false)}
   if(r.ok&&Array.isArray(r.d.alts))ALT=r.d.alts;

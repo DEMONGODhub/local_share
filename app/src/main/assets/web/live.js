@@ -21,7 +21,10 @@ function inviteRow(u){
 function personCard(u,me){
   const c=el("div","lvc"+(u.uid===me?" me":""));
   const top=el("div","lvt");top.appendChild(pic(u));const id=el("div","lvn");id.appendChild(el("b","",u.name));
-  id.appendChild(el("small","",u.uid===me?"You":u.host?"Host":"Online"));top.append(id);top.appendChild(el("i","lvd"));c.appendChild(top);
+  id.appendChild(el("small","",u.uid===me?"You":u.host?"Host":(u.doing||"Online")));
+  const lq=u.rtt?(u.rtt<200?["Good","g"]:u.rtt<500?["Fair","f"]:["Weak","w"]):null;
+  if(lq&&!u.host){const q=el("span","lvq "+lq[1],lq[0]);q.title=u.rtt+" ms";id.appendChild(q)}
+  top.append(id);top.appendChild(el("i","lvd"));c.appendChild(top);
   const a=el("div","lva");
   if(u.uid===me){
     a.appendChild(act("Share my files",()=>go("#snb")));a.appendChild(act("Play games",()=>go("#fab")))
@@ -36,7 +39,15 @@ function paint(){
   const sum=el("section","cr lvs");const n=people.length,h=el("div","lvh");h.appendChild(el("b","",String(n)));h.appendChild(el("span","",n===1?"person live now":"people live now"));sum.appendChild(h);
   const st=el("div","lvst");people.slice(0,8).forEach(u=>st.appendChild(pic(u)));sum.appendChild(st);
   const q=el("div","lva");q.appendChild(act("Play games",()=>go("#fab"),"pri"));q.appendChild(act("Control Room",()=>go("#snb")));q.appendChild(act("Chat",()=>go("#chb")));sum.appendChild(q);body.appendChild(sum);
-  const g=el("div","lvg");people.forEach(u=>g.appendChild(personCard(u,me)));body.appendChild(g)}
+  const up=Math.floor((data.up||0)/60000),upt=up<60?up+" min":Math.floor(up/60)+" h "+up%60+" min";
+  const sb=el("div","lvbar");sb.append(el("span","lvo","● Running"),el("span","",location.host),el("span","","up "+upt));sum.insertBefore(sb,sum.firstChild);
+  if((data.away||[]).length){const w=el("div","lvbar");w.appendChild(el("span","","Away: "+data.away.map(x=>x.name).slice(0,6).join(", ")));sum.appendChild(w)}
+  const g=el("div","lvg");people.forEach(u=>g.appendChild(personCard(u,me)));body.appendChild(g);
+  if((data.act||[]).length){const s2=el("section","cr lvs"),ul=el("ul","lvact");s2.appendChild(el("b","","Recent activity"));
+    const say={join:"joined",receive:"uploaded",share:"shared files",offer:"offered files",live:"started a Live share"};
+    data.act.forEach(a=>{const mins=Math.max(0,Math.round((Date.now()-a.t)/60000)),li=el("li","");
+      li.append(el("b","",a.who||"Someone"),el("span","",say[a.k]+(a.k==="receive"||a.k==="share"?" "+a.d:"")),el("small","",mins<1?"now":mins+" min ago"));ul.appendChild(li)});
+    s2.appendChild(ul);body.appendChild(s2)}}
 async function load(){const r=await J("/api/people");if(r.ok){data=r.d;data.people=r.d.people.map(u=>u);paint()}}
 const tick=()=>{if(box.classList.contains("hide")){clearInterval(tm);tm=0;return}load()};
 new MutationObserver(()=>{if(!box.classList.contains("hide")&&!tm){tick();tm=setInterval(tick,4000)}}).observe(box,{attributes:true,attributeFilter:["class"]});
