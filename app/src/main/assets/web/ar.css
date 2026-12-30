@@ -33,3 +33,16 @@ html:not([data-rm="1"]) .dlg>div{animation:arWipe .24s var(--ar)}
 html:not([data-rm="1"]) input,html:not([data-rm="1"]) textarea{transition:border-color .15s,box-shadow .15s}
 html:not([data-rm="1"]) input:focus,html:not([data-rm="1"]) textarea:focus{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
 }
+
+/* small built-in animations (CSS only, theme colours, off with Reduced animations) */
+@media (prefers-reduced-motion:no-preference){
+html:not([data-rm="1"]) #boot{font-size:0}
+html:not([data-rm="1"]) #boot::before{content:"";width:44px;height:44px;border-radius:50%;border:3px solid var(--outline);border-top-color:var(--primary);animation:lsSpin .8s linear infinite}
+html:not([data-rm="1"]) .empty svg{animation:lsFloat 3.2s ease-in-out infinite}
+html:not([data-rm="1"]) .upp.done .uph b::before{content:"";display:inline-block;width:.55em;height:1em;margin-right:8px;border:solid var(--primary);border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);animation:lsTick .45s .05s cubic-bezier(.2,1.4,.4,1) forwards;vertical-align:.1em}
+html:not([data-rm="1"]) .upp:not(.done) .bar i{background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:60px 100%;background-repeat:no-repeat;animation:lsSheen 1.2s linear infinite}
+}
+@keyframes lsSpin{to{transform:rotate(360deg)}}
+@keyframes lsFloat{50%{transform:translateY(-6px)}}
+@keyframes lsTick{to{transform:rotate(45deg) scale(1)}}
+@keyframes lsSheen{from{background-position:-60px 0}to{background-position:calc(100% + 60px) 0}}
