@@ -21,5 +21,5 @@ function draw(mv){
 function loop(t){raf=requestAnimationFrame(loop);if(document.hidden||t-last<33)return;last=t;n++;if(n%90===1)tone();draw(1)}
 function go(){cancelAnimationFrame(raf);tone();size();if(!rm()&&!document.body.classList.contains("lowram"))raf=requestAnimationFrame(loop)}
 addEventListener("resize",size);addEventListener("pointermove",e=>{px=e.clientX;py=e.clientY},{passive:true});addEventListener("pointerleave",()=>{px=-1e3});
-new MutationObserver(go).observe(d,{attributes:true,attributeFilter:["data-rm"]});go();
+new MutationObserver(go).observe(d,{attributes:true,attributeFilter:["data-rm"]});new MutationObserver(tone).observe(d,{attributes:true,attributeFilter:["style","data-th"]});go();
 })();

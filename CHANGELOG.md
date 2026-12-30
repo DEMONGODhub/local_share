@@ -3,6 +3,7 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.97.1** - Constellation a little brighter (lines and stars more visible). `cn.js` v2. Web only.
 - **v2.97.0** - Constellation background on the web page, same look as the author's site (versionCode 193). Web only.
   - New `web/cn.js` + `#cn` canvas (behind the app): drifting stars in the theme's accent colour, faint lines between close ones, and a ring node that follows the pointer (drifts by itself on touch screens). Works with every theme and accent; re-reads the accent every few seconds.
   - Cost: capped at about 30 fps, at most 46 points, paused when the tab is hidden. With Reduced animations (the page setting or the host's Reduce load) or the system reduced-motion setting it draws once and stays still.
