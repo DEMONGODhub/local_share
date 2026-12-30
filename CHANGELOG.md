@@ -3,6 +3,11 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.98.0** - Studio look for the web page, taken from the author's site (versionCode 195). Web only.
+  - New `web/studio.css` (after `ar.css`): large tight headings with a short accent line above, mono small labels and counts, pill buttons and sidebar items (current item filled with the accent), outlined 01/02 numbers and accent border on folder tiles, rounder panels and fields.
+  - Layout and type only. All colours come from the theme variables, so every theme (Aurora, Galaxy, Amethyst, Ruby, Iris, Onyx) and accent keeps its own colours.
+  - Fonts: asks for Space Grotesk / JetBrains Mono but falls back to system fonts; the fonts are not bundled (guests are offline, so web fonts cannot load).
+  - Tests: Playwright screenshot of the folder page.
 - **v2.97.1** - Constellation a little brighter (lines and stars more visible). `cn.js` v2. Web only.
 - **v2.97.0** - Constellation background on the web page, same look as the author's site (versionCode 193). Web only.
   - New `web/cn.js` + `#cn` canvas (behind the app): drifting stars in the theme's accent colour, faint lines between close ones, and a ring node that follows the pointer (drifts by itself on touch screens). Works with every theme and accent; re-reads the accent every few seconds.
