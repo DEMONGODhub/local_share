@@ -14,6 +14,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: android-actions/setup-android@v3
+        with:
+          packages: "" # the runner already has the SDK; the default "tools" package no longer exists
       - uses: gradle/actions/setup-gradle@v4
       - run: chmod +x gradlew && ./gradlew testDebugUnitTest assembleDebug lintDebug --no-daemon
       - uses: actions/upload-artifact@v4

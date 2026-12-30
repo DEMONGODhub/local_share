@@ -3,6 +3,9 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.99.3** - Fix the red "Server tests" mark on GitHub (versionCode 200). CI only, no app code changed.
+  - Cause: in the `unit` job, `android-actions/setup-android@v3` tried to install the SDK package `tools`, which no longer exists ("Failed to find package 'tools'"). The server harness (460 checks) and the Rust job were passing.
+  - Fix: `packages: ""` on that step in `tests.yml`, `build-apk.yml` and `release.yml` (the runner image already has the SDK). Not verified here: only GitHub can run the workflow; check the Actions tab after this push.
 - **v2.99.2** - A background animation for every theme (versionCode 199). Web only.
   - `cn.js` v5 picks the animation from the theme: Onyx (and custom colour themes) keep the constellation; **Galaxy** twinkling stars with shooting stars; **Aurora** waving light ribbons; **Amethyst** floating bokeh orbs; **Ruby** rising embers; **Iris** drifting haze. All in the theme's accent colour, drawn over the theme's picture.
   - Same limits as before: about 30 fps, fewer particles on phones, paused when hidden, still frame with Reduced animations / reduced motion.
