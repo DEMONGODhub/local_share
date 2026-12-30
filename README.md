@@ -3,14 +3,14 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.96.1-FFD60A?style=for-the-badge&labelColor=0b0b0b" alt="version">
+  <img src="https://img.shields.io/badge/version-2.96.2-FFD60A?style=for-the-badge&labelColor=0b0b0b" alt="version">
   <img src="https://img.shields.io/badge/Android-5.0%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white&labelColor=0b0b0b" alt="Android 5.0+">
   <img src="https://img.shields.io/badge/cloud-none-F2503C?style=for-the-badge&labelColor=0b0b0b" alt="no cloud">
   <img src="https://img.shields.io/badge/internet-not%20needed-3DDC84?style=for-the-badge&labelColor=0b0b0b" alt="no internet">
 </p>
 
 <p align="center">
-  <b>v2.96.1</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://youtu.be/pKN4d6VoIXg">Video walkthrough</a> · <a href="https://github.com/DEMONGODhub/local-share-tv">TV app</a> · <a href="https://github.com/DEMONGODhub/local-share-lite">Lite</a>
+  <b>v2.96.2</b> · <a href="CHANGELOG.md">Changelog</a> · <a href="https://youtu.be/pKN4d6VoIXg">Video walkthrough</a> · <a href="https://github.com/DEMONGODhub/local-share-tv">TV app</a> · <a href="https://github.com/DEMONGODhub/local-share-lite">Lite</a>
 </p>
 
 <p align="center">

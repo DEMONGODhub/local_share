@@ -66,4 +66,6 @@ async function inv(){
     document.body.appendChild(c);setTimeout(()=>c.remove(),90000)})
 }
 setInterval(inv,3000);
+/* spotlight: the card glow follows the pointer */
+document.addEventListener("pointermove",e=>{const c=e.target.closest&&e.target.closest(".lvc,#arc .gc");if(!c)return;const r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")},{passive:true});
 })();

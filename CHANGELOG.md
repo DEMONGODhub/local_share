@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.96.2** - Plain cards like the personal site (versionCode 192). Web only.
+  - Live people and Games tiles: flat dark card, thin border, big outlined number (CSS counter, 01, 02 ...), monospace labels, white pill for the main button and outlined buttons for the rest, a soft accent glow that follows the pointer on hover (off with Reduced animations / reduced motion). Status dot sits on the avatar.
+  - Games tiles: icon top-left instead of a picture band. `ux.css` v38 (game rules use `#arc .gg .gc` to beat the styles `party.js` injects), `live.js` v6 (pointer glow).
+  - Tests: Playwright screenshots of Live and Games.
 - **v2.96.1** - Nicer cards in Live and Games (versionCode 191). Web only.
   - One card look: soft gradient, rounded corners, avatar ring, full-width buttons, cards fill the row; they lift and take the accent border on hover (off with Reduced animations / reduced motion). Games tiles get a taller icon area and the same hover.
   - "Away" names are de-duplicated (case-insensitive) and shown as small "Earlier" chips, not a sentence.
