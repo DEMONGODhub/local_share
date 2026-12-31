@@ -12,6 +12,9 @@ const nameOf=id=>{const p=A.ps.find(p=>p.id===id);return p?p.n:"?"};
 function send(s){if(A.ws&&A.ws.readyState===1)A.ws.send(s)}
 const bc=o=>send("B|"+JSON.stringify(o));
 const to=(id,o)=>send("T|"+id+"|"+JSON.stringify(o));
+const SV={"chess": "<circle cx=\"16\" cy=\"8.5\" r=\"3.6\"/><path d=\"M13.4 12.6 12 18h8l-1.4-5.4\"/><path d=\"M11 18c-.8 3-1.6 5-3 7h16c-1.4-2-2.2-4-3-7\"/><path d=\"M7 28h18\"/>", "hexgl": "<path d=\"M16 3.5 26.8 9.7v12.6L16 28.5 5.2 22.3V9.7z\"/><path d=\"m11 18 5-6 5 6\"/><path d=\"m11 23 5-6 5 6\"/>", "racer": "<rect x=\"10\" y=\"3\" width=\"12\" height=\"26\" rx=\"5\"/><path d=\"M11 10h10l-1 4h-8zM12 21h8\"/><path d=\"M6.5 8v6M25.5 8v6M6.5 20v6M25.5 20v6\"/>", "plat3d": "<path d=\"M3 27h7v-6h7v-6h7V9h5\"/><circle cx=\"20.5\" cy=\"5\" r=\"2\"/><path d=\"M20.5 7.5v3.5M18 9l2.5 1.5L23 9\"/>", "ttt": "<path d=\"M12 4v24M20 4v24M4 12h24M4 20h24\"/><path d=\"m5.5 5.5 5 5m0-5-5 5\"/><circle cx=\"25\" cy=\"25\" r=\"2.6\"/>", "snake": "<path d=\"M5 8h15a5 5 0 0 1 0 10H12a4.5 4.5 0 0 0 0 9h12\"/><circle cx=\"26.5\" cy=\"27\" r=\"1.2\" fill=\"currentColor\"/>", "draw": "<path d=\"m6 26 1.2-5.5L21 6.7a2.8 2.8 0 0 1 4 4L11.2 24.8z\"/><path d=\"m18.5 9.2 4 4\"/><path d=\"M4 29c3 0 3-2 6-2s3 2 6 2 3-2 6-2\"/>", "orb": "<circle cx=\"16\" cy=\"16\" r=\"8\"/><circle cx=\"16\" cy=\"16\" r=\"2.5\"/><path d=\"M16 3v5M16 24v5M3 16h5M24 16h5\"/>"};
+const svg=b=>`<svg viewBox="0 0 32 32" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const gi=g=>SV[g.id]?svg(SV[g.id]):g.ic;
 const GAMES=[
  {id:"ttt",n:"Tic-Tac-Toe",d:"2 players · first to three in a row",ic:"❌⭕",c:"more",p:"2"},
  {id:"snake",n:"Snake Battle",d:"2–12 players · eat, grow, don't crash",ic:"🐍",c:"more",p:"2–12"},
@@ -56,15 +59,15 @@ function menu(){
  title.textContent="Games";who.textContent="";body.innerHTML="";
  const code=el("input");code.placeholder="Room code (optional, same code = same room)";code.maxLength=8;code.setAttribute("aria-label","Room code");code.value=localStorage.getItem("ls_room")||"";
  if(typeof window.gameOpen==="function"&&INFO&&INFO.gameEnabled){
-  const h=el("button","hero",'<span>🔮</span><div><b>Orb Arena</b><small>The main game · everyone on this Wi-Fi in one big arena</small></div>');
+  const h=el("button","hero",'<span>'+svg(SV.orb)+'</span><div><b>Orb Arena</b><small>The main game · everyone on this Wi-Fi in one big arena</small></div>');
   h.onclick=()=>{if(window.WS&&WS.panel&&WS.panel("game"))return;close();window.gameOpen()};body.append(h)}
  const live=el("div","live");body.append(live);
  const paintLive=async()=>{if(!body.contains(live))return;try{const r=await fetch("/api/rooms");const l=r.ok?await r.json():[];live.innerHTML="";if(!l.length)return;live.append(el("h4","sec","● Live now"));const row=el("div","gg");live.append(row);
-  l.forEach(x=>{const g=GAMES.find(y=>y.id===x.g);if(!g||lst("gamesOff").includes(g.id))return;const b=el("button","gc lv",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${x.n} playing${x.c?" · room "+esc(x.c):""} · Join</small></div>`);b.onclick=()=>{try{localStorage.setItem("ls_room",x.c)}catch(e){}play(g.id,x.c)};row.append(b)})}catch(e){}};
+  l.forEach(x=>{const g=GAMES.find(y=>y.id===x.g);if(!g||lst("gamesOff").includes(g.id))return;const b=el("button","gc lv",`<div class="ic">${gi(g)}</div><div class="tx"><b>${esc(g.n)}</b><small>${x.n} playing${x.c?" · room "+esc(x.c):""} · Join</small></div>`);b.onclick=()=>{try{localStorage.setItem("ls_room",x.c)}catch(e){}play(g.id,x.c)};row.append(b)})}catch(e){}};
  paintLive();const lt=setInterval(()=>{if(!body.contains(live))clearInterval(lt);else paintLive()},4000);
  body.append(code,el("div","msg","Pick a game. Everyone who picks the same game and room code plays together."));
  const sect=(t,c)=>{const l=GAMES.filter(g=>g.c===c&&!lst("gamesOff").includes(g.id));if(!l.length)return;body.append(el("h4","sec",t));const grid=el("div","gg");body.append(grid);
-  l.forEach(g=>{const b=el("button","gc",`<div class="ic">${g.ic}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.u&&lst("gamesSolo").includes(g.id)?"Single-player (host turned multiplayer off)":g.d)}</small></div>`);
+  l.forEach(g=>{const b=el("button","gc",`<div class="ic">${gi(g)}</div><div class="tx"><b>${esc(g.n)}</b><small>${esc(g.u&&lst("gamesSolo").includes(g.id)?"Single-player (host turned multiplayer off)":g.d)}</small></div>`);
    b.onclick=()=>{const c=code.value.trim().replace(/[^A-Za-z0-9]/g,"").slice(0,8);try{localStorage.setItem("ls_room",c)}catch(e){}play(g.id,c)};grid.append(b)})};
  sect("🏁 Room games — play together online","room");sect("More games","more");
 }

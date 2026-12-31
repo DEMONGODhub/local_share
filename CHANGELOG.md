@@ -3,6 +3,9 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.99.5** - New game icons (versionCode 202). Web only.
+  - The emoji on the game tiles are replaced by line-art icons drawn as SVG (chess pawn, hex racer, top-view car, stairs with a climber, tic-tac-toe grid, snake, pencil, Orb Arena target) in a rounded tile tinted with the theme's accent colour. Emoji stay in the invite drop-down (plain text only).
+  - `party.js` v9 (`SV`, `gi(g)`), `ux.css` v42. Tests: Playwright screenshot of the Games screen, 7 icons rendered, no page errors.
 - **v2.99.4** - Space in Live, animation in Control Room (versionCode 201). Web only.
   - Live: 16 px between the summary, the people cards and Recent activity (`#lvb` grid gap; cards in the people grid also 16 px apart). `ux.css` v41.
   - Control Room: cards step in one after another (`arIn`, 70 ms apart), plus the pointer glow and accent border added in v2.99.1. Off with Reduced animations / reduced motion. `ar.css` v4. Live gets no entrance animation because it redraws every 4 seconds.
