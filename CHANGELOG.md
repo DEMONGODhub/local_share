@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.99.4** - Space in Live, animation in Control Room (versionCode 201). Web only.
+  - Live: 16 px between the summary, the people cards and Recent activity (`#lvb` grid gap; cards in the people grid also 16 px apart). `ux.css` v41.
+  - Control Room: cards step in one after another (`arIn`, 70 ms apart), plus the pointer glow and accent border added in v2.99.1. Off with Reduced animations / reduced motion. `ar.css` v4. Live gets no entrance animation because it redraws every 4 seconds.
+  - Tests: Playwright measured 16 px gaps in Live; Control Room cards run `arIn`.
 - **v2.99.3** - Fix the red "Server tests" mark on GitHub (versionCode 200). CI only, no app code changed.
   - Cause: in the `unit` job, `android-actions/setup-android@v3` tried to install the SDK package `tools`, which no longer exists ("Failed to find package 'tools'"). The server harness (460 checks) and the Rust job were passing.
   - Fix: `packages: ""` on that step in `tests.yml`, `build-apk.yml` and `release.yml` (the runner image already has the SDK). Not verified here: only GitHub can run the workflow; check the Actions tab after this push.

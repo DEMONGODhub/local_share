@@ -49,3 +49,10 @@ html:not([data-rm="1"]) .upp:not(.done) .bar i{background-image:linear-gradient(
 /* Lottie slot (lot.js): when a file plays, hide the CSS stand-in */
 .lot{display:inline-block;width:56px;height:56px;vertical-align:middle}.lot-loading{width:96px;height:96px}.lot-empty{display:block;width:140px;height:140px;margin:0 auto 8px}
 .haslot.empty svg,.upp.haslot .uph b::before{display:none!important}#boot.haslot::before{display:none!important}
+/* Control Room: cards step in one after another */
+@media (prefers-reduced-motion:no-preference){
+html:not([data-rm="1"]) #snd .cr{animation:arIn .4s both}
+html:not([data-rm="1"]) #snd .cr:nth-child(2){animation-delay:.07s}
+html:not([data-rm="1"]) #snd .cr:nth-child(3){animation-delay:.14s}
+html:not([data-rm="1"]) #snd .cr:nth-child(4){animation-delay:.21s}
+html:not([data-rm="1"]) #snd .cr:nth-child(n+5){animation-delay:.28s}}
