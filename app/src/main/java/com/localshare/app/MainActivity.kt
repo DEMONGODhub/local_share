@@ -351,6 +351,7 @@ private fun HostBrowser(port: Int, token: String, mode: String, url: String? = n
                     settings.javaScriptEnabled = true
                     settings.domStorageEnabled = true
                     settings.mediaPlaybackRequiresUserGesture = false
+                    settings.setSupportMultipleWindows(true) // target="_blank" and window.open reach onCreateWindow instead of replacing the page
                     if ((ctx.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true) // chrome://inspect on debug builds
                     setBackgroundColor(0xFF0C0C0D.toInt())
                     webViewClient = object : WebViewClient() {
@@ -405,6 +406,20 @@ private fun HostBrowser(port: Int, token: String, mode: String, url: String? = n
                             (v.parent as? android.view.ViewGroup)?.removeView(v)
                             custom = null; customDone?.onCustomViewHidden(); customDone = null
                             if (act != null) androidx.core.view.WindowCompat.getInsetsController(act.window, act.window.decorView).show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+                        }
+                        // "Open in new browser tab" / window.open: hand the address to the phone's browser and keep this page as it is
+                        override fun onCreateWindow(v: WebView, isDialog: Boolean, isUserGesture: Boolean, msg: android.os.Message): Boolean {
+                            val tmp = WebView(v.context)
+                            tmp.webViewClient = object : WebViewClient() {
+                                override fun shouldOverrideUrlLoading(w: WebView, r: android.webkit.WebResourceRequest): Boolean {
+                                    try { ctx.startActivity(Intent(Intent.ACTION_VIEW, r.url).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+                                    w.post { w.destroy() }
+                                    return true
+                                }
+                            }
+                            (msg.obj as WebView.WebViewTransport).webView = tmp
+                            msg.sendToTarget()
+                            return true
                         }
                         override fun onShowFileChooser(w: WebView?, cb: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                             pending?.onReceiveValue(null)

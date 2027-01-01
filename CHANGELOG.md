@@ -3,6 +3,13 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.100.0** - Phone web view fixes (versionCode 203). Web tested; Kotlin NOT compiled.
+  - Found by reading the page code against the Android WebView guide:
+    1. **Copy link / Copy text failed** on plain http (`navigator.clipboard` only exists on https): new `web/wv.js` gives the page a working `clipboard.writeText` (textarea + `execCommand`). Fixes Control Room invite link, video "Copy link", document "Copy text".
+    2. **"Open in new browser tab" and `window.open` (chat pictures) replaced the page** inside the app: `MainActivity.kt` now sets `setSupportMultipleWindows(true)` and `onCreateWindow` hands the address to the phone's browser.
+    3. **Choose folder** does nothing in the built-in web view: `wv.js` adds class `wv` when the user agent contains `; wv)` and `ux.css` hides the folder buttons there (file buttons stay).
+  - Not fixed / not verified on a phone: background music when the screen is off, and lock-screen controls (a WebView shows no media notification). Needs a test on a real phone.
+  - Tests: Harness 460 passed; Playwright with a WebView user agent and no `navigator.clipboard`: copy works, folder buttons hidden, no page errors. `ux.css` v43.
 - **v2.99.5** - New game icons (versionCode 202). Web only.
   - The emoji on the game tiles are replaced by line-art icons drawn as SVG (chess pawn, hex racer, top-view car, stairs with a climber, tic-tac-toe grid, snake, pencil, Orb Arena target) in a rounded tile tinted with the theme's accent colour. Emoji stay in the invite drop-down (plain text only).
   - `party.js` v9 (`SV`, `gi(g)`), `ux.css` v42. Tests: Playwright screenshot of the Games screen, 7 icons rendered, no page errors.
