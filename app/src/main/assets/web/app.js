@@ -38,7 +38,7 @@ const set=(s,p,z)=>{$(s).innerHTML=svg(p,z)};
 const logoA=z=>'<svg class="lga" width="'+z+'" height="'+z+'" viewBox="20 12 80 96" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" aria-hidden="true"><rect x="39" y="22" width="42" height="76" rx="10"/><path d="M52 86h16"/></svg>';
 for(const [s,z] of [["#logo1",40],["#logo3",24],["#logo5",40]])$(s).innerHTML=logoA(z);
 set("#logo4",P.pad,32);set("#remx",P.x,20);set("#logo2",P.x,32);set("#sico",P.search,20);set("#help",P.help);set("#setb",P.gear);set("#lo",P.out);set("#chb",P.chat);set("#chx",P.x,20);set("#fab",P.pad,30);set("#vx",P.x);set("#vdl",P.dl);set("#gx",P.x);set("#gfs",P.full);set("#eye",P.eye);
-$("#zipb").innerHTML=svg(P.zip,20)+"<span>ZIP</span>";$("#upb").innerHTML=svg(P.up,20)+"<span>Upload</span>";
+$("#zipb").innerHTML=svg(P.zip,20)+"<span>ZIP</span>";$("#upb").innerHTML=svg(P.up,20)+"<span>Upload</span>";$("#nfb").innerHTML=svg(P.folder,20)+"<span>New folder</span>";
 
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 /* grid or list is remembered per folder (ls_vws); ls_view is the default for folders not set yet */
@@ -420,7 +420,7 @@ async function ping(){
   if(r.ok&&r.d.go!==!!INFO.gameOnly){location.reload();return}
   if(r.ok&&r.d.fv!==undefined){if(fvSeen!==null&&r.d.fv!==fvSeen&&!SEL&&typeof cur==="string")go(cur);fvSeen=r.d.fv} // files changed by someone else: refresh the list
   if(r.ok){liveBtn(!!r.d.live);remBtn(!!r.d.tv);ME.mgr=!!r.d.mgr&&!ME.host;accent(r.d.ac);theme(r.d.th);if(r.d.hp!==INFO.hostPic||r.d.hn!==INFO.hostName){INFO.hostPic=r.d.hp;INFO.hostName=r.d.hn;hostChip()}}
-  if(r.ok&&(r.d.up!==INFO.canUpload||r.d.del!==INFO.canDelete||r.d.ren!==INFO.canRename||r.d.edt!==INFO.canEdit||r.d.mov!==INFO.canMove)){INFO.canUpload=r.d.up;INFO.canDelete=r.d.del;INFO.canRename=r.d.ren;INFO.canEdit=r.d.edt;INFO.canMove=r.d.mov;toolbar()}
+  if(r.ok&&(r.d.up!==INFO.canUpload||r.d.del!==INFO.canDelete||r.d.ren!==INFO.canRename||r.d.edt!==INFO.canEdit||r.d.mov!==INFO.canMove||r.d.mkd!==INFO.canMkdir)){INFO.canMkdir=r.d.mkd;INFO.canUpload=r.d.up;INFO.canDelete=r.d.del;INFO.canRename=r.d.ren;INFO.canEdit=r.d.edt;INFO.canMove=r.d.mov;toolbar()}
 }
 $("#lo").onclick=async()=>{INV="";try{sessionStorage.removeItem("ls_inv")}catch(e){}await J("/api/logout",{method:"POST"});ME.name="";const r=await J("/api/info");INFO=r.d||{};showLogin()};
 
@@ -474,7 +474,7 @@ function crumbs(){
 }
 function toolbar(){
   const root=!cur;
-  $("#zipb").classList.toggle("hide",root);$("#selb").classList.toggle("hide",root);if(root&&SEL)selMode(false);$("#upb").classList.toggle("hide",root||!INFO.canUpload);
+  $("#zipb").classList.toggle("hide",root);$("#selb").classList.toggle("hide",root);if(root&&SEL)selMode(false);$("#upb").classList.toggle("hide",root||!INFO.canUpload);$("#nfb").classList.toggle("hide",root||!INFO.canMkdir);
   $("#sort").classList.toggle("hide",root);$("#vtog").classList.toggle("hide",root);
 }
 const byName=(a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true,sensitivity:"base"});
@@ -655,6 +655,21 @@ function renameDialog(e,p){
     d.querySelector("#rg").onclick=go1;i.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();go1()}};
   });
 }
+function mkdirDialog(){
+  dialog('<h3>New folder</h3><input id="nf" maxlength="150" aria-label="Folder name" placeholder="Folder name"><div class="err" id="ne" role="alert"></div><div class="acts"><button class="btn" id="nc">Cancel</button><button class="btn pri" id="ng">Create</button></div>',(d,close)=>{
+    const i=d.querySelector("#nf");i.focus();
+    d.querySelector("#nc").onclick=close;
+    const go1=async()=>{
+      const v=i.value.trim();if(!v)return close();
+      const b=d.querySelector("#ng");b.disabled=true;
+      const r=await J("/api/mkdir",{method:"POST",body:new URLSearchParams({path:cur,name:v})});
+      if(r.ok){close();toast("Created "+r.d.name);cache.clear();go(cur,true)}
+      else{b.disabled=false;d.querySelector("#ne").textContent=r.status===403?"The host does not allow creating folders":(r.d.error||"Could not create the folder")}
+    };
+    d.querySelector("#ng").onclick=go1;i.onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();go1()}};
+  });
+}
+$("#nfb").onclick=mkdirDialog;
 async function editDialog(e,p){
   let txt;try{const r=await fetch(fileUrl(p));if(!r.ok)throw 0;txt=await r.text()}catch(x){return toast("Could not open this file")}
   dialog('<h3 id="et"></h3><textarea id="ed" spellcheck="false" aria-label="File content"></textarea><div class="err" id="ee" role="alert"></div><div class="acts"><button class="btn" id="ec">Cancel</button><button class="btn pri" id="es">Save</button></div>',(d,close)=>{

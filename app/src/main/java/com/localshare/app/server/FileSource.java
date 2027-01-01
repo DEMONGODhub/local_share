@@ -35,6 +35,9 @@ public interface FileSource {
     /** Creates a new file in {@code dir}. Fails if the name is taken. */
     OutputStream create(List<String> dir, String name) throws IOException;
 
+    /** Creates a new folder in {@code dir}. False if the name is taken or the place is not writable. */
+    default boolean mkdir(List<String> dir, String name) throws IOException { return false; }
+
     /** Deletes a file, or a folder together with everything inside it. The shared folder itself is never deleted. */
     boolean delete(List<String> path) throws IOException;
 

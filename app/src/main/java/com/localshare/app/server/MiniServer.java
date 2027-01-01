@@ -1011,34 +1011,43 @@ public final class MiniServer {
         return s != null && (s.host || (permsOf(s) & ServerConfig.P_MANAGER) != 0);
     }
 
+    /** The host, or a manager: holds every right, including ones added later. */
+    private boolean priv(Session s) {
+        return mgr(s);
+    }
+
     /** True when this guest may only play the game: the whole phone is in game-only mode, or this device was set to it. */
     private boolean gameOnly(Session s) {
-        return s != null && !adm(s) && (cfg.gameOnly || (permsOf(s) & ServerConfig.P_GAME_ONLY) != 0);
+        return s != null && !priv(s) && (cfg.gameOnly || (permsOf(s) & ServerConfig.P_GAME_ONLY) != 0);
     }
 
     /** The host, anyone the host allowed on the Devices tab, or everyone when the host turned the remote on for all. */
     private boolean canRemote(Session s) {
-        return s != null && !s.pending && (adm(s) || (!gameOnly(s) && (cfg.remote || (permsOf(s) & ServerConfig.P_REMOTE) != 0)));
+        return s != null && !s.pending && (priv(s) || (!gameOnly(s) && (cfg.remote || (permsOf(s) & ServerConfig.P_REMOTE) != 0)));
     }
 
     private boolean canUpload(Session s) {
-        return s != null && (adm(s) || (!gameOnly(s) && (cfg.allowUploads || (permsOf(s) & ServerConfig.P_UPLOAD) != 0)));
+        return s != null && (priv(s) || (!gameOnly(s) && (cfg.allowUploads || (permsOf(s) & ServerConfig.P_UPLOAD) != 0)));
     }
 
     private boolean canDelete(Session s) {
-        return s != null && (adm(s) || (!gameOnly(s) && (cfg.allowDelete || (permsOf(s) & ServerConfig.P_DELETE) != 0)));
+        return s != null && (priv(s) || (!gameOnly(s) && (cfg.allowDelete || (permsOf(s) & ServerConfig.P_DELETE) != 0)));
     }
 
     private boolean canRename(Session s) {
-        return s != null && (adm(s) || (!gameOnly(s) && (permsOf(s) & ServerConfig.P_RENAME) != 0));
+        return s != null && (priv(s) || (!gameOnly(s) && (permsOf(s) & ServerConfig.P_RENAME) != 0));
     }
 
     private boolean canMove(Session s) {
-        return s != null && (adm(s) || (!gameOnly(s) && (permsOf(s) & ServerConfig.P_MOVE) != 0));
+        return s != null && (priv(s) || (!gameOnly(s) && (permsOf(s) & ServerConfig.P_MOVE) != 0));
+    }
+
+    private boolean canMkdir(Session s) {
+        return s != null && (priv(s) || (!gameOnly(s) && (permsOf(s) & ServerConfig.P_MKDIR) != 0));
     }
 
     private boolean canEdit(Session s) {
-        return s != null && (adm(s) || (!gameOnly(s) && (cfg.devEdit || (permsOf(s) & ServerConfig.P_EDIT) != 0)));
+        return s != null && (priv(s) || (!gameOnly(s) && (cfg.devEdit || (permsOf(s) & ServerConfig.P_EDIT) != 0)));
     }
 
     /** Like auth, but also refuses guests who may only play the game. */
@@ -1271,7 +1280,7 @@ public final class MiniServer {
                     + ",\"tv\":" + (canRemote(s) && tvHere())+ ",\"max\":" + cfg.maxClients + ",\"active\":" + activeCount(null) + ",\"authed\":" + (s != null) + ",\"pending\":" + (s != null && s.pending) + ",\"manager\":" + (mgr(s) && !s.host) + ",\"live\":" + (stream.isLive() && s != null && !s.pending && !gameOnly(s))
                     + ",\"name\":" + Util.q(s == null ? "" : s.name) + ",\"host\":" + (s != null && s.host)
                     + ",\"canUpload\":" + canUpload(s) + ",\"canDelete\":" + canDelete(s) + ",\"canRename\":" + canRename(s)
-                    + ",\"canMove\":" + canMove(s) + ",\"canEdit\":" + canEdit(s) + ",\"gameOnly\":" + gameOnly(s) + ",\"maxUpload\":" + cfg.maxUploadBytes
+                    + ",\"canMove\":" + canMove(s) + ",\"canMkdir\":" + canMkdir(s) + ",\"canEdit\":" + canEdit(s) + ",\"gameOnly\":" + gameOnly(s) + ",\"maxUpload\":" + cfg.maxUploadBytes
                     + (s != null && !s.pending ? ",\"hostName\":" + Util.q(cfg.hostName) + ",\"hostPic\":" + (cfg.hostPic == null ? 0 : cfg.hostPicVer) : "") + "}");
             return true;
         }
@@ -1298,7 +1307,7 @@ public final class MiniServer {
             s.doing = dn == null ? "" : dn.replaceAll("[\\p{Cntrl}\"\\\\]", "").trim();
             if (s.doing.length() > 48) s.doing = s.doing.substring(0, 48);
             json(out, isHead, 200, "{\"ok\":true,\"up\":" + canUpload(s) + ",\"del\":" + canDelete(s) + ",\"ren\":" + canRename(s)
-                    + ",\"mov\":" + canMove(s) + ",\"edt\":" + canEdit(s) + ",\"go\":" + gameOnly(s) + ",\"live\":" + (stream.isLive() && !gameOnly(s)) + ",\"tv\":" + (canRemote(s) && tvHere()) + ",\"ac\":" + Util.q(cfg.accent) + ",\"th\":" + Util.q(cfg.theme) + ",\"hp\":" + (cfg.hostPic == null ? 0 : cfg.hostPicVer) + ",\"hn\":" + Util.q(cfg.hostName) + ",\"adm\":" + adm(s) + ",\"mgr\":" + mgr(s) + ",\"req\":" + (adm(s) ? pendingCount() : 0) + ",\"fv\":" + filesRev + ",\"alts\":" + altsJson() + "}");
+                    + ",\"mov\":" + canMove(s) + ",\"mkd\":" + canMkdir(s) + ",\"edt\":" + canEdit(s) + ",\"go\":" + gameOnly(s) + ",\"live\":" + (stream.isLive() && !gameOnly(s)) + ",\"tv\":" + (canRemote(s) && tvHere()) + ",\"ac\":" + Util.q(cfg.accent) + ",\"th\":" + Util.q(cfg.theme) + ",\"hp\":" + (cfg.hostPic == null ? 0 : cfg.hostPicVer) + ",\"hn\":" + Util.q(cfg.hostName) + ",\"adm\":" + adm(s) + ",\"mgr\":" + mgr(s) + ",\"req\":" + (adm(s) ? pendingCount() : 0) + ",\"fv\":" + filesRev + ",\"alts\":" + altsJson() + "}");
             return true;
         }
         if (get && path.equals("/api/list")) {
@@ -1452,6 +1461,11 @@ public final class MiniServer {
             Session s = authFiles(r, out, false);
             if (s == null) return true;
             try { return rename(r, s, out); } finally { filesRev++; }
+        }
+        if (post && path.equals("/api/mkdir")) {
+            Session s = authFiles(r, out, false);
+            if (s == null) return true;
+            try { return mkdir(r, s, out); } finally { filesRev++; }
         }
         if (post && path.equals("/api/move")) {
             Session s = authFiles(r, out, false);
@@ -2434,6 +2448,48 @@ public final class MiniServer {
             return true;
         }
         if (!s.host) cfg.log.add("rename", s.name, s.ip, pathStr(sg) + " -> " + name);
+        json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(name) + "}");
+        return true;
+    }
+
+    /** Creates a folder inside a shared folder. */
+    private boolean mkdir(Req r, Session s, OutputStream out) throws IOException {
+        if (!sameOrigin(r)) {
+            json(out, false, 403, err("origin"));
+            return true;
+        }
+        if (!canMkdir(s)) {
+            json(out, false, 403, err("Creating folders is not allowed for this device"));
+            return true;
+        }
+        List<String> sg = segs(r.form.get("path"));
+        String name = cleanFileName(r.form.get("name"));
+        if (sg == null || sg.isEmpty() || name == null) {
+            json(out, false, 400, err("Bad folder name"));
+            return true;
+        }
+        boolean ok;
+        try {
+            FileSource.Entry d = fs.stat(sg);
+            if (d == null || !d.dir) {
+                json(out, false, 404, err("not found"));
+                return true;
+            }
+            List<String> to = new ArrayList<String>(sg);
+            to.add(name);
+            if (fs.stat(to) != null) {
+                json(out, false, 409, err("A file or folder with that name already exists"));
+                return true;
+            }
+            ok = fs.mkdir(sg, name);
+        } catch (IOException ex) {
+            ok = false;
+        }
+        if (!ok) {
+            json(out, false, 500, err("Could not create the folder"));
+            return true;
+        }
+        if (!s.host) cfg.log.add("mkdir", s.name, s.ip, pathStr(sg) + "/" + name);
         json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(name) + "}");
         return true;
     }

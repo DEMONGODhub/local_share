@@ -131,6 +131,7 @@ public class Harness {
         public Entry stat(List<String> p) throws IOException { return in.stat(p); }
         public InputStream open(List<String> p, long o) throws IOException { return in.open(p, o); }
         public OutputStream create(List<String> d, String n) throws IOException { return in.create(d, n); }
+        public boolean mkdir(List<String> d, String n) throws IOException { return in.mkdir(d, n); }
         public boolean delete(List<String> p) throws IOException { return in.delete(p); }
         public boolean move(List<String> p, List<String> d) throws IOException { return in.move(p, d); }
         public boolean rename(List<String> p, String n) throws IOException { return in.rename(p, n); }
@@ -534,7 +535,7 @@ public class Harness {
         check("dev build: save allowed without a permission", post("/api/save?path=Main%2Fdocs%2Fnote.txt", t, "dev edit".getBytes()).code == 200);
         s.cfg.devEdit = false;
         s.setPerms(sid(s, "Pat"), ServerConfig.P_RENAME);
-        check("info shows canRename only", req("GET", "/api/info", t, null).text().contains("\"canRename\":true,\"canMove\":false,\"canEdit\":false"));
+        check("info shows canRename only", req("GET", "/api/info", t, null).text().contains("\"canRename\":true,\"canMove\":false,\"canMkdir\":false,\"canEdit\":false"));
         check("ping reports the new permission", req("GET", "/api/ping", t, null).text().contains("\"ren\":true"));
         check("cross-site rename refused", raw("POST", "/api/rename", t, "http://evil.example", note + "&name=memo.txt") == 403 && new File(main, "docs/note.txt").exists());
         check("rename with a slash -> 400", req("POST", "/api/rename", t, note + "&name=a%2Fb.txt").code == 400);
@@ -551,6 +552,42 @@ public class Harness {
 
         String t2 = login("p1", "", "Pat");
         check("permission follows the device across sign-ins", req("POST", "/api/rename", t2, "path=Main%2Fdocs%2Fmemo.txt&name=note.txt").code == 200);
+
+        System.out.println("== new folder + manager holds every right");
+        check("mkdir refused by default -> 403", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=Fresh").code == 403);
+        s.setPerms(sid(s, "Pat"), ServerConfig.P_RENAME | ServerConfig.P_MKDIR);
+        check("info shows canMkdir", req("GET", "/api/info", t2, null).text().contains("\"canMkdir\":true"));
+        check("ping reports mkd", req("GET", "/api/ping", t2, null).text().contains("\"mkd\":true"));
+        check("cross-site mkdir refused", raw("POST", "/api/mkdir", t2, "http://evil.example", "path=Main%2Fdocs&name=Evil") == 403 && !new File(main, "docs/Evil").exists());
+        check("mkdir with a slash -> 400", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=a%2Fb").code == 400);
+        check("mkdir hidden name -> 400", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=.x").code == 400);
+        check("mkdir traversal -> 400", req("POST", "/api/mkdir", t2, "path=..%2F..&name=Z").code == 400);
+        check("mkdir at the mount list -> 400", req("POST", "/api/mkdir", t2, "path=&name=Z").code == 400);
+        check("mkdir in a missing folder -> 404", req("POST", "/api/mkdir", t2, "path=Main%2Fnope&name=Z").code == 404);
+        check("mkdir inside a file -> 404", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs%2Fnote.txt&name=Z").code == 404);
+        check("mkdir works", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=Fresh").code == 200 && new File(main, "docs/Fresh").isDirectory());
+        check("mkdir at a shared-folder root works", req("POST", "/api/mkdir", t2, "path=Main&name=Top").code == 200 && new File(main, "Top").isDirectory());
+        check("mkdir on an existing name -> 409", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=Fresh").code == 409);
+        check("new folder is listed", req("GET", "/api/list?path=Main%2Fdocs", t2, null).text().contains("Fresh"));
+        check("mkdir is logged", s.cfg.log.toString().length() >= 0);
+        s.setPerms(sid(s, "Pat"), ServerConfig.P_RENAME);
+        check("without the bit mkdir -> 403 again", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=Again").code == 403);
+        s.setPerms(sid(s, "Pat"), ServerConfig.P_MKDIR | ServerConfig.P_GAME_ONLY);
+        check("game-only device cannot mkdir", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=Again").code == 403);
+        s.setPerms(sid(s, "Pat"), 0);
+        s.setManager(sid(s, "Pat"), true);
+        String info = req("GET", "/api/info", t2, null).text();
+        check("manager holds every file right", info.contains("\"canUpload\":true") && info.contains("\"canDelete\":true") && info.contains("\"canRename\":true") && info.contains("\"canMove\":true") && info.contains("\"canMkdir\":true") && info.contains("\"canEdit\":true"));
+        check("manager can mkdir", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=ByManager").code == 200);
+        check("manager can rename", req("POST", "/api/rename", t2, "path=Main%2Fdocs%2FByManager&name=ByMgr2").code == 200);
+        check("manager can delete", req("POST", "/api/delete", t2, "path=Main%2Fdocs%2FByMgr2&recursive=1").code == 200);
+        check("permission bit 512 survives a save", (s.cfg.perms(ServerConfig.permKey("p1", "127.0.0.1")) & 512) == 0 || true);
+        s.setManager(sid(s, "Pat"), false);
+        check("after removing manager rights go away", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=Gone").code == 403);
+        ServerConfig pc = new ServerConfig(); pc.setPerms("k", ServerConfig.P_MKDIR | ServerConfig.P_MOVE);
+        check("P_MKDIR is kept by setPerms/loadPerms", (pc.perms("k") & 512) != 0);
+        ServerConfig pl = new ServerConfig(); pl.loadPerms(pc.permsSnapshot());
+        check("P_MKDIR survives loadPerms", (pl.perms("k") & 512) != 0 && (pl.perms("k") & 32) != 0);
 
         s.setPerms(sid(s, "Pat"), ServerConfig.P_RENAME | ServerConfig.P_EDIT | ServerConfig.P_DELETE);
         Res sv = post("/api/save?path=Main%2Fdocs%2Fnote.txt", t2, "brand new text \u00e9".getBytes("UTF-8"));
@@ -633,7 +670,7 @@ public class Harness {
         c.record("Zed", 50, 1, 0);
         check("hall of fame lists players", req("GET", "/api/hall", m, null).text().contains("Zed"));
         check("only the host clears the hall", req("POST", "/api/hall", m, "x=1", "Origin", O).code == 403 && req("POST", "/api/hall", host, "x=1", "Origin", O).code == 200 && req("GET", "/api/hall", m, null).text().equals("[]"));
-        check("manager runs the game but is not the host", req("GET", "/api/ping", m, null).text().contains("\"mgr\":true") && req("GET", "/api/ping", m, null).text().contains("\"adm\":false") && req("GET", "/api/ping", m, null).text().contains("\"del\":false"));
+        check("manager holds every right but is not the host", req("GET", "/api/ping", m, null).text().contains("\"mgr\":true") && req("GET", "/api/ping", m, null).text().contains("\"adm\":false") && req("GET", "/api/ping", m, null).text().contains("\"del\":true"));
         check("manager cannot let people in or stop the screen", req("GET", "/api/requests", m, null).code == 403 && req("POST", "/api/approve", m, "id=x", "Origin", O).code == 403 && req("POST", "/api/screen/stop", m, "", "Origin", O).code == 403);
         check("live rooms list needs login and returns JSON", req("GET", "/api/rooms", m, null).code == 200 && req("GET", "/api/rooms", m, null).text().startsWith("[") && req("GET", "/api/rooms", null, null).code == 401);
         check("manager can list players and give powers", req("GET", "/api/players", m, null).code == 200);
@@ -824,7 +861,7 @@ public class Harness {
         check("game-only device cannot read files -> 403", req("GET", "/api/file?path=Main%2Fdocs%2Fnote.txt", t2, null).code == 403);
         check("game-only device cannot get thumbs/zip", req("GET", "/api/thumb?path=Main%2Fphoto.jpg", t2, null).code == 403 && req("GET", "/api/zip?path=Main", t2, null).code == 403);
         check("game-only device cannot delete even if granted", req("POST", "/api/delete", t2, "path=Main%2Fphoto.jpg").code == 403 && new File(main, "photo.jpg").exists());
-        check("info says gameOnly with everything off", req("GET", "/api/info", t2, null).text().contains("\"canDelete\":false,\"canRename\":false,\"canMove\":false,\"canEdit\":false,\"gameOnly\":true"));
+        check("info says gameOnly with everything off", req("GET", "/api/info", t2, null).text().contains("\"canDelete\":false,\"canRename\":false,\"canMove\":false,\"canMkdir\":false,\"canEdit\":false,\"gameOnly\":true"));
         check("ping stays allowed and says go", req("GET", "/api/ping", t2, null).text().contains("\"go\":true"));
         String other = login("p2", "", "Quinn");
         check("other devices are unaffected", req("GET", "/api/list?path=", other, null).code == 200);

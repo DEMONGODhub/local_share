@@ -62,6 +62,15 @@ public final class DirFileSource implements FileSource {
         return new FileOutputStream(f);
     }
 
+    @Override public boolean mkdir(List<String> dir, String name) throws IOException {
+        File d = resolve(dir);
+        if (d == null || !d.isDirectory()) return false;
+        List<String> full = new ArrayList<String>(dir);
+        full.add(name);
+        File f = resolve(full);
+        return f != null && !f.exists() && f.mkdir();
+    }
+
     private static boolean deleteTree(File f) throws IOException {
         if (f.isDirectory() && f.getCanonicalPath().equals(f.getAbsolutePath())) { // never follow a link out of the folder
             File[] kids = f.listFiles();

@@ -73,6 +73,11 @@ public final class CompositeFileSource implements FileSource {
         return m.create(rest(dir), name);
     }
 
+    @Override public boolean mkdir(List<String> dir, String name) throws IOException {
+        FileSource m = mount(dir);
+        return m != null && m.mkdir(rest(dir), name);
+    }
+
     @Override public boolean delete(List<String> path) throws IOException {
         FileSource m = mount(path);
         return m != null && path.size() > 1 && m.delete(rest(path));

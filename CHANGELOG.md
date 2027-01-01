@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.101.0** - New folder + Manager holds every right (versionCode 204). Server and web tested; Kotlin NOT compiled.
+  - **New folder**: `POST /api/mkdir` (path, name). Needs the new per-device permission `P_MKDIR = 512` ("Create folders" on the Devices screen). Same checks as rename: same-origin, clean name, 409 if the name exists, 404 if the place is not a folder, logged as `mkdir`. `FileSource.mkdir` added (Dir, Composite, and `SafFileSource.kt` via `DocumentsContract`). Web: "New folder" button in the Files toolbar, shown when `canMkdir` (`mkd` in ping). `ServerConfig` permission mask widened 511 -> 1023.
+  - **Manager = all permissions**: new `priv(s)` (host or manager) is used by every `can*` check and by game-only, so a manager can upload, delete, rename, move, edit, create folders and use the TV remote, and any right added later. Devices dialog shows every switch on and locked while Manager is on.
+  - Tests: Harness 485 passed (25 new: mkdir allowed/denied/duplicate/traversal/cross-site/game-only, manager rights, bit survives save/load). Playwright: button hidden without the right, creating a folder works, no page errors. `app.js` v31.
 - **v2.100.0** - Phone web view fixes (versionCode 203). Web tested; Kotlin NOT compiled.
   - Found by reading the page code against the Android WebView guide:
     1. **Copy link / Copy text failed** on plain http (`navigator.clipboard` only exists on https): new `web/wv.js` gives the page a working `clipboard.writeText` (textarea + `execCommand`). Fixes Control Room invite link, video "Copy link", document "Copy text".

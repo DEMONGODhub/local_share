@@ -119,10 +119,10 @@ private fun Empty(title: String, sub: String) {
 }
 
 private fun permsNote(p: Int, gameOnlyMode: Boolean): String {
-    if (p and 64 != 0) return "Manager"
+    if (p and 64 != 0) return "Manager: all permissions"
     if (gameOnlyMode) return "Game only"
     if (p and 8 != 0) return "Game only"
-    val on = listOfNotNull(if (p and 16 != 0) "upload" else null, if (p and 1 != 0) "delete" else null, if (p and 2 != 0) "rename" else null, if (p and 32 != 0) "move" else null, if (p and 4 != 0) "edit" else null, if (p and 256 != 0) "use the TV remote" else null)
+    val on = listOfNotNull(if (p and 16 != 0) "upload" else null, if (p and 1 != 0) "delete" else null, if (p and 2 != 0) "rename" else null, if (p and 32 != 0) "move" else null, if (p and 512 != 0) "create folders" else null, if (p and 4 != 0) "edit" else null, if (p and 256 != 0) "use the TV remote" else null)
     return if (on.isEmpty()) "" else "Can " + on.joinToString(", ")
 }
 
@@ -143,20 +143,22 @@ private fun PermRow(title: String, sub: String, checked: Boolean, enabled: Boole
 private fun DevicePermsDialog(d: Device, st: UiState, onClose: () -> Unit) {
     val p = d.perms
     fun set(bit: Int, on: Boolean) = ShareController.setDevicePerms(d.id, if (on) p or bit else p and bit.inv())
-    val gameOnly = st.gameOnly || p and 8 != 0
+    val mgr = p and 64 != 0
+    val gameOnly = !mgr && (st.gameOnly || p and 8 != 0)
     AlertDialog(
         onDismissRequest = onClose,
         title = { Text("Settings for ${d.name}") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                PermRow("Manager", "Can run the game for you: modes, super powers and spectators", p and 64 != 0) { ShareController.setManager(d.id, it) }
-                PermRow("Game only", "Can play the game but never see your files", gameOnly, enabled = !st.gameOnly && st.gameEnabled) { set(8, it) }
-                PermRow("Upload files", "Can add files to your shared folders", p and 16 != 0 || (st.allowUploads && !gameOnly), enabled = !gameOnly) { set(16, it) }
-                PermRow("Delete files and folders", "Can delete files and folders", p and 1 != 0 || (st.allowDelete && !gameOnly), enabled = !gameOnly) { set(1, it) }
-                PermRow("Rename files and folders", "Can rename them", p and 2 != 0, enabled = !gameOnly) { set(2, it) }
-                PermRow("Move files and folders", "Can move them into other folders", p and 32 != 0, enabled = !gameOnly) { set(32, it) }
-                PermRow("Use the TV remote", "Can press the remote on the web page while LocalShare TV is connected", p and 256 != 0 || (st.remoteOn && !gameOnly), enabled = !gameOnly) { set(256, it) }
-                PermRow("Edit text files", "Can change .txt, .md, .json and other text files (up to 512 KB)", p and 4 != 0, enabled = !gameOnly) { set(4, it) }
+                PermRow("Manager", "Gets every permission, including new ones added later, and can run the game", mgr) { ShareController.setManager(d.id, it) }
+                PermRow("Game only", "Can play the game but never see your files", gameOnly, enabled = !mgr && !st.gameOnly && st.gameEnabled) { set(8, it) }
+                PermRow("Upload files", "Can add files to your shared folders", mgr || (p and 16 != 0 || (st.allowUploads && !gameOnly)), enabled = !gameOnly && !mgr) { set(16, it) }
+                PermRow("Delete files and folders", "Can delete files and folders", mgr || (p and 1 != 0 || (st.allowDelete && !gameOnly)), enabled = !gameOnly && !mgr) { set(1, it) }
+                PermRow("Rename files and folders", "Can rename them", mgr || (p and 2 != 0), enabled = !gameOnly && !mgr) { set(2, it) }
+                PermRow("Move files and folders", "Can move them into other folders", mgr || (p and 32 != 0), enabled = !gameOnly && !mgr) { set(32, it) }
+                PermRow("Create folders", "Can make new folders", mgr || p and 512 != 0, enabled = !gameOnly && !mgr) { set(512, it) }
+                PermRow("Use the TV remote", "Can press the remote on the web page while LocalShare TV is connected", mgr || (p and 256 != 0 || (st.remoteOn && !gameOnly)), enabled = !gameOnly && !mgr) { set(256, it) }
+                PermRow("Edit text files", "Can change .txt, .md, .json and other text files (up to 512 KB)", mgr || (p and 4 != 0), enabled = !gameOnly && !mgr) { set(4, it) }
                 Text(
                     if (st.gameOnly) "Game-only mode is on for everyone."
                     else if (!st.gameEnabled) "Turn on the game in the Game tab to use Game only."
@@ -194,6 +196,7 @@ private fun describe(l: LogLine): String = when (l.kind) {
     "delete" -> "deleted ${l.detail}"
     "rename" -> "renamed ${l.detail}"
     "move" -> "moved ${l.detail}"
+    "mkdir" -> "created folder ${l.detail}"
     "power" -> "gave a super power: ${l.detail}"
     "mode" -> "switched the game to ${l.detail}"
     "edit" -> "edited ${l.detail}"

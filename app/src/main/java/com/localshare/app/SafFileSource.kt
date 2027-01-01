@@ -130,6 +130,16 @@ class SafFileSource(context: Context, private val tree: Uri) : FileSource {
         return cr.openOutputStream(made, "w") ?: throw IOException("cannot write")
     }
 
+    override fun mkdir(dir: List<String>, name: String): Boolean {
+        val parent = resolve(dir)?.takeIf { it.dir } ?: return false
+        if (children(parent, dir.joinToString("/"))?.any { it.name == name } == true) return false
+        val made = try {
+            DocumentsContract.createDocument(cr, docUri(parent), DocumentsContract.Document.MIME_TYPE_DIR, name)
+        } catch (e: Exception) { null }
+        invalidate(dir)
+        return made != null
+    }
+
     /** Forgets what we know about a path and everything below it. */
     private fun invalidate(path: List<String>) {
         val k = path.joinToString("/")
