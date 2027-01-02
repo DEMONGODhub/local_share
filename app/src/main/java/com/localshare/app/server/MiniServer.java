@@ -1011,6 +1011,11 @@ public final class MiniServer {
         return s != null && (s.host || (permsOf(s) & ServerConfig.P_MANAGER) != 0);
     }
 
+    /** Name for the activity log: managers are marked so the host can see who acted with full rights. */
+    private String logName(Session s) {
+        return s.name + ((permsOf(s) & ServerConfig.P_MANAGER) != 0 ? " (manager)" : "");
+    }
+
     /** The host, or a manager: holds every right, including ones added later. */
     private boolean priv(Session s) {
         return mgr(s);
@@ -2397,7 +2402,7 @@ public final class MiniServer {
                 return false;
             }
         }
-        if (!s.host) cfg.log.add("upload", s.name, s.ip, pathStr(child(dir, stored)) + (replace ? " (replaced)" : ""));
+        if (!s.host) cfg.log.add("upload", logName(s), s.ip, pathStr(child(dir, stored)) + (replace ? " (replaced)" : ""));
         json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(stored) + ",\"size\":" + len + ",\"replaced\":" + replace + "}");
         return true;
     }
@@ -2447,7 +2452,7 @@ public final class MiniServer {
             json(out, false, 500, err("Could not rename this"));
             return true;
         }
-        if (!s.host) cfg.log.add("rename", s.name, s.ip, pathStr(sg) + " -> " + name);
+        if (!s.host) cfg.log.add("rename", logName(s), s.ip, pathStr(sg) + " -> " + name);
         json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(name) + "}");
         return true;
     }
@@ -2489,7 +2494,7 @@ public final class MiniServer {
             json(out, false, 500, err("Could not create the folder"));
             return true;
         }
-        if (!s.host) cfg.log.add("mkdir", s.name, s.ip, pathStr(sg) + "/" + name);
+        if (!s.host) cfg.log.add("mkdir", logName(s), s.ip, pathStr(sg) + "/" + name);
         json(out, false, 200, "{\"ok\":true,\"name\":" + Util.q(name) + "}");
         return true;
     }
@@ -2551,7 +2556,7 @@ public final class MiniServer {
             json(out, false, 500, err("Could not move this"));
             return true;
         }
-        if (!s.host) cfg.log.add("move", s.name, s.ip, pathStr(sg) + " -> " + pathStr(to));
+        if (!s.host) cfg.log.add("move", logName(s), s.ip, pathStr(sg) + " -> " + pathStr(to));
         json(out, false, 200, "{\"ok\":true}");
         return true;
     }
@@ -2608,7 +2613,7 @@ public final class MiniServer {
             json(out, false, 500, err("Could not save this file"));
             return true;
         }
-        if (!s.host) cfg.log.add("edit", s.name, s.ip, pathStr(sg));
+        if (!s.host) cfg.log.add("edit", logName(s), s.ip, pathStr(sg));
         json(out, false, 200, "{\"ok\":true,\"size\":" + b.length + "}");
         return true;
     }
@@ -2738,7 +2743,7 @@ public final class MiniServer {
             json(out, false, 500, err("Could not delete this"));
             return true;
         }
-        cfg.log.add("delete", s.name, s.ip, pathStr(sg));
+        cfg.log.add("delete", logName(s), s.ip, pathStr(sg));
         json(out, false, 200, "{\"ok\":true}");
         return true;
     }

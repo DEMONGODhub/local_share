@@ -581,7 +581,9 @@ public class Harness {
         check("manager can mkdir", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=ByManager").code == 200);
         check("manager can rename", req("POST", "/api/rename", t2, "path=Main%2Fdocs%2FByManager&name=ByMgr2").code == 200);
         check("manager can delete", req("POST", "/api/delete", t2, "path=Main%2Fdocs%2FByMgr2&recursive=1").code == 200);
-        check("permission bit 512 survives a save", (s.cfg.perms(ServerConfig.permKey("p1", "127.0.0.1")) & 512) == 0 || true);
+        boolean marked = false;
+        for (com.localshare.app.server.ActivityLog.Entry le : s.cfg.log.recent()) if (le.kind.equals("delete") && le.who.equals("Pat (manager)")) marked = true;
+        check("manager actions are marked in the log", marked);
         s.setManager(sid(s, "Pat"), false);
         check("after removing manager rights go away", req("POST", "/api/mkdir", t2, "path=Main%2Fdocs&name=Gone").code == 403);
         ServerConfig pc = new ServerConfig(); pc.setPerms("k", ServerConfig.P_MKDIR | ServerConfig.P_MOVE);
