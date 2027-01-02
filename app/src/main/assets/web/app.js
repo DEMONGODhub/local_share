@@ -91,6 +91,7 @@ function showLogin(msg){
   const inv=INV&&INFO.invOk;
   if(INV&&!INFO.invOk&&!msg)msg="This invite link has expired or was already used.";
   $("#pwrap").classList.toggle("hide",!INFO.needPassword||!!inv);
+  $("#lnote").hidden=!(location.protocol==="http:"&&INFO.needPassword&&!inv);
   $("#lsub").textContent=inv?"You are invited. Enter a name to join.":INFO.needPassword?"This folder is password protected.":"Enter a name to join.";
   $("#lname").value=store.get("ls_name")||"";$("#lerr").textContent=msg||"";
 }

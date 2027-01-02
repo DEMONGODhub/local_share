@@ -105,6 +105,12 @@ fun SettingsScreen(st: UiState) {
                         }
                     },
                 )
+                Text(
+                    if (st.https) "Guests connect over HTTPS, so the password and files are encrypted on the Wi-Fi."
+                    else "Not encrypted: anyone on this Wi-Fi could read the password and files. Use it only on a Wi-Fi you trust, or turn on HTTPS below.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall,
+                )
+                if (!st.https) TextButton({ ShareController.setHttps(true) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Turn on HTTPS") }
                 Button({ ShareController.setPassword(pw) }, enabled = pw != st.password, modifier = Modifier.align(Alignment.End).heightIn(min = 48.dp)) { Text("Save password") }
             }
         }

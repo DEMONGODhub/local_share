@@ -3,6 +3,11 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.103.0** - Step 2 of the improvement plan: security notes (versionCode 206). Web tested; Kotlin/manifest NOT compiled.
+  - Web login page: when the page is plain http and a password is needed, a line says "Not encrypted. Use this only on a Wi-Fi you trust." (`#lnote`, app.js v32).
+  - Settings, Password card: same warning, or "encrypted" when HTTPS is on, plus a "Turn on HTTPS" button when it is off (the existing self-signed HTTPS mode, applies next time sharing starts).
+  - Manifest audit of the exported entries: `ShareTile` is protected by `BIND_QUICK_SETTINGS_TILE`; `ShareReceiverActivity` has a SEND filter (needed); the 11 icon `activity-alias` entries have LAUNCHER filters (needed); all services, receivers and the provider are not exported. Only `MainActivity` was exported with no filter: now `exported="false"` (the launcher starts it through the aliases).
+  - Tests: Harness 485 passed; Playwright: note shows only with a password on http, none without; no page errors.
 - **v2.102.0** - Step 1 of the improvement plan: permission presets (versionCode 205). Server tested; Kotlin NOT compiled.
   - `DevicesScreen.kt`: device dialog now has an **Access level** chip row: Viewer, Contributor (upload, rename, move, create folders), Manager (all rights), Custom (the individual switches, shown only here). The level is read from the device's bits; the device list shows "Viewer" / "Contributor" / "Manager: all permissions". Game only stays a separate switch. Uses `FilterChip` (Material 3).
   - `MiniServer.java`: activity log names managers as "Name (manager)" for upload, rename, move, mkdir, edit, delete.
