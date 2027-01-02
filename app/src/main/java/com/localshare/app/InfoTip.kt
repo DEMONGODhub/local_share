@@ -28,7 +28,7 @@ import androidx.compose.material.icons.filled.Info
 @Composable
 internal fun Info(text: String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
-    IconButton({ open = true }, modifier.size(40.dp)) {
+    IconButton({ open = true }, modifier.size(48.dp)) {
         Icon(Icons.Filled.Info, "What is this?", Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     if (open) AlertDialog(

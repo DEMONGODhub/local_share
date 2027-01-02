@@ -3,6 +3,11 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.104.0** - Step 3 of the improvement plan: app accessibility (versionCode 207). Kotlin only, NOT compiled; no server or web change.
+  - Checked all 52 `Icon(` calls: the ones with `null` are next to a text label (bottom bar, side panel, rail tiles, add-folder button) or decorative, so they correctly stay silent for TalkBack. The earlier "11 unlabelled icons" count was not a real problem.
+  - `DevicesScreen.kt` `PermRow`: the whole row is now one `toggleable` with `Role.Switch` (was only the small switch), so TalkBack reads title, description and state as one control and the tap area is the full 56dp row; the disabled state is passed through.
+  - `InfoTip.kt`: the (i) button is 48dp (was 40dp).
+  - `HomeRail.kt`: tile label 10sp -> 12sp and badge 11sp -> 12sp; the spoken description now adds the count or "new" when a tile has a badge or dot. `ChatScreen.kt`: message time 11sp -> 12sp.
 - **v2.103.0** - Step 2 of the improvement plan: security notes (versionCode 206). Web tested; Kotlin/manifest NOT compiled.
   - Web login page: when the page is plain http and a password is needed, a line says "Not encrypted. Use this only on a Wi-Fi you trust." (`#lnote`, app.js v32).
   - Settings, Password card: same warning, or "encrypted" when HTTPS is on, plus a "Turn on HTTPS" button when it is off (the existing self-signed HTTPS mode, applies next time sharing starts).

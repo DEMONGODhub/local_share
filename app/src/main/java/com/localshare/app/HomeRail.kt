@@ -86,7 +86,7 @@ private fun RailTile(
     Column(
         Modifier.fillMaxWidth().alpha(if (dim) 0.45f else 1f).pressFeel(haptic = true)
             .clickable(onClickLabel = label, role = Role.Tab, onClick = onClick)
-            .semantics { contentDescription = label; this.selected = selected },
+            .semantics { contentDescription = label + (if (badge != null) ", $badge" else if (dot) ", new" else ""); this.selected = selected },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.fillMaxWidth().height(TILE)) {
@@ -97,10 +97,10 @@ private fun RailTile(
             ) { icon(if (lit) c.onPrimary else c.onSurface) }
             if (badge != null) Box(
                 Modifier.align(Alignment.BottomEnd).padding(end = 8.dp).clip(CircleShape).background(c.error).padding(horizontal = 6.dp, vertical = 1.dp),
-            ) { Text(badge, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = c.onError) }
+            ) { Text(badge, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = c.onError) }
             if (dot) Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = 2.dp).size(12.dp).clip(CircleShape).background(c.error))
         }
-        Text(label, fontSize = 10.sp, maxLines = 1, color = if (selected) c.primary else c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+        Text(label, fontSize = 12.sp, maxLines = 1, color = if (selected) c.primary else c.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
     }
 }
 

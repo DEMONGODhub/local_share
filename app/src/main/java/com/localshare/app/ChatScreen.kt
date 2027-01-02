@@ -190,7 +190,7 @@ private fun Bubble(r: ChatRow, first: Boolean, last: Boolean, time: String, onPh
                     DropdownMenuItem({ Text("Delete for everyone") }, { ShareController.chatDelete(r.id); menu = false })
                 }
             }
-            if (last) Text(time, color = c.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+            if (last) Text(time, color = c.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
         }
     }
 }
