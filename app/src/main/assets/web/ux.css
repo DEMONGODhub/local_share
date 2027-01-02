@@ -228,3 +228,9 @@ body:has(#ws:not(.hide)) #mp{bottom:max(88px,calc(env(safe-area-inset-bottom) + 
 #arc .gg .gc .ic svg{width:30px;height:30px}
 #arc .hero span{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--primary) 14%,transparent);border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);color:var(--primary)}#arc .hero span svg{width:32px;height:32px}
 .wv label.btn:has(input[webkitdirectory]){display:none}
+
+/* grid cards: let the size/date line wrap to two lines instead of cutting the date */
+#main:not(.list) .info{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* phone: keep the toast clear of the floating music button and mini player */
+@media(max-width:640px){#toast{bottom:92px;max-width:calc(100% - 32px)}}
+

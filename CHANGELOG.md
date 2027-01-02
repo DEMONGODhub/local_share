@@ -3,6 +3,10 @@
 Every release is a git tag (vX.Y.Z). Newest first.
 
 - **Lite** moved to its own repo: https://github.com/DEMONGODhub/local-share-lite (removed from this project, nothing else changed).
+- **v2.104.1** - Web bug fixes from a screenshot (versionCode 208). Kotlin unchanged.
+  - Grid file cards cut the date ("Dec 27, ..."): the size/date line now wraps to two lines in grid view (`ux.css` v45; list view stays one line).
+  - On phones the "Not secure" / status toast was hidden behind the floating music button and mini player; it now sits above them (`#toast` bottom 92px under 640px wide).
+  - Checked the Files page at 1280, 1000, 768, 420 and 360 px with the new New folder button: no sideways scroll, nothing pushed off the right edge. Harness 485 passed; no page errors.
 - **v2.104.0** - Step 3 of the improvement plan: app accessibility (versionCode 207). Kotlin only, NOT compiled; no server or web change.
   - Checked all 52 `Icon(` calls: the ones with `null` are next to a text label (bottom bar, side panel, rail tiles, add-folder button) or decorative, so they correctly stay silent for TalkBack. The earlier "11 unlabelled icons" count was not a real problem.
   - `DevicesScreen.kt` `PermRow`: the whole row is now one `toggleable` with `Role.Switch` (was only the small switch), so TalkBack reads title, description and state as one control and the tap area is the full 56dp row; the disabled state is passed through.
